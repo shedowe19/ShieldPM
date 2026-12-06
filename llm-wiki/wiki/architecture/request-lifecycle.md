@@ -1,7 +1,7 @@
 # Request-Lebenszyklus (Backend)
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -16,7 +16,10 @@ Rate-Limit-Verhalten.
 `backend/app.js` baut die App in dieser Reihenfolge (`backend/app.js:136-324`):
 
 1. `helmet` mit eigener Content-Security-Policy
-2. `express-rate-limit` als globaler API-Limiter: 500 Anfragen je IP und 15 Minuten
+2. Zwei `express-rate-limit`-Instanzen als globale API-Limiter: Reads
+   (`GET`/`HEAD`/`OPTIONS`) mit 5.000 Anfragen je IP und 15 Minuten, Writes
+   (`POST`/`PUT`/`PATCH`/`DELETE` und sonstige Methoden) mit 400 Anfragen im
+   selben Fenster (`backend/lib/express/api-rate-limit.js`)
 3. `cookie-parser`
 4. `jwt()` aus `backend/lib/express/jwt.js`
 5. CSRF-Middleware (Double-Submit-Cookie, siehe unten)
@@ -45,8 +48,14 @@ Rate-Limit-Verhalten.
 - **CSRF-Identität:** Die Sitzungskennung für das Token ist die stabile
   Benutzer-ID, nicht die JWT-`jti`; damit überlebt das Token einen Refresh.
   Anonyme Requests nutzen einen Hash aus IP und User-Agent (`backend/app.js:84-101`).
-- **Rate-Limit:** Die Prüfung auf `trustProxy`/`X-Forwarded-For` ist im Limiter
-  abgeschaltet, weil Nginx davor sitzt (`backend/app.js:127-130`).
+- **Rate-Limit:** Reads und Writes haben getrennte Buckets, damit ein offener
+  Analytics-Tab mit seinem Polling das Schreib- und Login-Budget nicht
+  aufbraucht. Die Prüfung auf `trustProxy`/`X-Forwarded-For` ist in beiden
+  Limitern abgeschaltet, weil Nginx davor sitzt
+  (`backend/lib/express/api-rate-limit.js`). Der Login-Limiter in
+  `backend/routes/tokens.js` bleibt davon unberührt.
+- **JSON-Ausgabe:** Außerhalb von `NODE_ENV=production` formatiert Express JSON
+  mit zwei Leerzeichen; Produktionsantworten bleiben kompakt (`backend/app.js`).
 - **Fehlerformat:** `{ "error": { "code": <status>, "message": <text> } }`. Nur
   Fehler mit `public === true` geben ihre Meldung weiter, sonst `Internal Error`.
   CSRF-Fehler tragen zusätzlich `reason: "EBADCSRFTOKEN"`
@@ -72,8 +81,8 @@ Rate-Limit-Verhalten.
 
 ## Offene Fragen
 
-- Ob die 500/15-min-Grenze für alle Deployments passt, ist eine Bewertungsfrage:
-  sie ist fest kodiert und nicht über eine Umgebungsvariable konfigurierbar.
+- Ob mehrere Instanzen einen gemeinsamen Rate-Limit-Store (z. B. Redis) brauchen,
+  ist eine Betriebsfrage; der Default-MemoryStore gilt weiterhin pro Prozess.
   Prüfstelle: [Offene Fragen](../questions/open-questions.md).
 
 ## Verwandte Seiten

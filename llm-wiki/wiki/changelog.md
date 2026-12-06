@@ -3,6 +3,20 @@
 Ergebnisse für Menschen, neueste zuerst. Die Arbeit selbst steht im [Log](./log.md).
 Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
+## 2026-12-06
+
+- API-Selbstsperre entschärft: Der globale Limiter zählt Reads
+  (`GET`/`HEAD`/`OPTIONS`, 5.000/15 min) und Writes
+  (`POST`/`PUT`/`PATCH`/`DELETE`, 400/15 min) getrennt; der Login-Limiter
+  bleibt unverändert. Die Analytics-Seite pollt den Status alle 5 Sekunden und
+  Summary/Series alle 30 Sekunden. Produktions-JSON bleibt kompakt.
+  ([Request-Lebenszyklus](./architecture/request-lifecycle.md),
+  [Sicherheit](./security/overview.md),
+  [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Log](./log.md))
+- Branch `fix/api-limiter-polling` mit Regressionstests für ein vollständiges
+  15-Minuten-Pollingfenster, den weiterhin greifenden Write-Schutz und beide
+  JSON-Modi. Nicht gepusht, nicht gemergt.
+
 ## 2026-11-23
 
 - Certbot-Erneuerungen erhalten ein 60-Minuten-Zeitbudget: Certbot pollt

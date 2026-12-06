@@ -1,7 +1,7 @@
 # Sicherheit
 
 Status: active
-Last verified: 2026-11-23
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -15,7 +15,7 @@ und was extern bleibt.
 | Mechanismus        | Umsetzung                                                                            | Ort                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Sicherheits-Header | `helmet` mit eigener CSP                                                             | `backend/app.js:144-164`                                                                               |
-| Rate-Limit         | 500 Anfragen/15 min je IP                                                            | `backend/app.js:116-131`                                                                               |
+| Rate-Limit         | Reads 5.000, Writes 400 Anfragen/15 min je IP; Login-Limiter separat (30/15 min)     | `backend/lib/express/api-rate-limit.js`, `backend/routes/tokens.js`                                    |
 | CSRF               | Double-Submit-Cookie                                                                 | `backend/app.js:166-246`                                                                               |
 | JWT-Auth           | Bearer oder Cookie `shieldpm_jwt`                                                    | `backend/lib/express/jwt.js`                                                                           |
 | Sitzungen          | serverseitig widerrufbar                                                             | `internal/auth-session-service.js`, `internal/sessions.js`                                             |
@@ -148,8 +148,8 @@ Umgesetzt und nicht mehr offen:
 
 ## Offene Fragen
 
-- Unklar: Ob die globale Rate-Limit-Grenze für öffentlich erreichbare Instanzen
-  ausreicht. `confidence: low`.
+- Unklar: Ob mehrere Instanzen einen gemeinsamen Rate-Limit-Store benötigen;
+  der Default-MemoryStore zählt pro Prozess. `confidence: low`.
 
 ## Verwandte Seiten
 

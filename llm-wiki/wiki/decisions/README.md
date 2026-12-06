@@ -1,7 +1,7 @@
 # Entscheidungen (ADR-Index)
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -14,6 +14,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 
 | Datum      | Entscheidung                                                                        | Status   |
 | ---------- | ----------------------------------------------------------------------------------- | -------- |
+| 2026-12-06 | [Getrennte API-Limiter und Polling-Takt](./2026-12-06-api-limiter-polling.md)       | accepted |
 | 2026-11-04 | [Wiki-Struktur: ein Wiki-Root mit Tiefendoku](./2026-11-04-wiki-struktur.md)        | accepted |
 | 2026-10-27 | [Entfernung der Wasm/WASI-Ausführung](./2026-10-27-entfernung-der-wasm-laufzeit.md) | accepted |
 
