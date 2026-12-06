@@ -10,12 +10,18 @@
  *   node backend/scripts/rotate-encryption-key.js --dry-run
  *   ... --yes
  *
+ * Initial plaintext backfill (no key change, no previous key required):
+ *
+ *   node backend/scripts/rotate-encryption-key.js --backfill --dry-run
+ *   ... --backfill --yes
+ *
  * Take a database backup first. The command is idempotent: values that already
  * use the active key are left alone, and a second run without a previous key
  * is a no-op. Remove SHIELDPM_ENCRYPTION_KEY_PREVIOUS and restart once the
  * report shows no remaining values on the previous key.
  */
 import getDatabase from "../db.js";
+import { JSON_SECRET_COLUMNS, looksLikeEncryptedValue } from "../lib/encrypted-json.js";
 import { decrypt, encrypt, isEncrypted, needsRotation } from "../lib/encryption.js";
 
 const COLUMNS = [
@@ -46,6 +52,11 @@ const JSON_COLUMNS = [
 		paths: ["clientSecret"],
 		encryptPlaintextPaths: ["clientSecret"],
 	},
+	...JSON_SECRET_COLUMNS.map((entry) => ({
+		...entry,
+		paths: entry.fields,
+		encryptPlaintextPaths: entry.fields,
+	})),
 ];
 
 const parseJson = (value) => (typeof value === "string" ? JSON.parse(value) : value);
@@ -65,7 +76,7 @@ const rotateScalar = (value, { encryptPlaintext = false } = {}) => {
 	return { changed: false, value };
 };
 
-const rotateJson = (value, entry) => {
+const rotateJson = (value, entry, encryptAllPlaintext = false) => {
 	if (value === null || value === undefined) return { changed: false, value };
 	let parsed;
 	try {
@@ -81,8 +92,17 @@ const rotateJson = (value, entry) => {
 	const result = { ...parsed };
 	for (const path of entry.paths) {
 		const current = result[path];
+		if (
+			typeof current === "string" &&
+			current !== "" &&
+			current !== "********" &&
+			!isEncrypted(current) &&
+			looksLikeEncryptedValue(current)
+		) {
+			throw new Error(`Malformed encryption envelope in ${entry.table}.${entry.column}.${path}`);
+		}
 		const rotated = rotateScalar(current, {
-			encryptPlaintext: entry.encryptPlaintextPaths?.includes(path) ?? false,
+			encryptPlaintext: encryptAllPlaintext || (entry.encryptPlaintextPaths?.includes(path) ?? false),
 		});
 		if (rotated.changed) {
 			result[path] = rotated.value;
@@ -92,17 +112,20 @@ const rotateJson = (value, entry) => {
 	return { changed, value: changed ? encodeJson(result) : value };
 };
 
-const countRemaining = (value, entry) => {
+const countRemaining = (value, { encryptPlaintext = false } = {}) => {
 	if (typeof value !== "string" || value === "" || value === "********") return 0;
 	if (needsRotation(value)) return 1;
-	if (entry?.encryptPlaintext && !isEncrypted(value)) return 1;
+	if (encryptPlaintext && !isEncrypted(value)) return 1;
 	return 0;
 };
+
+const BATCH_SIZE = 200;
 
 const main = async () => {
 	const dryRun = process.argv.includes("--dry-run");
 	const confirmed = process.argv.includes("--yes");
-	if (!process.env.SHIELDPM_ENCRYPTION_KEY_PREVIOUS?.trim()) {
+	const backfill = process.argv.includes("--backfill");
+	if (!backfill && !process.env.SHIELDPM_ENCRYPTION_KEY_PREVIOUS?.trim()) {
 		console.error("Set SHIELDPM_ENCRYPTION_KEY_PREVIOUS to the key that encrypted the existing values.");
 		process.exit(1);
 	}
@@ -116,57 +139,73 @@ const main = async () => {
 	let valuesRotated = 0;
 	let remaining = 0;
 
-	const processTable = async (trx, entry, isJson) => {
-		if (!(await trx.schema.hasTable(entry.table))) {
+	const processTable = async (entry, isJson, encryptAllPlaintext) => {
+		if (!(await database.schema.hasTable(entry.table))) {
 			console.warn(`- ${entry.table}: table not found, skipped`);
 			return;
 		}
-		if (!(await trx.schema.hasColumn(entry.table, entry.column))) {
+		if (!(await database.schema.hasColumn(entry.table, entry.column))) {
 			console.warn(`- ${entry.table}.${entry.column}: column not found, skipped`);
 			return;
 		}
-		const query = trx(entry.table).select("id", entry.column);
-		if (entry.where) query.where(entry.where);
-		const rows = await query;
 
-		for (const row of rows) {
-			const result = isJson ? rotateJson(row[entry.column], entry) : rotateScalar(row[entry.column], entry);
-			if (result.changed) {
-				valuesRotated += 1;
-				rowsTouched += 1;
-				if (!dryRun) {
-					await trx(entry.table)
-						.where({ id: row.id })
-						.update({ [entry.column]: result.value });
-				}
-				console.log(`${dryRun ? "[dry-run] " : ""}${entry.table}.${entry.column} id=${row.id}`);
-			}
-			if (isJson) {
-				const currentValue = result.changed ? result.value : row[entry.column];
-				const parsed = parseJson(currentValue);
-				if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-					for (const path of entry.paths) {
-						remaining += countRemaining(parsed[path], {
-							encryptPlaintext: entry.encryptPlaintextPaths?.includes(path) ?? false,
+		let lastId = null;
+		for (;;) {
+			const query = database(entry.table).select("id", entry.column).orderBy("id", "asc").limit(BATCH_SIZE);
+			if (entry.where) query.where(entry.where);
+			if (lastId !== null) query.where("id", ">", lastId);
+			const rows = await query;
+			if (rows.length === 0) break;
+			lastId = rows[rows.length - 1].id;
+
+			const updates = [];
+			for (const row of rows) {
+				const result = isJson
+					? rotateJson(row[entry.column], entry, encryptAllPlaintext)
+					: rotateScalar(row[entry.column], {
+							encryptPlaintext: encryptAllPlaintext || (entry.encryptPlaintext ?? false),
 						});
-					}
+				if (result.changed) {
+					valuesRotated += 1;
+					rowsTouched += 1;
+					updates.push({ id: row.id, value: result.value });
+					console.log(`${dryRun ? "[dry-run] " : ""}${entry.table}.${entry.column} id=${row.id}`);
 				}
-			} else {
-				remaining += countRemaining(result.changed ? result.value : row[entry.column], entry);
+				if (isJson) {
+					const currentValue = result.changed ? result.value : row[entry.column];
+					const parsed = parseJson(currentValue);
+					if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+						for (const path of entry.paths) {
+							remaining += countRemaining(parsed[path], {
+								encryptPlaintext:
+									encryptAllPlaintext || (entry.encryptPlaintextPaths?.includes(path) ?? false),
+							});
+						}
+					}
+				} else {
+					remaining += countRemaining(result.changed ? result.value : row[entry.column], {
+						encryptPlaintext: encryptAllPlaintext || (entry.encryptPlaintext ?? false),
+					});
+				}
+			}
+
+			if (!dryRun && updates.length > 0) {
+				await database.transaction(async (trx) => {
+					for (const update of updates) {
+						await trx(entry.table)
+							.where({ id: update.id })
+							.update({ [entry.column]: update.value });
+					}
+				});
 			}
 		}
 	};
 
 	try {
-		if (dryRun) {
-			for (const entry of COLUMNS) await processTable(database, entry, false);
-			for (const entry of JSON_COLUMNS) await processTable(database, entry, true);
-		} else {
-			await database.transaction(async (trx) => {
-				for (const entry of COLUMNS) await processTable(trx, entry, false);
-				for (const entry of JSON_COLUMNS) await processTable(trx, entry, true);
-			});
+		if (!backfill) {
+			for (const entry of COLUMNS) await processTable(entry, false, false);
 		}
+		for (const entry of JSON_COLUMNS) await processTable(entry, true, backfill);
 		console.log(
 			`${dryRun ? "Would rotate" : "Rotated"} ${valuesRotated} value(s) in ${rowsTouched} row(s); ` +
 				`${remaining} value(s) still need the previous key or initial encryption.`,
