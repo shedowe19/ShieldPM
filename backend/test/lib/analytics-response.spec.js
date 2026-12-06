@@ -115,6 +115,33 @@ describe("analytics API response serialization", () => {
 		]);
 	});
 
+	it("downsamples 24-hour minute rows into 288 five-minute buckets", () => {
+		const rows = Array.from({ length: 1440 }, (_, minute) => ({
+			bytes_sent: 10,
+			request_count: 1,
+			status_code_2xx: minute % 2 === 0 ? 1 : 0,
+			status_code_3xx: minute % 2 === 0 ? 0 : 1,
+			status_code_4xx: 0,
+			status_code_5xx: 0,
+			timestamp: new Date(Date.UTC(2026, 8, 18, 0, minute)).toISOString(),
+		}));
+
+		const points = serializeAnalyticsSeries(rows, "5min");
+
+		expect(points).toHaveLength(288);
+		expect(points[0]).toEqual({
+			bytes: 50,
+			count: 5,
+			s2xx: 3,
+			s3xx: 2,
+			s4xx: 0,
+			s5xx: 0,
+			timestamp: "2026-09-18T00:00:00.000Z",
+		});
+		expect(points[287].timestamp).toBe("2026-09-18T23:55:00.000Z");
+		expect(points.reduce((total, point) => total + point.count, 0)).toBe(1440);
+	});
+
 	it("exposes the aggregate KPI window and the shorter detail window", () => {
 		const summary = serializeAnalyticsSummary({
 			detail_window: {

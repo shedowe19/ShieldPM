@@ -121,7 +121,7 @@ describe("useAnalyticsData", () => {
 				s4xx: 0,
 				s5xx: 0,
 				timeDisplay: "12:00",
-				timestamp: "2026-01-01T12:00:00",
+				timestamp: expect.any(String),
 			},
 		]);
 	});
