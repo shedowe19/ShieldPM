@@ -63,11 +63,7 @@ export default defineConfig({
 							return "vendor-table";
 						}
 
-						if (
-							["date-fns/", "dayjs/", "jwt-decode/", "i18next/", "react-i18next/", "react-intl/"].some(
-								(pkg) => id.includes(`node_modules/${pkg}`),
-							)
-						) {
+						if (["date-fns/", "dayjs/", "react-intl/"].some((pkg) => id.includes(`node_modules/${pkg}`))) {
 							return "vendor-utils";
 						}
 					}
@@ -83,13 +79,32 @@ export default defineConfig({
 		coverage: {
 			provider: "v8",
 			reporter: ["text-summary"],
+			reportOnFailure: true,
 			include: ["src/**/*.{ts,tsx}"],
 			exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.spec.{ts,tsx}", "src/test/**", "src/vite-env.d.ts"],
 			thresholds: {
-				branches: 68,
-				functions: 63,
-				lines: 74,
-				statements: 73,
+				branches: 69,
+				functions: 64,
+				lines: 75,
+				statements: 74,
+				"src/pages/**": {
+					branches: 71,
+					functions: 71,
+					lines: 79,
+					statements: 78,
+				},
+				"src/modals/**": {
+					branches: 73,
+					functions: 77,
+					lines: 77,
+					statements: 75,
+				},
+				"src/pages/Dashboard/**": {
+					branches: 84,
+					functions: 88,
+					lines: 95,
+					statements: 94,
+				},
 			},
 		},
 	},

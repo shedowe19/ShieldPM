@@ -38,6 +38,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check application version consistency
+        run: node scripts/ci/check-app-version.mjs
+
       - name: "Calculate Version & Tags"
         id: calc
         env:
@@ -107,12 +110,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Apply Version to package.json
-        run: |
-          VER="${{ needs.prepare.outputs.version }}"
-          sed -i "s|\"0.0.0\"|\"$VER\"|g" frontend/package.json
-          sed -i "s|\"0.0.0\"|\"$VER\"|g" backend/package.json
 
       - name: "🔐 Resolve pinned Nginx base image"
         id: base

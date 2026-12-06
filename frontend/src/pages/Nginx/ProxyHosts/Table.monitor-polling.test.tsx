@@ -24,6 +24,11 @@ vi.mock("src/locale", () => ({
 vi.mock("./MonitorDialog", () => ({ MonitorDialog: () => null }));
 vi.mock("./ProxyHostDiagnosticsDialog", () => ({ ProxyHostDiagnosticsDialog: () => null }));
 
+const OtherConsumer = () => {
+	useProxyHostMonitorStatuses([1]);
+	return null;
+};
+
 const proxyHost: ProxyHost = {
 	accessListId: 0,
 	advancedConfig: "",
@@ -186,10 +191,6 @@ describe("proxy host table monitor request counts", () => {
 	});
 
 	it("keeps a shared status request and polling alive for another active consumer", async () => {
-		function OtherConsumer() {
-			useProxyHostMonitorStatuses([1]);
-			return null;
-		}
 		holdRequests = true;
 		const table = (visibility: ColumnVisibilityState = {}) => (
 			<QueryClientProvider client={client}>

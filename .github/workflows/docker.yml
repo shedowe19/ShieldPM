@@ -79,6 +79,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Check application version consistency
+        run: node scripts/ci/check-app-version.mjs
+
       - name: "Calculate Version & Tags"
         id: calc
         run: |
@@ -135,12 +138,10 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Apply Version to package.json
+      - name: Record release commit
         run: |
-          VER="${{ needs.prepare.outputs.version_hash }}"
-          sed -i "s|\"0.0.0\"|\"$VER\"|g" frontend/package.json
-          sed -i "s|\"0.0.0\"|\"$VER\"|g" backend/package.json
-          # Save full commit hash for update-shieldpm
+          # Keep the release version from .version/package.json; update-shieldpm
+          # uses this commit marker for Git-based updates.
           echo "${{ github.sha }}" > backend/.git-commit
 
       - name: "🔐 Resolve pinned Nginx base image"

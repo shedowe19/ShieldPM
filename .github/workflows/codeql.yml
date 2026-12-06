@@ -20,8 +20,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # CodeQL supports 'javascript' which includes both JavaScript and TypeScript
-        language: [ 'javascript' ]
+        include:
+          # CodeQL's JavaScript extractor covers both JavaScript and TypeScript.
+          - language: javascript
+            build-mode: none
+          # Python helpers and tests run in CI and deployment tooling.
+          - language: python
+            build-mode: none
+          # Workflow files are executable supply-chain code.
+          - language: actions
+            build-mode: none
 
     steps:
     - name: Checkout repository
@@ -32,12 +40,10 @@ jobs:
       uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
       with:
         languages: ${{ matrix.language }}
+        build-mode: ${{ matrix.build-mode }}
         # START CUSTOM CONFIGURATION
         config-file: ./.github/codeql/codeql-config.yml
         # END CUSTOM CONFIGURATION
-
-    - name: Autobuild
-      uses: github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4

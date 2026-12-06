@@ -1,6 +1,6 @@
 import { createPrivateKey, randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs";
-import path from "path";
+import path from "node:path";
 import { ZipArchive } from "archiver";
 import dayjs from "dayjs";
 import _ from "lodash";

@@ -36,43 +36,44 @@ afterEach(() => {
 	for (const client of clients.splice(0)) client.clear();
 });
 
+const ControlledDialog = ({ revision, testCase }: { revision: number; testCase: (typeof cases)[number] }) => {
+	const [open, setOpen] = useState(true);
+	const [selected, setSelected] = useState(false);
+	const entity =
+		selected || testCase.editing
+			? { id: selected ? 2 : 1, name: `Saved ${revision}`, virtualPort: 80, targetPort: 80 }
+			: null;
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => {
+					setSelected(true);
+					setOpen(true);
+				}}
+			>
+				Open other draft
+			</button>
+			{testCase.kind === "Tor" ? (
+				<TorOnionModal open={open} onOpenChange={setOpen} service={entity as TorOnion | null} />
+			) : (
+				<WireguardPeerModal
+					open={open}
+					onOpenChange={setOpen}
+					peer={entity as WireguardPeer | null}
+					onCreated={mocks.onCreated}
+				/>
+			)}
+		</>
+	);
+};
+
 function mount(testCase: (typeof cases)[number]) {
-	function ControlledDialog({ revision }: { revision: number }) {
-		const [open, setOpen] = useState(true);
-		const [selected, setSelected] = useState(false);
-		const entity =
-			selected || testCase.editing
-				? { id: selected ? 2 : 1, name: `Saved ${revision}`, virtualPort: 80, targetPort: 80 }
-				: null;
-		return (
-			<>
-				<button
-					type="button"
-					onClick={() => {
-						setSelected(true);
-						setOpen(true);
-					}}
-				>
-					Open other draft
-				</button>
-				{testCase.kind === "Tor" ? (
-					<TorOnionModal open={open} onOpenChange={setOpen} service={entity as TorOnion | null} />
-				) : (
-					<WireguardPeerModal
-						open={open}
-						onOpenChange={setOpen}
-						peer={entity as WireguardPeer | null}
-						onCreated={mocks.onCreated}
-					/>
-				)}
-			</>
-		);
-	}
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 	clients.push(client);
 	const content = (revision: number) => (
 		<QueryClientProvider client={client}>
-			<ControlledDialog revision={revision} />
+			<ControlledDialog revision={revision} testCase={testCase} />
 		</QueryClientProvider>
 	);
 	const view = render(content(0));

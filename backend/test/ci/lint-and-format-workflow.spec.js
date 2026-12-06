@@ -142,14 +142,19 @@ describe("lint-and-format workflow", () => {
 		expect(workflow).toContain("git diff --check");
 	});
 
-	it("runs Biome within each package configuration root", () => {
-		expect(workflow).toContain('cd "$GITHUB_WORKSPACE/backend"');
-		expect(workflow).toContain('cd "$GITHUB_WORKSPACE/frontend"');
+	it("runs Biome over both complete source trees as a blocking gate", () => {
+		expect(workflow).toMatch(
+			/Check complete backend source tree with Biome\n\s+working-directory: backend\n\s+run: \.\/node_modules\/\.bin\/biome check --error-on-warnings \./,
+		);
+		expect(workflow).toMatch(
+			/Check complete frontend source tree with Biome\n\s+working-directory: frontend\n\s+run: \.\/node_modules\/\.bin\/biome check --error-on-warnings \./,
+		);
+		expect(workflow).not.toContain("git diff --name-only");
 		expect(workflow).not.toContain("./backend/node_modules/.bin/biome check");
 	});
 
-	it("does not send ignored package manifests to Biome", () => {
-		expect(workflow).toContain("\\.(cjs|js|ts|tsx)$");
+	it("does not send package manifests to Biome", () => {
+		expect(workflow).not.toContain("biome check --error-on-warnings *.json");
 		expect(workflow).not.toContain("\\.(cjs|js|ts|tsx|json)$");
 	});
 

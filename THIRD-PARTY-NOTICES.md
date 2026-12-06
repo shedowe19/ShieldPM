@@ -275,7 +275,6 @@ ShieldPM offers HTTPS URL presets for the VPN and VPN/datacenter lists maintaine
 - [path-exists@4.0.0](https://www.npmjs.com/package/path-exists/v/4.0.0) - MIT
 - [path-parse@1.0.7](https://www.npmjs.com/package/path-parse/v/1.0.7) - MIT
 - [path-to-regexp@8.4.2](https://www.npmjs.com/package/path-to-regexp/v/8.4.2) - MIT
-- [path@0.12.7](https://www.npmjs.com/package/path/v/0.12.7) - MIT
 - [pg-cloudflare@1.4.1](https://www.npmjs.com/package/pg-cloudflare/v/1.4.1) - MIT
 - [pg-connection-string@2.6.2](https://www.npmjs.com/package/pg-connection-string/v/2.6.2) - MIT
 - [pg-int8@1.0.1](https://www.npmjs.com/package/pg-int8/v/1.0.1) - ISC
@@ -656,12 +655,10 @@ ShieldPM offers HTTPS URL presets for the VPN and VPN/datacenter lists maintaine
 - [hast-util-whitespace@3.0.0](https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0) - MIT
 - [hastscript@9.0.1](https://www.npmjs.com/package/hastscript/v/9.0.1) - MIT
 - [hoist-non-react-statics@3.3.2](https://www.npmjs.com/package/hoist-non-react-statics/v/3.3.2) - BSD-3-Clause
-- [html-parse-stringify@4.0.1](https://www.npmjs.com/package/html-parse-stringify/v/4.0.1) - MIT
 - [html-url-attributes@3.0.1](https://www.npmjs.com/package/html-url-attributes/v/3.0.1) - MIT
 - [html-void-elements@3.0.0](https://www.npmjs.com/package/html-void-elements/v/3.0.0) - MIT
 - [humps@2.0.1](https://www.npmjs.com/package/humps/v/2.0.1) - MIT
 - [i18n-iso-countries@7.14.0](https://www.npmjs.com/package/i18n-iso-countries/v/7.14.0) - MIT
-- [i18next@27.2.5](https://www.npmjs.com/package/i18next/v/27.2.5) - MIT
 - [ieee754@1.2.1](https://www.npmjs.com/package/ieee754/v/1.2.1) - BSD-3-Clause
 - [immer@11.1.15](https://www.npmjs.com/package/immer/v/11.1.15) - MIT
 - [import-fresh@3.3.1](https://www.npmjs.com/package/import-fresh/v/3.3.1) - MIT
@@ -679,7 +676,6 @@ ShieldPM offers HTTPS URL presets for the VPN and VPN/datacenter lists maintaine
 - [jsbi@4.3.2](https://www.npmjs.com/package/jsbi/v/4.3.2) - Apache-2.0
 - [jsesc@3.1.0](https://www.npmjs.com/package/jsesc/v/3.1.0) - MIT
 - [json-parse-even-better-errors@2.3.1](https://www.npmjs.com/package/json-parse-even-better-errors/v/2.3.1) - MIT
-- [jwt-decode@4.0.0](https://www.npmjs.com/package/jwt-decode/v/4.0.0) - MIT
 - [lines-and-columns@1.2.4](https://www.npmjs.com/package/lines-and-columns/v/1.2.4) - MIT
 - [lodash-es@4.18.1](https://www.npmjs.com/package/lodash-es/v/4.18.1) - MIT
 - [lodash.debounce@4.0.8](https://www.npmjs.com/package/lodash.debounce/v/4.0.8) - MIT
@@ -753,7 +749,6 @@ ShieldPM offers HTTPS URL presets for the VPN and VPN/datacenter lists maintaine
 - [react-dom@19.3.1](https://www.npmjs.com/package/react-dom/v/19.3.1) - MIT
 - [react-fast-compare@2.0.4](https://www.npmjs.com/package/react-fast-compare/v/2.0.4) - MIT
 - [react-hook-form@7.92.0](https://www.npmjs.com/package/react-hook-form/v/7.92.0) - MIT
-- [react-i18next@18.0.3](https://www.npmjs.com/package/react-i18next/v/18.0.3) - MIT
 - [react-intl@12.2.1](https://www.npmjs.com/package/react-intl/v/12.2.1) - BSD-3-Clause
 - [react-is@19.3.1](https://www.npmjs.com/package/react-is/v/19.3.1) - MIT
 - [react-markdown@10.1.0](https://www.npmjs.com/package/react-markdown/v/10.1.0) - MIT

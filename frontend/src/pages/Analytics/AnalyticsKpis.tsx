@@ -12,7 +12,7 @@ interface Props {
 const formatBytes = (bytes: number, decimals = 2) => {
 	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
 	const k = 1024;
-	const dm = decimals < 0 ? 0 : decimals;
+	const dm = Math.max(decimals, 0);
 	const sizes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 	const i = Math.min(sizes.length - 1, Math.max(0, Math.floor(Math.log(bytes) / Math.log(k))));
 	return `${Number.parseFloat((bytes / k ** i).toFixed(dm))} ${sizes[i]}`;

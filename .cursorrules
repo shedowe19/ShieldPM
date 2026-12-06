@@ -21,7 +21,7 @@ modern protocols (HTTP/3, QUIC), and native performance.
 | **Build Tool**         | Vite `v8.3`                                            |
 | **Styling**            | Tailwind CSS `v4.3`, shadcn/ui (Radix UI)              |
 | **State Management**   | React Query `v5.105`                                   |
-| **i18n**               | i18next / react-i18next                                |
+| **i18n**               | react-intl (FormatJS); `en`/`de` als Kern-Locales      |
 | **Linter/Formatter**   | Biome `v2.6` (both frontend & backend)                 |
 | **Tests**              | Vitest `v5.1` (both frontend & backend)                |
 | **Web Server**         | OpenResty-based custom Nginx                           |
@@ -202,7 +202,8 @@ export default internalProxyHost;
 - **Framework**: Vitest (both backend and frontend).
 - **Frontend tests**: Use Testing Library (`@testing-library/react`).
 - **Run tests**: `cd backend && yarn test` / `cd frontend && yarn test`.
-- **Coverage**: Focus on service logic (`backend/internal/`) and complex UI interactions.
+- **Coverage**: Focus on service logic (`backend/internal/`) and complex UI interactions. The CI enforces global plus per-directory thresholds in `backend/vitest.config.js` and `frontend/vite.config.ts`; do not add coverage exclusions to pass a gate.
+- **Lint gate**: `yarn lint` in both packages runs Biome over the complete tree with warnings as errors.
 - **Mocking**: Mock external dependencies (Docker, Nginx, Tor, Telegram) — never hit real services in tests.
 
 ## Documentation Standards

@@ -348,6 +348,8 @@ export { up, down };
 ## 9. Versioning Strategy
 
 - **Source of Truth**: `backend/package.json` + `frontend/package.json` + `.version`.
+- **Gate**: `node scripts/ci/check-app-version.mjs` blocks CI when the three
+  values differ. Docker workflows no longer rewrite package versions.
 
 * **Workflow**:
   - Check current version.

@@ -1,5 +1,5 @@
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import path from "path";
 import knex from "knex";
 import { configGet, configHas } from "./lib/config.js";
 import { applySqlitePragmas } from "./lib/sqlite-pragmas.js";

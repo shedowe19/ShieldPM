@@ -222,11 +222,7 @@ export function AiChat({ open, onOpenChange }: AiChatProps) {
 					</DialogHeader>
 					<div className="space-y-3 max-h-[50vh] overflow-y-auto">
 						{confirmation?.tools.map((tool, index) => (
-							<div
-								// biome-ignore lint/suspicious/noArrayIndexKey: plan entries are positional
-								key={`${tool.name}-${index}`}
-								className="rounded-md border p-3 text-sm space-y-1"
-							>
+							<div key={`${tool.name}-${index}`} className="rounded-md border p-3 text-sm space-y-1">
 								<div className="font-medium">{tool.name}</div>
 								<div className="text-muted-foreground">Target: {describeTarget(tool)}</div>
 								<pre className="text-xs overflow-x-auto bg-muted p-2 rounded">

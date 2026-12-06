@@ -51,6 +51,9 @@ jobs:
       - name: Scan added diff lines for recognizable token formats
         run: node backend/scripts/ci/scan-added-diff-secrets.js "${{ steps.base.outputs.sha }}"
 
+      - name: Check application version consistency
+        run: node scripts/ci/check-app-version.mjs
+
       - name: Check internal LLM wiki
         run: node llm-wiki/tools/wiki-check.mjs
 
@@ -60,23 +63,13 @@ jobs:
       - name: Install frontend dependencies
         run: cd /tmp && npx --yes --package yarn@1.22.22 yarn --cwd "$GITHUB_WORKSPACE/frontend" install --frozen-lockfile
 
-      - name: Check changed backend JavaScript and TypeScript files
-        shell: bash
-        run: |
-          mapfile -d '' files < <(git diff --name-only --diff-filter=ACMR -z "${{ steps.base.outputs.sha }}" HEAD -- backend | grep -z -E '\.(cjs|js|ts|tsx)$')
-          if ((${#files[@]})); then
-            cd "$GITHUB_WORKSPACE/backend"
-            ./node_modules/.bin/biome check "${files[@]#backend/}"
-          fi
+      - name: Check complete backend source tree with Biome
+        working-directory: backend
+        run: ./node_modules/.bin/biome check --error-on-warnings .
 
-      - name: Check changed frontend JavaScript and TypeScript files
-        shell: bash
-        run: |
-          mapfile -d '' files < <(git diff --name-only --diff-filter=ACMR -z "${{ steps.base.outputs.sha }}" HEAD -- frontend | grep -z -E '\.(cjs|js|ts|tsx)$')
-          if ((${#files[@]})); then
-            cd "$GITHUB_WORKSPACE/frontend"
-            ./node_modules/.bin/biome check "${files[@]#frontend/}"
-          fi
+      - name: Check complete frontend source tree with Biome
+        working-directory: frontend
+        run: ./node_modules/.bin/biome check --error-on-warnings .
 
       - name: Check backend types
         working-directory: backend

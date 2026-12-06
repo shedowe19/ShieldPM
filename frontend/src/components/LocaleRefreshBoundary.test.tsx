@@ -24,12 +24,13 @@ afterEach(async () => {
 	await initializeLocale();
 });
 
+const Draft = () => {
+	const [value, setValue] = useState("");
+	return <input aria-label="Draft" value={value} onChange={(event) => setValue(event.target.value)} />;
+};
+
 describe("LocaleRefreshBoundary", () => {
 	it("keeps unsaved form state mounted while changing the active locale", async () => {
-		const Draft = () => {
-			const [value, setValue] = useState("");
-			return <input aria-label="Draft" value={value} onChange={(event) => setValue(event.target.value)} />;
-		};
 		render(
 			<LocaleProvider>
 				<LocaleRefreshBoundary>

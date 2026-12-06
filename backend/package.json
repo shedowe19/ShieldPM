@@ -42,7 +42,6 @@
     "objection": "4.4.4",
     "openid-client": "^6.9.1",
     "otplib": "^13.6.0",
-    "path": "0.12.7",
     "pg": "^8.23.1",
     "proxy-agent": "8.0.3",
     "punycode.js": "2.3.1",
@@ -85,6 +84,7 @@
   },
   "scripts": {
     "dev": "node index-dev.js",
+    "lint": "biome check --error-on-warnings .",
     "test": "vitest"
   }
 }
