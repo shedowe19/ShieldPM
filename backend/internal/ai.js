@@ -233,7 +233,9 @@ const ai = {
 		}
 
 		if (exists) {
-			// Update
+			// Update. setConfig already merged the stored meta above, so an
+			// explicit api_key: "" must survive the generic secret preservation
+			// instead of restoring the old credential.
 			await internalSetting.update(
 				access,
 				/** @type {any} */ ({
@@ -242,6 +244,7 @@ const ai = {
 					value: data.enabled ? "true" : "false",
 					meta: dataToSave,
 				}),
+				{ preserveSecrets: false },
 			);
 		} else {
 			// Insert

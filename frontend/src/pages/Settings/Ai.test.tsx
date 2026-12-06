@@ -21,6 +21,7 @@ const config = {
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 it("loads and saves every persisted AI setting through the actual API casing conversion", async () => {
@@ -46,6 +47,9 @@ it("loads and saves every persisted AI setting through the actual API casing con
 		...persistedConfig,
 		num_ctx: 32768,
 	});
+	const unchangedBody = JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body));
+	expect(unchangedBody.api_key).toBeUndefined();
+	expect(unchangedBody.api_key_configured).toBeUndefined();
 });
 
 it("sends a replacement key without ever displaying the stored secret", async () => {
@@ -61,6 +65,41 @@ it("sends a replacement key without ever displaying the stored secret", async ()
 	const body = JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body));
 	expect(body.api_key).toBe("replacement-key");
 	expect(body.api_key_configured).toBeUndefined();
+});
+
+it("clears the stored key with the current form values and an explicit empty apiKey", async () => {
+	const confirm = vi.fn().mockReturnValue(true);
+	vi.stubGlobal("confirm", confirm);
+	const fetchMock = vi
+		.fn()
+		.mockResolvedValueOnce(new Response(JSON.stringify(config)))
+		.mockResolvedValueOnce(new Response(JSON.stringify({ ...config, api_key: "", api_key_configured: false })));
+	vi.stubGlobal("fetch", fetchMock);
+	render(<AiConfigPage />);
+	const modelInput = await screen.findByLabelText("ai.model");
+	fireEvent.change(modelInput, { target: { value: "changed-model" } });
+	fireEvent.click(screen.getByRole("button", { name: "ai.api_key.clear" }));
+
+	expect(confirm).toHaveBeenCalledWith("ai.api_key.clear-confirm");
+	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+	const body = JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body));
+	expect(body.api_key).toBe("");
+	expect(body.model).toBe("changed-model");
+	expect(body.api_key_configured).toBeUndefined();
+	expect(screen.queryByRole("button", { name: "ai.api_key.clear" })).not.toBeInTheDocument();
+});
+
+it("does not clear the stored key when the confirmation is cancelled", async () => {
+	const confirm = vi.fn().mockReturnValue(false);
+	vi.stubGlobal("confirm", confirm);
+	const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(config)));
+	vi.stubGlobal("fetch", fetchMock);
+	render(<AiConfigPage />);
+	await screen.findByLabelText("ai.model");
+	fireEvent.click(screen.getByRole("button", { name: "ai.api_key.clear" }));
+
+	expect(confirm).toHaveBeenCalledWith("ai.api_key.clear-confirm");
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 it("does not allow a failed initial request to overwrite saved settings with defaults", async () => {

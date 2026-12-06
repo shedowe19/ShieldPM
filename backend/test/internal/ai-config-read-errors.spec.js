@@ -124,4 +124,30 @@ describe("AI configuration read errors preserve saved settings", () => {
 		expect(current.meta.api_key).not.toBe(savedConfig.api_key);
 		expect(decrypt(current.meta.api_key)).toBe(savedConfig.api_key);
 	});
+
+	it("clears the stored API key only on an explicit empty api_key", async () => {
+		const saved = await ai.setConfig(access, {
+			enabled: true,
+			provider: "local",
+			api_key: "",
+			base_url: savedConfig.base_url,
+			model: savedConfig.model,
+		});
+
+		expect(saved).toMatchObject({ api_key: "", api_key_configured: false });
+		const current = await Setting.query().findById("ai-config");
+		expect(current.meta.api_key).toBe("");
+		const config = await ai.getConfig(access);
+		expect(config).toMatchObject({ api_key: "", api_key_configured: false });
+		expect(JSON.stringify(config)).not.toContain(savedConfig.api_key);
+	});
+
+	it("preserves the stored API key when api_key is omitted", async () => {
+		const { api_key: _apiKey, api_key_configured: _configured, ...withoutKey } = await ai.getConfig(access);
+		const saved = await ai.setConfig(access, { ...withoutKey, model: "kept-model" });
+
+		expect(saved).toMatchObject({ api_key: "********", api_key_configured: true, model: "kept-model" });
+		const current = await Setting.query().findById("ai-config");
+		expect(decrypt(current.meta.api_key)).toBe(savedConfig.api_key);
+	});
 });

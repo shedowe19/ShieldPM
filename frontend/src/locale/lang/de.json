@@ -110,6 +110,8 @@
 	"anubis.rules.title": "Anubis-Regeln",
 	"anubis.rules.user-agent.placeholder": "User-Agent-Regex (optional)",
 	"ai.api_key": "API-Schlüssel",
+	"ai.api_key.clear": "Gespeicherten API-Schlüssel löschen",
+	"ai.api_key.clear-confirm": "Gespeicherten API-Schlüssel des KI-Anbieters entfernen? Die KI-Funktionen sind erst wieder verfügbar, wenn ein neuer Schlüssel gespeichert wird.",
 	"ai.base_url": "Basis-URL",
 	"ai.batch_size": "Batch-Größe",
 	"ai.chat.clear": "Chat leeren",

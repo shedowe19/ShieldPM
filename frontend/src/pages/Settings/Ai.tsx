@@ -16,6 +16,27 @@ import { T } from "src/locale";
 import { showObjectSuccess } from "src/notifications";
 import { AI_PROVIDER, AUDIT_LOG_OBJECT_TYPE } from "src/types/enums";
 
+type AiConfigPayloadOptions = { clearApiKey?: boolean };
+
+/**
+ * Convert form values to the API payload. The masked key is a status flag, not
+ * form data: an unchanged field omits apiKey so the backend keeps the stored
+ * secret, a typed value replaces it, and the explicit clear action sends "".
+ * apiKeyConfigured is never sent.
+ */
+const buildAiConfigPayload = (values: AiConfig, options: AiConfigPayloadOptions = {}): AiConfig => {
+	const { apiKey, apiKeyConfigured: _apiKeyConfigured, ...rest } = values;
+	const payload: AiConfig = {
+		...rest,
+		numCtx: values.numCtx ? Number.parseInt(String(values.numCtx), 10) : undefined,
+		numBatch: values.numBatch ? Number.parseInt(String(values.numBatch), 10) : undefined,
+		numThread: values.numThread ? Number.parseInt(String(values.numThread), 10) : undefined,
+	};
+	if (options.clearApiKey) payload.apiKey = "";
+	else if (apiKey) payload.apiKey = apiKey;
+	return payload;
+};
+
 export default function AiConfigPage() {
 	const [config, setConfig] = useState<AiConfig | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
@@ -39,19 +60,28 @@ export default function AiConfigPage() {
 	const onSubmit = async (values: AiConfig, { setSubmitting }: FormikHelpers<AiConfig>) => {
 		setError(null);
 		try {
-			// Convert numeric fields from strings to integers. The masked key is a
-			// status flag, not form data: omit an unchanged field so the backend
-			// keeps the stored secret, and never send the configured flag itself.
-			const { apiKey, apiKeyConfigured: _apiKeyConfigured, ...rest } = values;
-			const payload = {
-				...rest,
-				numCtx: values.numCtx ? Number.parseInt(String(values.numCtx), 10) : undefined,
-				numBatch: values.numBatch ? Number.parseInt(String(values.numBatch), 10) : undefined,
-				numThread: values.numThread ? Number.parseInt(String(values.numThread), 10) : undefined,
-				...(apiKey ? { apiKey } : {}),
-			};
-			const res = await updateAiConfig(payload as AiConfig);
+			const res = await updateAiConfig(buildAiConfigPayload(values));
 			setConfig(res);
+			showObjectSuccess(AUDIT_LOG_OBJECT_TYPE.SETTING, "saved");
+		} catch (err) {
+			if (err instanceof Error) setError(err.message);
+		} finally {
+			setSubmitting(false);
+		}
+	};
+
+	const onClearApiKey = async (
+		values: AiConfig,
+		setSubmitting: (isSubmitting: boolean) => void,
+		setFieldValue: (field: string, value: string) => void,
+	) => {
+		if (!window.confirm(formatMessage({ id: "ai.api_key.clear-confirm" }))) return;
+		setError(null);
+		setSubmitting(true);
+		try {
+			const res = await updateAiConfig(buildAiConfigPayload(values, { clearApiKey: true }));
+			setConfig(res);
+			setFieldValue("apiKey", "");
 			showObjectSuccess(AUDIT_LOG_OBJECT_TYPE.SETTING, "saved");
 		} catch (err) {
 			if (err instanceof Error) setError(err.message);
@@ -73,7 +103,7 @@ export default function AiConfigPage() {
 
 	return (
 		<Formik initialValues={initialValues} onSubmit={onSubmit}>
-			{({ values, setFieldValue, isSubmitting }) => (
+			{({ values, setFieldValue, setSubmitting, isSubmitting }) => (
 				<Form>
 					<Card className="border-t-4 border-indigo-500/50">
 						<CardHeader>
@@ -168,6 +198,17 @@ export default function AiConfigPage() {
 												setFieldValue("apiKey", event.target.value);
 											}}
 										/>
+										{apiKeyConfigured && (
+											<Button
+												variant="outline"
+												size="sm"
+												type="button"
+												disabled={isSubmitting}
+												onClick={() => onClearApiKey(values, setSubmitting, setFieldValue)}
+											>
+												<T id="ai.api_key.clear" />
+											</Button>
+										)}
 									</div>
 									<div className="space-y-2">
 										<div className="flex justify-between items-center">
@@ -188,10 +229,12 @@ export default function AiConfigPage() {
 													const request = ++modelRequest.current;
 													setError(null);
 													try {
-														const models = await getAiModels({
-															...values,
-															apiKey: values.apiKey || "********",
-														});
+														const models = await getAiModels(
+															buildAiConfigPayload({
+																...values,
+																apiKey: values.apiKey || "********",
+															}),
+														);
 														if (request === modelRequest.current) setFetchedModels(models);
 													} catch (e) {
 														if (request === modelRequest.current && e instanceof Error)
@@ -288,6 +331,17 @@ export default function AiConfigPage() {
 												setFieldValue("apiKey", event.target.value);
 											}}
 										/>
+										{apiKeyConfigured && (
+											<Button
+												variant="outline"
+												size="sm"
+												type="button"
+												disabled={isSubmitting}
+												onClick={() => onClearApiKey(values, setSubmitting, setFieldValue)}
+											>
+												<T id="ai.api_key.clear" />
+											</Button>
+										)}
 									</div>
 									<div className="space-y-2">
 										<div className="flex justify-between items-center">
@@ -302,11 +356,14 @@ export default function AiConfigPage() {
 													const request = ++modelRequest.current;
 													setError(null);
 													try {
-														const models = await getAiModels({
-															...values,
-															apiKey:
-																values.apiKey || (apiKeyConfigured ? "********" : ""),
-														});
+														const models = await getAiModels(
+															buildAiConfigPayload({
+																...values,
+																apiKey:
+																	values.apiKey ||
+																	(apiKeyConfigured ? "********" : ""),
+															}),
+														);
 														if (request === modelRequest.current) setFetchedModels(models);
 													} catch (e) {
 														if (request === modelRequest.current && e instanceof Error)
