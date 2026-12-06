@@ -39,12 +39,16 @@ export default function AiConfigPage() {
 	const onSubmit = async (values: AiConfig, { setSubmitting }: FormikHelpers<AiConfig>) => {
 		setError(null);
 		try {
-			// Convert numeric fields from strings to integers
+			// Convert numeric fields from strings to integers. The masked key is a
+			// status flag, not form data: omit an unchanged field so the backend
+			// keeps the stored secret, and never send the configured flag itself.
+			const { apiKey, apiKeyConfigured: _apiKeyConfigured, ...rest } = values;
 			const payload = {
-				...values,
+				...rest,
 				numCtx: values.numCtx ? Number.parseInt(String(values.numCtx), 10) : undefined,
 				numBatch: values.numBatch ? Number.parseInt(String(values.numBatch), 10) : undefined,
 				numThread: values.numThread ? Number.parseInt(String(values.numThread), 10) : undefined,
+				...(apiKey ? { apiKey } : {}),
 			};
 			const res = await updateAiConfig(payload as AiConfig);
 			setConfig(res);
@@ -64,7 +68,8 @@ export default function AiConfigPage() {
 			</Alert>
 		);
 
-	const initialValues: AiConfig = config;
+	const initialValues: AiConfig = { ...config, apiKey: "" };
+	const apiKeyConfigured = config.apiKeyConfigured === true || config.apiKey === "********";
 
 	return (
 		<Formik initialValues={initialValues} onSubmit={onSubmit}>
@@ -152,7 +157,12 @@ export default function AiConfigPage() {
 											name="apiKey"
 											as={Input}
 											type="password"
-											placeholder="AIza..."
+											autoComplete="new-password"
+											placeholder={
+												apiKeyConfigured
+													? formatMessage({ id: "form.secret.keep-existing" })
+													: "AIza..."
+											}
 											onChange={(event: ChangeEvent<HTMLInputElement>) => {
 												invalidateModels();
 												setFieldValue("apiKey", event.target.value);
@@ -169,7 +179,7 @@ export default function AiConfigPage() {
 												size="sm"
 												type="button"
 												onClick={async () => {
-													if (!values.apiKey) {
+													if (!values.apiKey && !apiKeyConfigured) {
 														setError(
 															`${formatMessage({ id: "ai.api_key" })}: ${formatMessage({ id: "error.required" })}`,
 														);
@@ -178,7 +188,10 @@ export default function AiConfigPage() {
 													const request = ++modelRequest.current;
 													setError(null);
 													try {
-														const models = await getAiModels(values);
+														const models = await getAiModels({
+															...values,
+															apiKey: values.apiKey || "********",
+														});
 														if (request === modelRequest.current) setFetchedModels(models);
 													} catch (e) {
 														if (request === modelRequest.current && e instanceof Error)
@@ -264,7 +277,12 @@ export default function AiConfigPage() {
 											name="apiKey"
 											as={Input}
 											type="password"
-											placeholder="sk-..."
+											autoComplete="new-password"
+											placeholder={
+												apiKeyConfigured
+													? formatMessage({ id: "form.secret.keep-existing" })
+													: "sk-..."
+											}
 											onChange={(event: ChangeEvent<HTMLInputElement>) => {
 												invalidateModels();
 												setFieldValue("apiKey", event.target.value);
@@ -284,7 +302,11 @@ export default function AiConfigPage() {
 													const request = ++modelRequest.current;
 													setError(null);
 													try {
-														const models = await getAiModels(values);
+														const models = await getAiModels({
+															...values,
+															apiKey:
+																values.apiKey || (apiKeyConfigured ? "********" : ""),
+														});
 														if (request === modelRequest.current) setFetchedModels(models);
 													} catch (e) {
 														if (request === modelRequest.current && e instanceof Error)

@@ -8,7 +8,8 @@ vi.mock("src/notifications", () => ({ showObjectSuccess: vi.fn() }));
 const config = {
 	enabled: true,
 	provider: "local",
-	api_key: "test-key",
+	api_key: "********",
+	api_key_configured: true,
 	base_url: "https://ai.example.test",
 	model: "model-a",
 	num_ctx: 16384,
@@ -29,7 +30,9 @@ it("loads and saves every persisted AI setting through the actual API casing con
 	);
 	render(<AiConfigPage />);
 	expect(await screen.findByLabelText("ai.base_url")).toHaveValue(config.base_url);
-	expect(screen.getByLabelText("ai.api_key (Optional)")).toHaveValue(config.api_key);
+	const apiKeyInput = screen.getByLabelText("ai.api_key (Optional)");
+	expect(apiKeyInput).toHaveValue("");
+	expect(apiKeyInput).toHaveAttribute("placeholder", "form.secret.keep-existing");
 	expect(screen.getByLabelText("ai.context_window")).toHaveValue(config.num_ctx);
 	expect(screen.getByLabelText("ai.batch_size")).toHaveValue(config.num_batch);
 	expect(screen.getByLabelText("ai.cpu_threads")).toHaveValue(config.num_thread);
@@ -38,7 +41,26 @@ it("loads and saves every persisted AI setting through the actual API casing con
 	fireEvent.change(screen.getByLabelText("ai.context_window"), { target: { value: "32768" } });
 	fireEvent.click(screen.getByRole("button", { name: "save" }));
 	await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-	expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body))).toEqual({ ...config, num_ctx: 32768 });
+	const { api_key: _maskedKey, api_key_configured: _configured, ...persistedConfig } = config;
+	expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body))).toEqual({
+		...persistedConfig,
+		num_ctx: 32768,
+	});
+});
+
+it("sends a replacement key without ever displaying the stored secret", async () => {
+	vi.stubGlobal(
+		"fetch",
+		vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(config)))),
+	);
+	render(<AiConfigPage />);
+	const apiKeyInput = await screen.findByLabelText("ai.api_key (Optional)");
+	fireEvent.change(apiKeyInput, { target: { value: "replacement-key" } });
+	fireEvent.click(screen.getByRole("button", { name: "save" }));
+	await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+	const body = JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body));
+	expect(body.api_key).toBe("replacement-key");
+	expect(body.api_key_configured).toBeUndefined();
 });
 
 it("does not allow a failed initial request to overwrite saved settings with defaults", async () => {

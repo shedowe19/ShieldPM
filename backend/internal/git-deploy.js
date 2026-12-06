@@ -11,6 +11,7 @@ import http from "isomorphic-git/http/node";
 import { isDemoMode } from "../lib/config.js";
 import { decrypt, encrypt } from "../lib/encryption.js";
 import errs from "../lib/error.js";
+import { redactRepositoryUrl } from "../lib/host-response.js";
 import { AUDIT_ACTION } from "../lib/security-events.js";
 import { global as logger } from "../logger.js";
 import ProxyHost from "../models/proxy_host.js";
@@ -35,7 +36,7 @@ const auditSync = async (access, host, result) => {
 			meta: {
 				commit: result.commit || null,
 				branch: host.git_branch || "main",
-				repository: host.git_repo_url || null,
+				repository: redactRepositoryUrl(host.git_repo_url || null),
 				...(result.success ? {} : { reason: String(result.message || "sync failed").slice(0, 200) }),
 			},
 		});
@@ -311,7 +312,7 @@ const internalGitDeploy = {
 		const host = await getAuthorizedHost(access, hostId, "proxy_hosts:get");
 
 		return {
-			git_repo_url: host.git_repo_url,
+			git_repo_url: redactRepositoryUrl(host.git_repo_url),
 			git_branch: host.git_branch,
 			git_sync_enabled: host.git_sync_enabled,
 			git_poll_interval: host.git_poll_interval,
@@ -344,7 +345,13 @@ const internalGitDeploy = {
 		const updateData = {};
 
 		if (data.git_repo_url !== undefined) {
-			updateData.git_repo_url = data.git_repo_url || null;
+			const repositoryUrl = data.git_repo_url || null;
+			if (repositoryUrl && redactRepositoryUrl(repositoryUrl) !== repositoryUrl) {
+				throw new errs.ValidationError(
+					"git_repo_url must not contain embedded credentials; store the token in git_credentials",
+				);
+			}
+			updateData.git_repo_url = repositoryUrl;
 		}
 		if (data.git_branch !== undefined) {
 			updateData.git_branch = data.git_branch || "main";

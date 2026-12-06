@@ -89,6 +89,37 @@ describe("Git Deploy synchronization", () => {
 		expect(mocks.clone).toHaveBeenCalledWith(expect.objectContaining({ url: "https://git.example/new.git" }));
 		expect(mocks.pull).not.toHaveBeenCalled();
 	});
+	it("redacts embedded repository credentials from status and audit metadata", async () => {
+		const repository = "https://user:ghp_secret@git.example/new.git?private_token=query-secret";
+		mocks.host.git_repo_url = repository;
+
+		expect(await gitDeploy.getStatus(null, 7)).toMatchObject({
+			git_repo_url: "https://git.example/new.git",
+		});
+		await expect(gitDeploy.sync(null, 7)).resolves.toMatchObject({ success: true });
+
+		// The raw URL is still used for the actual clone; only responses and
+		// audit metadata are redacted.
+		expect(mocks.clone).toHaveBeenCalledWith(expect.objectContaining({ url: repository }));
+		const auditEntry = mocks.audit.mock.calls.at(-1)?.[1];
+		expect(auditEntry.meta.repository).toBe("https://git.example/new.git");
+		expect(JSON.stringify(auditEntry)).not.toContain("ghp_secret");
+		expect(JSON.stringify(auditEntry)).not.toContain("query-secret");
+	});
+	it("rejects repository URLs with embedded credentials on update", async () => {
+		const access = { can: vi.fn().mockResolvedValue(true), token: { getUserId: () => 1 } };
+		await expect(
+			gitDeploy.updateConfig(access, 7, {
+				git_repo_url: "https://user:ghp_secret@git.example/new.git",
+			}),
+		).rejects.toMatchObject({ name: "ValidationError", status: 400 });
+		await expect(
+			gitDeploy.updateConfig(access, 7, {
+				git_repo_url: "https://git.example/new.git?access_token=query-secret",
+			}),
+		).rejects.toMatchObject({ name: "ValidationError", status: 400 });
+		expect(mocks.patch).not.toHaveBeenCalled();
+	});
 	it("shares concurrent syncs instead of cloning over the same directory twice", async () => {
 		let release;
 		mocks.clone.mockImplementation(

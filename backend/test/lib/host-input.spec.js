@@ -10,6 +10,7 @@ import {
 	validateAdvancedConfig,
 	validateBandwidthLimit,
 	validateForwardQuery,
+	validateGitRepositoryUrl,
 	validateIndexFile,
 	validateLocationPath,
 	validateProxyHostFields,
@@ -73,6 +74,25 @@ describe("host input validation", () => {
 		expect(() => validateLocationPath("/app; return 200")).toThrow(/location path/);
 		expect(() => validateLocationPath("~ ^/app")).toThrow(/location path/);
 		expect(() => validateLocationPath("/$http_authorization")).toThrow(/location path/);
+	});
+
+	it("rejects credentials embedded in repository URLs", async () => {
+		expect(validateGitRepositoryUrl("https://git.example.com/org/repo.git")).toBe(
+			"https://git.example.com/org/repo.git",
+		);
+		expect(validateGitRepositoryUrl("git@github.com:org/repo.git")).toBe("git@github.com:org/repo.git");
+		for (const repository of [
+			"https://user:ghp_secret@git.example.com/org/repo.git",
+			"https://ghp_secret@git.example.com/org/repo.git",
+			"https://git.example.com/org/repo.git?private_token=secret",
+		]) {
+			expect(() => validateGitRepositoryUrl(repository)).toThrow(/git_repo_url/);
+		}
+		await expect(
+			validateProxyHostFields(access(true), {
+				git_repo_url: "https://user:ghp_secret@git.example.com/org/repo.git",
+			}),
+		).rejects.toMatchObject({ name: "ValidationError", status: 400 });
 	});
 
 	it("accepts only the persisted request-rate units used by the Lua template", async () => {

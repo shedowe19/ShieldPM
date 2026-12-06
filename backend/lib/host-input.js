@@ -3,6 +3,7 @@ import net from "node:net";
 import path from "node:path";
 import ipaddr from "ipaddr.js";
 import errs from "./error.js";
+import { redactRepositoryUrl } from "./host-response.js";
 
 /**
  * Central validation for values that end up in generated Nginx or Lua code.
@@ -236,6 +237,20 @@ export const validateBandwidthLimit = (value) => {
 	return value;
 };
 
+/**
+ * Repository URLs are locators, not credential stores. Embedded userinfo or
+ * query tokens would otherwise be persisted and later leak through git-status,
+ * audit metadata or support bundles. Tokens belong in `git_credentials`.
+ */
+export const validateGitRepositoryUrl = (value) => {
+	if (value === null || value === undefined || value === "") return value;
+	requireString(value, "git_repo_url", 2048);
+	if (redactRepositoryUrl(value) !== value) {
+		fail("git_repo_url must not contain embedded credentials; store the token in git_credentials");
+	}
+	return value;
+};
+
 /** The persisted rate-limit unit is interpolated into a Lua literal. */
 export const validateAdvLimitReqUnit = (value) => {
 	if (value === null || value === undefined) return value;
@@ -310,6 +325,7 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 	if (Object.hasOwn(data, "adv_limit_req_unit")) validateAdvLimitReqUnit(data.adv_limit_req_unit);
 	if (Object.hasOwn(data, "maintenance_start")) validateMaintenanceDate(data.maintenance_start, "maintenance_start");
 	if (Object.hasOwn(data, "maintenance_end")) validateMaintenanceDate(data.maintenance_end, "maintenance_end");
+	if (Object.hasOwn(data, "git_repo_url")) validateGitRepositoryUrl(data.git_repo_url);
 	if (Object.hasOwn(data, "forward_query")) validateForwardQuery(data.forward_query);
 	if (Object.hasOwn(data, "index_file")) validateIndexFile(data.index_file);
 	if (Object.hasOwn(data, "forward_path") && data.forward_path) {

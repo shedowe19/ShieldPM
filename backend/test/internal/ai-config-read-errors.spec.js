@@ -54,8 +54,20 @@ describe("AI configuration read errors preserve saved settings", () => {
 			enabled: false,
 			provider: "gemini",
 			api_key: "",
+			api_key_configured: false,
 			model: "",
 		});
+	});
+
+	it("never returns or logs the decrypted provider key", async () => {
+		const config = await ai.getConfig(access);
+		const serialized = JSON.stringify(config);
+		expect(config).toMatchObject({
+			api_key: "********",
+			api_key_configured: true,
+			model: savedConfig.model,
+		});
+		expect(serialized).not.toContain(savedConfig.api_key);
 	});
 
 	it("propagates a database read failure and returns the preserved saved configuration after recovery", async () => {
@@ -66,7 +78,11 @@ describe("AI configuration read errors preserve saved settings", () => {
 		});
 		await expect(ai.getConfig(access)).rejects.toBe(error);
 		expect(await state.database("setting").where("id", "ai-config").first()).toEqual(before);
-		expect(await ai.getConfig(access)).toMatchObject(savedConfig);
+		expect(await ai.getConfig(access)).toMatchObject({
+			...savedConfig,
+			api_key: "********",
+			api_key_configured: true,
+		});
 	});
 
 	it("does not turn a settings:get permission failure into defaults", async () => {
@@ -91,8 +107,15 @@ describe("AI configuration read errors preserve saved settings", () => {
 
 	it("keeps successful reads and saves using the actual settings model and encrypted API key", async () => {
 		const changed = { ...(await ai.getConfig(access)), model: "new-model" };
-		await ai.setConfig(access, changed);
-		expect(await ai.getConfig(access)).toMatchObject({ ...savedConfig, model: "new-model" });
+		const saved = await ai.setConfig(access, changed);
+		expect(JSON.stringify(saved)).not.toContain(savedConfig.api_key);
+		expect(saved).toMatchObject({ api_key: "********", api_key_configured: true, model: "new-model" });
+		expect(await ai.getConfig(access)).toMatchObject({
+			...savedConfig,
+			api_key: "********",
+			api_key_configured: true,
+			model: "new-model",
+		});
 		const current = await Setting.query().findById("ai-config");
 		expect(current.meta.api_key).not.toBe(savedConfig.api_key);
 		expect(decrypt(current.meta.api_key)).toBe(savedConfig.api_key);

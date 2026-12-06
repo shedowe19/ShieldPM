@@ -341,6 +341,7 @@ export interface AiConfig {
 	enabled: boolean;
 	provider: AiProvider;
 	apiKey?: string;
+	apiKeyConfigured?: boolean;
 	baseUrl?: string;
 	model?: string;
 	numCtx?: number;
