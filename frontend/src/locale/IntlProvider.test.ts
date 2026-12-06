@@ -22,6 +22,13 @@ describe("loadMessages", () => {
 		expect(messages["action.add"]).toBe("Add");
 	});
 
+	it("fills keys that a partial locale has not translated from English", async () => {
+		const messages = await loadMessages("es-ES");
+
+		expect(messages["action.add"]).toBe("Añadir");
+		expect(messages["object.event.terminal.host_key_pinned"]).toBe("Terminal SSH host key pinned");
+	});
+
 	it("initializes the persisted locale before the application renders", async () => {
 		window.localStorage.setItem("locale", "de-DE");
 
