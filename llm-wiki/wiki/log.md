@@ -30,9 +30,10 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   CSS-Regel (siehe ADR).
 - Open questions: keine blockierenden.
 - Next steps: Review des gestackten Branches; kein Push/Merge.
-- Verification: A11y-Gate 3/3 grün (14,9 s/15,0 s/15,0 s), volle E2E-Suite
-  14/14, Frontend-Suite 1074/1074, Typecheck, Build, Bundle-Budget PASS,
-  Wiki-Check PASS; Vorher/Nachher-Axe in `A11Y-GATE.md`.
+- Verification: A11y-Gate 3/3 grün (15,38 s/15,47 s/14,47 s; 14 Scans,
+  0 serious/critical, 1× minor `empty-table-header`), volle E2E-Suite 14/14,
+  Frontend-Suite 1074/1074, Typecheck, Build, Bundle-Budget PASS, Wiki-Check
+  PASS; Vorher/Nachher-Axe in `A11Y-GATE.md`.
 
 ## [2026-12-06] performance | Paket 6 Build/Access-List/Migrationen (P-08, P-04, P-13)
 
