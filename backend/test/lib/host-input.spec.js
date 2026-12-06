@@ -26,8 +26,7 @@ beforeEach(() => {
 
 describe("host input validation", () => {
 	it("allows public upstreams for delegated users and rejects internal targets", async () => {
-		const { lookup } = await import("node:dns/promises");
-		lookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+		dnsState.lookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
 		await expect(validateUpstreamHost("example.com", { allowPrivate: false })).resolves.toBe("example.com");
 		await expect(validateUpstreamHost("8.8.8.8", { allowPrivate: false })).resolves.toBe("8.8.8.8");
 		await expect(validateUpstreamHost("2606:4700:4700::1111", { allowPrivate: false })).resolves.toBe(
