@@ -47,6 +47,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 | Datum      | Ergebnis                                                                                                                                                                       | Quelle                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | 2026-12-06 | P-02/P-03/P-05/P-06/P-09/P-10: Summary-Detailcache 120 s, 24h-Chart 288 Punkte, SQLite WAL/NORMAL, `host_domain`-Index, Audit-Batches, globale Serie SQL-gruppiert             | [ADR](./decisions/2026-12-06-analytics-sqlite-performance.md), [Analytics](./reference/module/analytics.md) |
+| 2026-12-06 | Integrationskorrekturen SEC-02/05: drei DE-Terminal-Labels, statischer `upstream_boundary_rejected`-Audit-Emitter und volle Frontend-Suite                                     | [Log](./log.md)                                                                                             |
 | 2026-12-06 | SEC-06: DDNS-Token/Custom-URLs, Access-List-SSO-Secrets und Zertifikats-Meta-Secrets liegen als `v2`-Ciphertext in JSON-Spalten; Backfill-/Rotations-CLI und Fail-closed-Tests | [ADR](./decisions/2026-12-06-verschluesselung-json-secrets.md)                                              |
 | 2026-12-06 | SEC-05: Terminal-Host-Key-Pinning per TOFU, Mismatch-Audit, Reset-Endpunkt, Private-/DNS-Policy für `terminal_host`                                                            | [Terminal](./reference/module/terminal.md), [ADR](./decisions/2026-12-06-terminal-hostkey-pinning.md)       |
 | 2026-12-06 | SEC-04: `adv_limit_req_unit`-Enum in AI-Tools, Servervalidierung für API/GitOps/Revisionen und `luaString` im Anubis-Template                                                  | [ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [AI-Agent](./reference/module/ai-agent.md)         |
@@ -110,11 +111,10 @@ Testlauf dieser Sitzung:
   [ADR](./decisions/2026-11-04-wiki-struktur.md).
 - **Veraltete Policy-Texte:** Mehrere Agenten-Dokumente enthalten Aussagen, die
   der Code überholt hat ([Widersprüche](./contradictions/README.md)).
-- **Vorbestehender Frontend-Testfehler:** `src/lib/audit-log-object-types.test.ts`
-  scheitert bereits auf `fd93c537` (drei fehlende DE-Labels für
-  `terminal.host_key_*` und ein dynamischer Backend-Audit-Emitter, den das
-  Muster nicht erfasst). Paket 5 ändert diese Security-Texte bewusst nicht; alle
-  übrigen 223 Frontend-Testdateien (987 Tests) sind grün.
+- **Security-Stack vollständig grün:** Die vier auf `fd93c537` sichtbaren
+  Frontend-Vertragsfehler (drei DE-Terminal-Labels, dynamischer
+  `upstream_boundary_rejected`-Emitter) sind als Integrationskorrekturen aus
+  SEC-02/05 behoben. Volle Frontend-Suite 224 Dateien / 1061 Tests grün.
 
 ## Verwandte Seiten
 

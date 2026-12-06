@@ -2,6 +2,28 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] fix | SEC-02/05-Integrationskorrekturen vor Paket-5-Abnahme
+
+- Command: Abnahme-Nacharbeit auf `fix/analytics-sqlite`; keine neuen Branches.
+- Type: fix
+- Areas affected: deutsches Terminal-Audit-Label, SEC-02-Upstream-Grenzen-
+  Audit, Frontend-Audit-Aktionsenum, Regressionstest.
+- Files changed: `frontend/src/locale/lang/de.json`,
+  `frontend/src/locale/lang/en.json`, `frontend/src/types/enums.ts`,
+  `backend/internal/nginx.js`,
+  `backend/test/internal/upstream-rebinding.spec.js`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md).
+- New wiki pages: keine.
+- New TODOs: keine.
+- New bugs: keine; die vier auf `fd93c537` reproduzierbaren Vertragsfehler
+  sind geschlossen.
+- New decisions: keine.
+- Open questions: keine.
+- Next steps: Review des kumulativen Branches; kein Push/Merge.
+- Verification: volle Frontend-Suite 224 Dateien / 1061 Tests, Frontend-
+  Typecheck, volle Backend-Suite 3128/58, Wiki-Check PASS.
+
 ## [2026-12-06] performance | Analytics-/SQLite-Paket 5 (P-02, P-03, P-05, P-06, P-09, P-10)
 
 - Command: Umsetzungsauftrag Paket 5, Branch `fix/analytics-sqlite` auf

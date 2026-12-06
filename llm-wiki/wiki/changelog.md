@@ -5,6 +5,13 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Integrationskorrekturen SEC-02/05 (lokal, nicht gepusht): Die drei deutschen
+  Terminal-Host-Key-Auditlabels sind ergänzt, und der SEC-02-Catch für
+  blockierte Upstream-Ziele emittiert statische `proxy-host`-/`stream`-
+  Objekttypen. Die Aktion `upstream_boundary_rejected` ist im Frontend-Enum und
+  in EN/DE registriert; die volle Frontend-Suite ist grün.
+  ([Log](./log.md))
+
 - Analytics/SQLite-Performance (lokal, nicht gepusht): Der Summary-Poll nutzt
   einen eigenen 120-s-Cache für Top-Listen und letzte Requests, während KPIs
   frisch bleiben; 24-h-Charts erhalten 288 statt 1.440 Punkte. SQLite läuft mit

@@ -90,9 +90,10 @@
       Messungen: `ANALYTICS-SQLITE.md`; Tests: `analytics-summary-cache`,
       `analytics-response`, `nginx-analytics-series`, `analytics-series`,
       `sqlite-pragmas`, `host-domain-proxy-host-index`,
-      `audit-log-retention-batching`; volle Backend-Suite 3127/58, Frontend
-      ohne vorbestehende Audit-Label-Datei 987/987, Typecheck und Build grün.
-      Nicht gepusht/gemergt.
+      `audit-log-retention-batching`; volle Backend-Suite 3128/58, volle
+      Frontend-Suite 1061/1061, Typecheck und Build grün. Die vier
+      SEC-02/05-Integrationskorrekturen (DE-Terminal-Labels, statischer
+      Audit-Emitter) sind separat belegt. Nicht gepusht/gemergt.
 - [x] **T-039 Encryption at Rest für JSON-/Meta-Secrets (SEC-06).** Done
       2026-12-06. Beleg: Branch `fix/security-secrets-at-rest` (gestapelt auf
       `fix/security-hardening2-integration`); feldweise `v2`-Verschlüsselung in
