@@ -21,6 +21,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:a11y": "playwright test e2e/a11y-gate.spec.ts",
     "test:e2e:ci": "playwright test --reporter=list",
     "test:e2e:real": "playwright test -c playwright.real.config.ts"
   },
