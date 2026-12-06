@@ -39,25 +39,37 @@ RUN bash /usr/local/bin/setup-node-apt.sh && \
     apt-get install -y --no-install-recommends nodejs && \
     if command -v corepack >/dev/null 2>&1; then corepack install --global yarn@1.22.22; else npm install --global --allow-scripts=yarn yarn@1.22.22; fi && \
     node --version | grep -E '^v26\.'
-COPY backend /app
-WORKDIR /app
+
+# Native build tools are independent of the backend source and lockfile.
 # hadolint ignore=DL3016
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates binutils file curl make g++ python3 && \
-    curl -fL "https://github.com/TecharoHQ/anubis/releases/download/v1.27.0/anubis-1.27.0-linux-${TARGETARCH}.tar.gz" -o /tmp/anubis.tar.gz && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Pinned helper binaries change only with this Dockerfile, so keep them in
+# their own layer instead of re-downloading them for every source change.
+RUN curl -fL "https://github.com/TecharoHQ/anubis/releases/download/v1.27.0/anubis-1.27.0-linux-${TARGETARCH}.tar.gz" -o /tmp/anubis.tar.gz && \
     tar -xzf /tmp/anubis.tar.gz -C /app --strip-components=2 "anubis-1.27.0-linux-${TARGETARCH}/bin/anubis" && \
     rm /tmp/anubis.tar.gz && \
     chmod +x /app/anubis && \
     curl -fL "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/v7.15.3/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" -o "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" && \
     tar -xzf "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" -C /app --strip-components=1 "oauth2-proxy-v7.15.3.linux-${TARGETARCH}/oauth2-proxy" && \
     rm "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" && \
-    chmod +x /app/oauth2-proxy && \
-    yarn install --frozen-lockfile --production=true && \
+    chmod +x /app/oauth2-proxy
+
+# Install dependencies before the source tree: editing backend code must not
+# invalidate the dependency layer. A package.json/yarn.lock change still does.
+COPY backend/package.json backend/yarn.lock backend/.yarnrc.yml ./
+RUN yarn install --frozen-lockfile --production=true && \
     yarn cache clean && \
     find node_modules -name "*.map" -delete && \
     rm -rf node_modules/better-sqlite3/deps/sqlite3 && \
     find /app/node_modules -name "*.node" -type f -exec strip -s {} \; && \
-    find /app/node_modules -name "*.node" -type f -exec file {} \; && \
-    rm -rf /var/lib/apt/lists/*
+    find /app/node_modules -name "*.node" -type f -exec file {} \;
+
+# Copy the source last so this layer alone is invalidated by code changes.
+COPY backend /app
 
 
 # ==========================================
