@@ -775,21 +775,45 @@ const internalNginx = {
 			import("../models/proxy_host.js"),
 			import("../models/stream.js"),
 		]);
-		const groups = [];
 		/** @type {Array<[any, string, any[]]>} */
 		const candidates = [
 			[ProxyHost, "proxy_host", await ProxyHost.query().where({ is_deleted: 0, enabled: 1 })],
 			[Stream, "stream", await Stream.query().where({ is_deleted: 0, enabled: 1 })],
 		];
+		/** @type {Array<{host: object, host_type: string, model: object}>} */
+		const stages = [];
 		for (const [model, hostType, hosts] of candidates) {
-			const delegated = [];
 			for (const host of hosts) {
-				if ((await hostOwnerIsAdmin(host)) === false) delegated.push(host);
+				if ((await hostOwnerIsAdmin(host)) !== false) continue;
+				try {
+					const stage = await internalNginx.configureHost(model, hostType, host, {
+						defer_validation: true,
+						skip_reload: true,
+					});
+					stages.push(/** @type {{host: object, host_type: string, model: object}} */ (stage));
+				} catch (error) {
+					if (!error.upstream_boundary) {
+						logger.error(`Delegated upstream repin failed for ${hostType} #${host.id}: ${error.message}`);
+					}
+				}
 			}
-			if (delegated.length) groups.push({ model, hostType, hosts: delegated });
 		}
-		if (!groups.length) return [];
-		return internalNginx.bulkGenerateConfigGroups(groups, { throwOnError: false });
+		if (!stages.length) return [];
+		// Validate the complete staged set once. A boundary failure already
+		// quarantined only its own config; valid hosts must not be rolled back to
+		// legacy hostname configs because another host failed.
+		await internalNginx.test();
+		const statuses = await Promise.all(
+			stages.map((stage) => internalNginx.commitStagedConfig(stage, { preserveBackup: true })),
+		);
+		await Promise.all(
+			stages.map(({ host_type, host }) =>
+				internalNginx
+					.deleteBackupConfig(host_type, host)
+					.catch((error) => logger.error(`Nginx backup cleanup failed: ${error.message}`)),
+			),
+		);
+		return statuses;
 	},
 
 	/**
