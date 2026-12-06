@@ -47,8 +47,11 @@ und Formik-Dialogen; die API-Antworten werden dabei simuliert.
 - `validateUpstreamHost` löst öffentliche Hostnamen für Nicht-Admins mit `dns.lookup({all:true})`
   auf und prüft jede Antwort gegen Loopback, Private, Link-Local, Reserved, CGNAT, Multicast und
   Metadata. Schlägt die Auflösung fehl oder ist eine Antwort intern, wird der Schreibvorgang
-  abgelehnt. Die Auflösung erfolgt beim Schreiben; eine spätere DNS-Änderung wird erst bei der
-  nächsten Routing-Änderung erneut geprüft (dokumentiertes Restrisiko, kein Pinning).
+  abgelehnt. Beim Rendern wird die erste validierte öffentliche Adresse in `proxy_pass` gepinnt;
+  `Host` und TLS-SNI bleiben der ursprüngliche Name. Ein späterer DNS-Wechsel kann dadurch nicht
+  auf ein privates Ziel zeigen. Beim Start werden bestehende delegierte Configs einmal neu
+  gerendert; scheitert die Prüfung, wird die Config quarantänisiert und ein Audit-Event
+  geschrieben.
 - Legacy-IPv4-Formen wie `127.1`, `0177.0.0.1`, `0x7f.0.0.1` und rein numerische Ganzzahlen
   werden vor der Namensprüfung abgelehnt, weil `getaddrinfo` sie weiterhin als Loopback auflöst.
 - Dieselbe Grenze gilt für `forward_host`, Custom-Locations und Streams. Administratoren behalten

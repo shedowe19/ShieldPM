@@ -70,10 +70,11 @@ Anwendungslogik.
 
 `fix/security-hotfix-b` schließt `SEC-02`: Legacy-IPv4-Formen werden vor der Namensprüfung
 abgelehnt; `validateUpstreamHost` und `validateStreamHostFields` lösen öffentliche Ziele für
-Nicht-Admins mit allen DNS-Antworten auf und lehnen jede interne Adresse ab. Administratoren
-behalten private Ziele, IPv6-Verhalten bleibt unverändert. Die Auflösung findet beim Schreiben
-statt; ein späterer DNS-Wechsel ist ein dokumentiertes Restrisiko. Der Branch ist weder gemergt
-noch deployed.
+Nicht-Admins mit allen DNS-Antworten auf und lehnen jede interne Adresse ab. Beim Rendern wird
+die erste validierte öffentliche Adresse gepinnt; Host und TLS-SNI bleiben erhalten. Beim Start
+werden bestehende delegierte Configs neu gerendert, bei Fehlschlag quarantänisiert und auditert.
+Administratoren behalten private Ziele, IPv6-Verhalten bleibt unverändert. Der Branch ist weder
+gemergt noch deployed.
 
 ## Sicherheitsdetektion
 

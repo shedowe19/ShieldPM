@@ -6,8 +6,8 @@ Confidence: high
 
 ## Zweck
 
-Legt fest, wie ShieldPM öffentliche von internen Upstream-Zielen unterscheidet und
-warum DNS-Auflösung beim Schreiben statt im Nginx-Request erfolgt.
+Legt fest, wie ShieldPM öffentliche von internen Upstream-Zielen unterscheidet
+und wie DNS-Rebinding nach dem Speichern verhindert wird.
 
 ## Titel
 
@@ -24,41 +24,60 @@ Der unabhängige Audit SEC-02 zeigt, dass `net.isIP()` die Legacy-Formen `127.1`
 `0177.0.0.1` und `0x7f.0.0.1` nicht erkennt, `getaddrinfo` sie aber als Loopback
 auflöst. Zusätzlich akzeptierte die FQDN-Prüfung Namen, die per DNS auf
 `127.0.0.1` zeigen. Delegierte Konten haben standardmäßig `streams: manage` und
-`proxy_hosts: manage`.
+`proxy_hosts: manage`. Eine reine Prüfung beim Schreiben reicht nicht: Ein
+späterer DNS-Wechsel kann bei einem Reload eines anderen Hosts erneut aufgelöst
+werden.
 
 ## Entscheidung
 
-Für Nicht-Admins werden Hostnamen nach der Syntaxprüfung mit
-`dns.lookup({all:true})` aufgelöst; jede Antwort muss eine öffentliche
-Unicast-Adresse sein. Legacy-IPv4-Formen werden vorher abgelehnt. Die Auflösung
-erfolgt beim Schreiben, nicht beim Nginx-Rendern. Die geprüfte Adresse wird
-nicht in die Konfiguration gepinnt, weil Host-Header, SNI und mehrere A/AAAA-
-Antworten erhalten bleiben müssen. Ein späterer DNS-Wechsel ist ein
-dokumentiertes Restrisiko und wird bei der nächsten Routing-Änderung erneut
-geprüft. Administratoren behalten private Ziele; IPv6-Literale bleiben
-unverändert streng.
+Für Nicht-Admins werden Hostnamen beim Rendern erneut mit
+`dns.lookup({all:true})` aufgelöst und jede Antwort gegen Loopback, Private,
+Link-Local, Reserved, CGNAT, Multicast und Metadata geprüft. Die erste
+validierte öffentliche Adresse wird in die gerenderte Konfiguration gepinnt;
+der ursprüngliche Hostname bleibt für `Host` und TLS-SNI erhalten
+(`proxy_ssl_server_name`/`proxy_ssl_name`). Pools, Custom-Locations und Streams
+folgen derselben Regel. Administratoren behalten unveränderte Hostnamen und
+private Ziele.
+
+Beim Start werden alle aktivierten, nicht-administrativen Proxy- und
+Stream-Hosts einmal neu gerendert, damit auch vor dem Fix geschriebene
+Hostname-Configs gepinnt werden. Schlägt die Auflösung fehl oder liefert sie
+eine interne Adresse, wird die betroffene Konfiguration quarantänisiert
+(`.conf.err`), ein Audit-Event `upstream_boundary_rejected` geschrieben und der
+Host bleibt bis zur nächsten erfolgreichen Aktivierung ohne Listener
+(fail-closed).
 
 ## Alternativen
 
-- **DNS-Pinning in die Nginx-Konfiguration:** verworfen, weil es Host-Header,
-  TLS-SNI, Load-Balancer-Rotation und IPv6-Mehrfachantworten bricht.
-- **Nur Syntax prüfen:** verworfen, weil DNS-Rebinding und `nip.io` sonst
-  weiterhin Loopback erreichen.
-- **Resolver im Nginx-Request:** verworfen, weil es einen parallelen
-  Resolver-Pfad und zusätzliche Laufzeitabhängigkeiten einführt.
+- **Nur beim Schreiben prüfen:** verworfen; DNS-Rebinding über einen Reload
+  eines anderen Hosts bleibt möglich.
+- **Revalidierung aller Hosts vor jedem Reload ohne Pinning:** verworfen; sie
+  schützt nicht gegen die Race zwischen Auflösung und Nginx-Reload und kann bei
+  DNS-Ausfall alle Hosts gleichzeitig ausfallen lassen.
+- **Pinning ohne Host-/SNI-Erhalt:** verworfen; HTTPS-Upstreams würden am
+  Zertifikatsnamen scheitern.
+- **Resolver im Nginx-Request:** verworfen; zusätzlicher Resolver-Pfad und
+  Laufzeitabhängigkeit.
 
 ## Konsequenzen
 
-- Schreibvorgänge können bei DNS-Ausfall fehlschlagen (fail-closed).
-- Eine DNS-Änderung nach dem Speichern wird nicht sofort erkannt; ein
-  Revalidierungsjob oder Pinning wäre eine spätere Härtung.
-- Pools und Maintenance-Felder folgen derselben Grenze über die jeweiligen
-  Branch-A-Validatoren.
+- Ein DNS-Wechsel zu einer internen Adresse kann nach dem ersten Pin keinen
+  privaten Upstream mehr rendern; ein erneutes Rendern schlägt fail-closed fehl.
+- Nicht-administrative Hosts mit mehreren A/AAAA-Antworten nutzen die erste
+  validierte Adresse. DNS-Rotation wird erst bei einem erneuten Rendern
+  (Host-Änderung oder Neustart) übernommen. Das ist der bewusste Trade-off
+  zugunsten einer deterministischen, nicht rebindbaren Konfiguration.
+- Ein DNS-Ausfall beim Rendern entfernt den Listener des betroffenen Hosts; die
+  Verfügbarkeit ist gegenüber der Sicherheit nachrangig.
+- Administratoren und IPv6-Literale bleiben unverändert; mehrdeutige
+  IPv4-Schreibweisen werden auch für Admins abgelehnt.
 
 ## Offene Fragen
 
-- TODO: Revalidierung bei bloßem Enable/Disable oder ein periodischer
-  Revalidierungsjob für bestehende Hosts.
+- TODO: Optionaler periodischer Repin-Job, damit delegierte Hosts DNS-Rotation
+  ohne Neustart oder Host-Änderung übernehmen.
+- TODO: Mehrere validierte Adressen als gewichtete Upstream-Gruppe rendern,
+  ohne die Host-/SNI-Semantik zu ändern.
 
 ## Verwandte Seiten
 

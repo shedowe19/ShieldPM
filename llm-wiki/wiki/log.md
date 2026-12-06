@@ -19,9 +19,12 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 - New TODOs: T-035 (Review, Merge, Deployment).
 - New bugs: SEC-02 aus dem unabhängigen Audit behoben.
 - New decisions: [Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md).
-- Verification: `upstream-ssrf.spec.js` 17/17 und `host-input.spec.js` 8/8
-  grün; Backend-Suite `yarn test --run --maxWorkers=4` mit 3.027 bestandenen
-  und 58 übersprungenen Tests. Nicht gepusht.
+- New bugs: DNS-Rebinding nach dem Speichern wurde im Nachgang als realer Bypass
+  erkannt und durch Render-Pinning plus Startup-Repin geschlossen.
+- Verification: `upstream-rebinding.spec.js` 7/7, `upstream-ssrf.spec.js` 17/17
+  und `host-input.spec.js` 8/8 grün; Backend-Suite `yarn test --run
+--maxWorkers=4` mit 3.034 bestandenen und 58 übersprungenen Tests. Nicht
+  gepusht.
 
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
