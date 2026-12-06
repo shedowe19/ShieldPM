@@ -15,6 +15,8 @@ import errs from "./error.js";
 const CONTROL_OR_SPACE = /[\p{Cc}\s]/u;
 const NGINX_META = /[;{}"'`\\#]/u;
 const LUA_META = /[;$]/u;
+const MAINTENANCE_DATETIME =
+	/^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})[ T](?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2})(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?$/u;
 const BANDWIDTH_LIMIT = /^\d{1,9}[kKmM]?$/u;
 const QUERY_VALUE = /^[A-Za-z0-9\-._~!$&'()*+,=:@/?%[\]]*$/u;
 const INDEX_FILE = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+$/u;
@@ -193,6 +195,44 @@ export const validateBandwidthLimit = (value) => {
 	return value;
 };
 
+/**
+ * Maintenance timestamps are rendered inside an Nginx directive and an HTML
+ * attribute. Accept only the two formats the UI and model already produce, so
+ * quotes, semicolons, line breaks and Nginx variables can never reach a template.
+ */
+export const validateMaintenanceDate = (value, label) => {
+	if (value === null || value === undefined || value === "") return null;
+	if (typeof value !== "string" || value.length > 64) {
+		fail(`${label} must be a datetime string of at most 64 characters`);
+	}
+	const match = MAINTENANCE_DATETIME.exec(value);
+	if (!match) {
+		fail(`${label} must be an ISO-8601 or SQL datetime`);
+	}
+	const { year, month, day, hour, minute, second } = /** @type {any} */ (match.groups);
+	const parts = [year, month, day, hour, minute, second].map(Number);
+	const [y, m, d, h, mi, s] = parts;
+	if (m < 1 || m > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) {
+		fail(`${label} must be a valid calendar datetime`);
+	}
+	const date = new Date(Date.UTC(y, m - 1, d, h, mi, s));
+	if (
+		date.getUTCFullYear() !== y ||
+		date.getUTCMonth() !== m - 1 ||
+		date.getUTCDate() !== d ||
+		date.getUTCHours() !== h ||
+		date.getUTCMinutes() !== mi ||
+		date.getUTCSeconds() !== s
+	) {
+		fail(`${label} must be a valid calendar datetime`);
+	}
+	const offset = value.match(/([+-])(\d{2}):(\d{2})$/u);
+	if (offset && (Number(offset[2]) > 23 || Number(offset[3]) > 59)) {
+		fail(`${label} must contain a valid timezone offset`);
+	}
+	return value;
+};
+
 /** Advanced Nginx configuration is an administrator-only expert feature. */
 export const validateAdvancedConfig = async (access, value, label = "advanced_config") => {
 	if (value === null || value === undefined || value === "") return value;
@@ -214,6 +254,8 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		await validateAdvancedConfig(access, data.advanced_config);
 	}
 	if (Object.hasOwn(data, "bandwidth_limit")) validateBandwidthLimit(data.bandwidth_limit);
+	if (Object.hasOwn(data, "maintenance_start")) validateMaintenanceDate(data.maintenance_start, "maintenance_start");
+	if (Object.hasOwn(data, "maintenance_end")) validateMaintenanceDate(data.maintenance_end, "maintenance_end");
 	if (Object.hasOwn(data, "forward_query")) validateForwardQuery(data.forward_query);
 	if (Object.hasOwn(data, "index_file")) validateIndexFile(data.index_file);
 	if (Object.hasOwn(data, "forward_path") && data.forward_path) {
@@ -312,6 +354,7 @@ export default {
 	validateForwardQuery,
 	validateIndexFile,
 	validateLocationPath,
+	validateMaintenanceDate,
 	validateProxyHostFields,
 	validateRedirectionHostFields,
 	validateStreamHostFields,
