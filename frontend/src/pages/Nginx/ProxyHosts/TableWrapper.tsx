@@ -132,7 +132,7 @@ export default function TableWrapper() {
 	return (
 		<Card className="mt-4 border-t-4 border-lime-500/50">
 			<CardHeader className="flex flex-col items-stretch justify-between gap-3 space-y-0 pb-2 lg:flex-row lg:items-center">
-				<CardTitle className="text-2xl font-bold flex items-center gap-2">
+				<CardTitle as="h1" className="text-2xl font-bold flex items-center gap-2">
 					<IconServer className="h-6 w-6" />
 					<T id="proxy-hosts" />
 				</CardTitle>
