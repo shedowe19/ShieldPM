@@ -27,9 +27,10 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   erlaubt einen Parser-Slot über dem Business-Limit, damit die Route eine
   Überschreitung ablehnen kann.
 - Verification: fokussierte Tests grün; Backend-Suite
-  `yarn test --run --maxWorkers=4` mit 3.049 bestandenen und 58 übersprungenen
+  `yarn test --run --maxWorkers=4` mit 3.051 bestandenen und 58 übersprungenen
   Tests; `nginx -t` im temporären `nginx:alpine`-Container für das gerenderte
-  Maintenance-`sub_filter` mit Audit-Payload erfolgreich. Nicht gepusht.
+  Host-Template mit Audit-Payload und einem injizierten ungültigen Direktiven-
+  Namen erfolgreich. Nicht gepusht.
 
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
