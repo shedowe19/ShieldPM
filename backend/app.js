@@ -5,6 +5,7 @@ import express from "express";
 import helmet from "helmet";
 import ipaddr from "ipaddr.js";
 import swaggerUi from "swagger-ui-express";
+import { apiReadLimiter, apiWriteLimiter } from "./lib/express/api-rate-limit.js";
 import jsonBody from "./lib/express/json-body.js";
 import jwt from "./lib/express/jwt.js";
 import { requestContext, resolveClientIp } from "./lib/request-context.js";
@@ -14,9 +15,6 @@ import { getCompiledSchema } from "./schema/index.js";
 import { isSetup } from "./setup.js";
 
 // Analytics is initialized by the startup entry points after database migrations complete.
-
-// Global API Rate Limiter
-import rateLimit from "express-rate-limit";
 
 // Private ranges are the only peers a proxy may legitimately have when it is
 // reachable directly. Never trust every address with `true` or `1`: those make
@@ -156,23 +154,6 @@ const isHttpsRequest = (req) => {
 	return false;
 };
 
-const globalApiLimiter = rateLimit({
-	windowMs: 15 * 60 * 1000, // 15 minutes
-	max: 500, // Limit each IP to 500 requests per 15 minutes
-	message: {
-		error: {
-			code: 429,
-			message: "Too many requests from this IP, please try again after 15 minutes",
-		},
-	},
-	standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-	legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-	validate: {
-		trustProxy: false,
-		xForwardedForHeader: false,
-	},
-});
-
 /**
  * App
  */
@@ -220,8 +201,10 @@ app.use(
 
 // CSRF Protection (Double Submit Cookie)
 // Nginx strips /api. Reject excess upstream requests before authentication,
-// database lookups, CSRF generation and body parsing.
-app.use(globalApiLimiter);
+// database lookups, CSRF generation and body parsing. Reads and writes use
+// separate buckets so dashboard polling cannot exhaust the login budget.
+app.use(apiWriteLimiter);
+app.use(apiReadLimiter);
 
 const csrfCookieOptions = {
 	sameSite: "strict",
@@ -338,8 +321,10 @@ app.use(express.urlencoded({ extended: true }));
  * General Logging, BEFORE routes
  */
 
-// pretty print JSON when not live
-app.set("json spaces", 2);
+// Pretty JSON is a local debugging aid; production responses stay compact.
+if (process.env.NODE_ENV !== "production") {
+	app.set("json spaces", 2);
+}
 
 import checkDemoMode from "./lib/express/demo.js";
 
