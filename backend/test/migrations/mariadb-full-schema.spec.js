@@ -52,6 +52,9 @@ const createMigrationDirectory = () => {
 		backendSourcePath("lib", "retired-host-metadata.js"),
 		join(root, "lib", "retired-host-metadata.js"),
 	);
+	for (const helper of ["bcrypt-batch.js", "bcrypt-hash-worker.js"]) {
+		fs.copyFileSync(backendSourcePath("lib", helper), join(root, "lib", helper));
+	}
 	fs.writeFileSync(join(root, "logger.js"), "export const migrate = { info() {}, warn() {} };\n");
 	fs.writeFileSync(
 		join(root, "internal", "nginx.js"),

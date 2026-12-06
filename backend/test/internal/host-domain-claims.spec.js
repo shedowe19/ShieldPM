@@ -322,8 +322,11 @@ it("uses fixed hash indexes and untruncated text names in MySQL migration SQL", 
 	const mysql = knex({ client: "mysql2" });
 	const statements = [];
 	const query = { join: () => query, where: () => query, select: async () => [], insert: async () => {} };
+	const insertResult = { onConflict: () => insertResult, ignore: async () => {} };
+	query.insert = () => insertResult;
 	const migration = Object.assign(() => query, {
 		schema: {
+			hasTable: async () => false,
 			createTable: async (name, define) => {
 				statements.push(
 					...mysql.schema
