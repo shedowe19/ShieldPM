@@ -30,7 +30,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                             | Quelle                                                                |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 2026-12-06 | Security-Hotfix B: Legacy-IPv4- und DNS-Bypass für delegierte Upstreams/Streams geschlossen                          | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
+| 2026-12-06 | Security-Hotfix B: Legacy-IPv4-, DNS- und Rebinding-Bypass für delegierte Upstreams/Streams geschlossen              | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
 | 2026-11-23 | P2-Analytics: Stunden-Rollup, Retention-Gate und Langzeit-Query-Switch                                               | [Analytics](./reference/module/analytics.md), [Aufgaben](./tasks.md)  |
 | 2026-11-23 | T-030: Cosign/SBOM/Provenienz, AES-Rotation, OIDC-Step-up, verschlüsselte 2FA-/OIDC-Secrets, DB-gestütztes KI-Budget | [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md)          |
 | 2026-11-23 | Security-Review-Behebung: K-01/K-02/K-03, Identität, Betrieb, KI, Analytics, Secrets, Audit, UX und Doku             | [Sicherheit](./security/overview.md), Branch `fix/security-hardening` |
