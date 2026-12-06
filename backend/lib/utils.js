@@ -216,6 +216,31 @@ const getRenderEngine = () => {
 			(character) => `\\${String(character.charCodeAt(0)).padStart(3, "0")}`,
 		)}"`;
 	renderEngine.registerFilter("luaString", luaString);
+
+	/**
+	 * Data placed inside an HTML attribute that is itself an Nginx single-quoted
+	 * string. Encode every character that could terminate either layer as an HTML
+	 * character reference; the browser still renders the original text.
+	 */
+	const htmlAttribute = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+	const nginxSafeAttribute = {
+		...htmlAttribute,
+		"`": "&#96;",
+		"\\": "&#92;",
+		$: "&#36;",
+		";": "&#59;",
+		"{": "&#123;",
+		"}": "&#125;",
+		"#": "&#35;",
+	};
+	renderEngine.registerFilter("nginxSubFilterText", (value) =>
+		String(value ?? "").replace(
+			// biome-ignore lint/suspicious/noControlCharactersInRegex: Encode control bytes as HTML references.
+			/[&<>"'`\\$;{}#\x00-\x1f\x7f]/gu,
+			(character) => nginxSafeAttribute[character] ?? `&#${character.charCodeAt(0)};`,
+		),
+	);
+
 	// Only a bare IPv6 literal needs URL brackets; retain every other upstream syntax.
 	renderEngine.registerFilter("nginxUpstreamHost", (value) => (isIP(String(value)) === 6 ? `[${value}]` : value));
 	// Authentik's outpost target is rendered only after the same SSRF validation

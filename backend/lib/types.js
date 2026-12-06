@@ -12,6 +12,7 @@
  * @typedef {Object} Access
  * @property {AccessToken} token
  * @property {(permission: string, ...args: any[]) => Promise<any>} can
+ * @property {() => Promise<boolean>} isAdmin
  * @property {(token: any) => Promise<void>} load
  * @property {boolean} [is_ai]
  */

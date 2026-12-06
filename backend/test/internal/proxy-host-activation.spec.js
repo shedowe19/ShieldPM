@@ -41,7 +41,7 @@ vi.mock("../../internal/proxy-host-monitor.js", () => ({ default: { resetHost: v
 vi.mock("../../internal/certificate.js", () => ({ default: {} }));
 vi.mock("../../internal/anubis.js", () => ({ default: { generatePolicy: vi.fn() } }));
 vi.mock("../../internal/proxy-host-policies.js", () => ({
-	prepareProxyHostPolicies: async (data, current, requested) => {
+	prepareProxyHostPolicies: async (_access, data, current, requested) => {
 		data.meta = { ...current.meta, ...requested };
 	},
 }));

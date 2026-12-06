@@ -42,6 +42,22 @@ nicht überschrieben wird. Das verhindert keine konkurrierenden Änderungen nach
 `frontend/src/modals/HostModal.fresh-data.test.tsx` prüft diese Übergänge mit den tatsächlichen Query-Hooks
 und Formik-Dialogen; die API-Antworten werden dabei simuliert.
 
+## Sicherheitsgrenzen für Host-Eingaben
+
+- `maintenance_start` und `maintenance_end` akzeptieren nur `null` sowie SQL-Datetime
+  (`YYYY-MM-DD HH:mm:ss`) oder ISO-8601 mit optionalen Sekundenbruchteilen und Zeitzone. Der
+  gemeinsame Validator prüft Länge und Kalenderdatum und lehnt Steuerzeichen, Quotes, Semikolon,
+  Raute und Backslash ab. Die Templates kodieren beide Werte zusätzlich als HTML-Zeichenreferenzen,
+  bevor sie in das einfach gequotete `sub_filter`-Argument gelangen. GitOps- und
+  Revisionsschreibpfade nutzen denselben Validator.
+- Upstream-Pools prüfen jedes Ziel, `host_header` und `tls_server_name` mit derselben
+  Private-/Reserved-Grenze wie `forward_host`. Nicht-Admins dürfen nur öffentliche Ziele speichern;
+  Admins behalten private Ziele. Die Pool-Statusabfrage und ein manueller Monitor-Check validieren
+  vor jedem TCP-Connect erneut, damit ein delegierter Nutzer keinen Port-Scan auslösen kann.
+- Regressionen: `backend/test/lib/maintenance-validation.spec.js`,
+  `backend/test/internal/upstream-pool-access.spec.js` und
+  `backend/test/routes/multipart-upload-limits.spec.js`.
+
 ## Konfigurationsvorschau vor dem Speichern
 
 Das Erstellen und Bearbeiten bietet über `ProxyHostConfigPreview.tsx` eine Vorschau der aktuellen Formulardaten.

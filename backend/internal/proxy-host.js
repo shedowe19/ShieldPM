@@ -151,7 +151,7 @@ const internalProxyHost = {
 		await validateProxyHostFields(access, thisData, { certificate_id: requestedCertificate });
 		await internalHost.validateReferences(access, thisData);
 		await validateHostFirewall(access, thisData);
-		await prepareProxyHostPolicies(thisData, {}, requestedMeta);
+		await prepareProxyHostPolicies(access, thisData, {}, requestedMeta);
 		internalHost.validateDomainNames(thisData.domain_names);
 
 		// At this point the domains should have been checked
@@ -424,7 +424,7 @@ const internalProxyHost = {
 										current.owner_user_id !== access.token.getUserId(1))
 								)
 									throw new errs.ItemNotFoundError(thisData.id);
-								await prepareProxyHostPolicies(thisData, current, requestedMeta);
+								await prepareProxyHostPolicies(access, thisData, current, requestedMeta);
 								return proxyHostModel.query(trx).upsertGraphAndFetch(/** @type {any} */ (thisData));
 							},
 						),

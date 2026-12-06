@@ -12,6 +12,12 @@
 
 ## Next
 
+- [ ] **T-035 Security-Hotfix reviewen und deployen.** Abnahme: die Branches
+      `fix/security-hotfix-a` und `fix/security-hotfix-b` sind reviewt, nach
+      `develop` gemergt und mit `nginx -t` sowie der Backend-Suite auf
+      `--maxWorkers=4` verifiziert. Belege: `SECURITY-HOTFIX.md`, Tests
+      `maintenance-validation.spec.js`, `upstream-pool-access.spec.js`,
+      `multipart-upload-limits.spec.js`, `upstream-ssrf.spec.js`.
 - [ ] **T-020 Sicherheits-Härtung.** Abnahme: CSP ohne Inline-Skripte, SRI für
       Terminal-CDN, Docker-Socket im Demo-Compose, Entwickler-Adminpasswort,
       Chat-Token-Exposition, Cloudflared-Decrypt und Login-Drosselung sind
