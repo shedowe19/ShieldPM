@@ -15,6 +15,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 | Datum      | Entscheidung                                                                         | Status   |
 | ---------- | ------------------------------------------------------------------------------------ | -------- |
 | 2026-12-06 | [SSH-Host-Key-Pinning für Terminal-Ziele](./2026-12-06-terminal-hostkey-pinning.md)  | accepted |
+| 2026-12-06 | [Feldweise Verschlüsselung sensibler JSON-/Meta-Werte](./2026-12-06-verschluesselung-json-secrets.md) | accepted |
 | 2026-12-06 | [Ein Vertrag für `adv_limit_req_unit`](./2026-12-06-ai-rate-limit-contract.md)        | accepted |
 | 2026-12-06 | [Strikte Maintenance-Felder und Multipart-Limits](./2026-12-06-security-hotfix-a.md) | accepted |
 | 2026-12-06 | [Private-Upstream-Grenze für Delegierte](./2026-12-06-private-upstream-grenze.md)    | accepted |

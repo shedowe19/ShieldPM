@@ -63,6 +63,7 @@ Siehe zentrale Sammelseite [Offene Fragen](../offene-fragen.md).
 - Benutzernamen müssen eindeutig sein und dürfen weder Doppelpunkte, Zeilenumbrüche noch Nullbytes enthalten. Clientregeln akzeptieren ausschließlich `allow` oder `deny` mit IPv4, IPv6, gültigem CIDR-Präfix oder `all`.
 - IPv4-mapped-IPv6-Regeln werden beim Rendern in IPv4-Regeln übersetzt, damit sie dieselben Clients treffen wie ihre IPv4-Entsprechung. Bei CIDRs ab `/96` wird das Präfix um 96 verringert. Dies berücksichtigt auch vorhandene Listen; native IPv4-/IPv6-Adressen und `all` bleiben unverändert. Mapped-Präfixe unter `/96` werden abgelehnt, weil sie zusätzlich andere IPv6-Netze umfassen und nicht als einzelne IPv4-Regel darstellbar sind.
 - Audit-Metadaten enthalten keine OAuth2-Client-Secrets, OAuth2-Cookie-Secrets oder OIDC-Client-Secrets. Die eigentliche Konfiguration behält diese Werte. Passwort-Hinweise haben eine feste Länge und verraten weder Anfangszeichen noch Passwortlänge.
+- In der Datenbank liegen die drei SSO-Secrets (inklusive camelCase-Aliase) als `v2`-Ciphertext im `meta`-JSON; nicht-geheime Metadaten bleiben lesbar. Öffentliche Antworten maskieren sie unverändert. Bestehender Klartext wird beim nächsten Schreiben oder per Backfill-Lauf verschlüsselt ([ADR](../../decisions/2026-12-06-verschluesselung-json-secrets.md)).
 
 Regressionstest: `backend/test/internal/access-list.spec.js` prüft reale Service-Aufrufe einschließlich Schreibreihenfolge, Rollback, mTLS, Geheimnisbereinigung und Eingabevalidierung.
 

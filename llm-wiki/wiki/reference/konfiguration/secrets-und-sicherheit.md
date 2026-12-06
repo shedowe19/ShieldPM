@@ -16,6 +16,36 @@ Dokumentation geheimer Werte und Sicherheitsmechanismen.
 | `ACME_EAB_HMAC_KEY`      | ACME HMAC-Key                                                                                                   |
 | `INITIAL_ADMIN_PASSWORD` | Initiales Admin-Passwort                                                                                        |
 
+## Datenbankverschlüsselung
+
+Sensible Felder werden mit AES-256-GCM als `v2:<key-id>:<iv>:<ciphertext>:<tag>`
+gespeichert. Das gilt auch für einzelne Felder in JSON-/Meta-Spalten:
+
+| Bereich       | Feld(er)                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| DDNS-Provider | `config.token`, `config.url`; `zone_id` und andere nicht-geheime Felder bleiben Klartext                              |
+| Access-List   | `meta.oauth2_client_secret`, `meta.oauth2_cookie_secret`, `meta.oidc_client_secret` sowie die camelCase-Aliase         |
+| Zertifikat    | `meta.dns_provider_credentials`, `meta.certificate_key` sowie die camelCase-Aliase                                     |
+| Bereits vorher | Git-/Terminal-Zugangsdaten, Tunnel-Token, Tor-/WireGuard-Keys, Notification-Secrets, TOTP-/Duo-/OIDC-Client-Secrets |
+
+`backend/lib/encrypted-json.js` verschlüsselt nur die genannten Pfade, ist
+idempotent (aktiver Ciphertext bleibt unverändert) und akzeptiert Klartext nur
+lesend für Bestandsdaten. Beim nächsten Schreiben wird Klartext verschlüsselt.
+Ein manipulierter oder mit unbekanntem Schlüssel erzeugter Umschlag führt zu
+einem klaren Fehler; Ciphertext wird nie als Secret weitergereicht.
+
+Bestandsdaten werden ohne Schlüsselwechsel mit dem Backfill-Modus migriert:
+
+```bash
+node backend/scripts/rotate-encryption-key.js --backfill --dry-run
+node backend/scripts/rotate-encryption-key.js --backfill --yes
+```
+
+Der Lauf ist idempotent, arbeitet in Batches und aktualisiert nur die betroffenen
+JSON-Spalten. Die Schlüsselrotation nutzt weiterhin
+`SHIELDPM_ENCRYPTION_KEY_PREVIOUS`; der bestehende Befehl erfasst die neuen Felder
+mit. Nach erfolgreicher Rotation kann der Previous-Key entfernt werden.
+
 ## Interne Secrets
 
 | Datei                      | Beschreibung                                                                                   |

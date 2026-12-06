@@ -2,6 +2,50 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] security | SEC-06: Feldweise Verschlüsselung sensibler JSON-/Meta-Werte
+
+- Command: Umsetzungsauftrag Paket 4, Branch
+  `fix/security-secrets-at-rest` auf
+  `fix/security-hardening2-integration` @ `572c7bbd`.
+- Type: security
+- Areas affected: DDNS-Provider-Konfiguration, Access-List-SSO-Metadaten,
+  Zertifikats-Metadaten, Objection-Modelle, Re-Encrypt-/Backfill-CLI,
+  öffentliche und interne Doku.
+- Files changed: `backend/lib/encrypted-json.js` (neu),
+  `backend/models/ddns_provider.js`, `backend/models/access_list.js`,
+  `backend/models/certificate.js`, `backend/lib/service-credentials.js`,
+  `backend/internal/certificate.js`,
+  `backend/scripts/rotate-encryption-key.js`, `docs/wiki/Security.md`,
+  `llm-wiki/wiki/**`.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Secrets & Sicherheit](./reference/konfiguration/secrets-und-sicherheit.md),
+  [DDNS](./reference/module/ddns.md),
+  [DDNS-Provider](./reference/module/ddns-provider.md),
+  [Access-Lists](./reference/module/access-lists.md),
+  [Zertifikate](./reference/module/zertifikate.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR JSON-/Meta-Verschlüsselung](./decisions/2026-12-06-verschluesselung-json-secrets.md).
+- New TODOs: optionaler Start-Check für verbleibenden Klartext; weitere
+  Meta-Felder nur mit Beleg aufnehmen.
+- New bugs: keine bestätigten.
+- New decisions: feldweise `v2`-Envelope statt Spaltenverschlüsselung;
+  Klartext nur lesend für Bestandsdaten; Backfill ohne Previous-Key; Rotation
+  erfasst die neuen Pfade; Fail-closed bei ungültigem Ciphertext.
+- Open questions: ob ein automatischer Start-Backfill für sehr große
+  Zertifikatsbestände sinnvoll ist.
+- Next steps: Review des gestackten Branches; Merge erst nach dem
+  Security-Integrationsbranch.
+- Verification: `encrypted-json.spec.js` (7 Tests),
+  `encrypted-json-postgres.spec.js` (1 Test auf einer echten eingebetteten
+  PostgreSQL-Engine), `secrets-at-rest-models.spec.js` (6 Tests),
+  `encryption-rotation-script.spec.js` (5 Tests inklusive Key-Rotation und
+  Fail-closed), `service-credentials.spec.js` (17 Tests); volle Backend-Suite
+  3111 passed / 58 skipped mit `--maxWorkers=4`; Backend-Typecheck sauber;
+  Wiki-Check PASS.
+
 ## [2026-12-06] security | SEC-05 + SEC-04 integriert und kombiniert geprüft
 
 - Command: Nacharbeit Paket 3, Integrationsbranch

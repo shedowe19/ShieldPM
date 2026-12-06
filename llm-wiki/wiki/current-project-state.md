@@ -26,6 +26,11 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
   Security-Integrationsbranch ab. Der lokale Branch
   `fix/security-hardening2-integration` führt beide zusammen. Nicht
   gepusht/gemergt.
+- SEC-06, Branch `fix/security-secrets-at-rest`, zweigt vom
+  Security-Hardening-2-Integrationsbranch ab. DDNS-Token/Custom-URLs,
+  Access-List-SSO-Secrets und Zertifikats-DNS-Zugangsdaten/private Custom-Keys
+  liegen in JSON-Spalten als `v2`-Ciphertext; Bestandsdaten werden per
+  Backfill-CLI migriert. Nicht gepusht/gemergt.
 - Frühere Security-Review-Behebung auf `fix/security-hardening` (Basis
   `develop` @ `b1826f19`).
 - Letzte Version `4.5.2` in `.version`, `backend/package.json` und
@@ -37,6 +42,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                             | Quelle                                                                |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 2026-12-06 | SEC-06: DDNS-Token/Custom-URLs, Access-List-SSO-Secrets und Zertifikats-Meta-Secrets liegen als `v2`-Ciphertext in JSON-Spalten; Backfill-/Rotations-CLI und Fail-closed-Tests | [ADR](./decisions/2026-12-06-verschluesselung-json-secrets.md) |
 | 2026-12-06 | SEC-05: Terminal-Host-Key-Pinning per TOFU, Mismatch-Audit, Reset-Endpunkt, Private-/DNS-Policy für `terminal_host`   | [Terminal](./reference/module/terminal.md), [ADR](./decisions/2026-12-06-terminal-hostkey-pinning.md) |
 | 2026-12-06 | SEC-04: `adv_limit_req_unit`-Enum in AI-Tools, Servervalidierung für API/GitOps/Revisionen und `luaString` im Anubis-Template | [ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [AI-Agent](./reference/module/ai-agent.md) |
 | 2026-12-06 | Security-Hotfix A+B: Maintenance-Injection, Pool-/DNS-/Rebinding-Grenze, Multipart-Limits                            | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |

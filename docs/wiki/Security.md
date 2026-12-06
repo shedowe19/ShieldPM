@@ -89,8 +89,19 @@ ShieldPM supports modern TLS protocols out of the box:
 ### Data at Rest and Key Rotation
 
 Credentials (Git tokens, terminal passwords and keys, tunnel tokens, WireGuard
-keys, notification secrets, TOTP seeds, Duo client secrets and the OIDC client
-secret) are encrypted with AES-256-GCM before they reach the database.
+keys, notification secrets, TOTP seeds, Duo client secrets, the OIDC client
+secret, DDNS provider tokens/custom URLs, Access List OAuth2/OIDC secrets and
+certificate DNS credentials/private keys) are encrypted with AES-256-GCM before
+they reach the database. JSON columns keep their non-secret fields readable;
+only the credential fields inside them are stored as `v2` envelopes.
+
+Existing plaintext in those JSON fields stays readable. New writes encrypt it,
+and the backfill command re-encrypts historical rows:
+
+```bash
+node /app/scripts/rotate-encryption-key.js --backfill --dry-run
+node /app/scripts/rotate-encryption-key.js --backfill --yes
+```
 
 The ciphertext names its key (`v2:<key-id>:...`). To rotate the data key:
 

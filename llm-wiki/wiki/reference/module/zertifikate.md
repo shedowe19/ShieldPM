@@ -27,6 +27,7 @@ ShieldPM automatisiert die Zertifikatsverwaltung über Let's Encrypt (ACME) und 
 ## Sicherheits- und Lebenszyklusregeln
 
 - API-Antworten enthalten vorhandene PEM-Dateien als boolesche Metadatenmarker. Private Schlüssel und DNS-Zugangsdaten werden dort und in Zertifikats-Auditdaten nicht zurückgegeben. Expandierte Proxy-Hosts werden ebenfalls von Verbindungsgeheimnissen bereinigt.
+- `meta.certificate_key` und `meta.dns_provider_credentials` (sowie camelCase-Aliase) liegen in der Datenbank als `v2`-Ciphertext; Zertifikatstext, Intermediate und andere Metadaten bleiben lesbar. Bestehender Klartext wird beim nächsten Schreiben oder per Backfill-Lauf verschlüsselt. ACME-, Datei- und Download-Pfade erhalten die entschlüsselten Werte über die Modellschicht ([ADR](../../decisions/2026-12-06-verschluesselung-json-secrets.md)).
 - Der berechtigte Zertifikatsdownload liefert weiterhin die erforderlichen Dateien; temporäre ZIPs werden mit Modus `0600` erstellt und nach dem Download gelöscht.
 - Client-Zertifikatsausstellung verlangt `certificates:create`; jeder Auftrag nutzt ein eigenes temporäres Verzeichnis. Das öffentliche Root-CA-Zertifikat bleibt ohne Geheimnisse abrufbar.
 - Private Schlüssel werden mit Node.js Crypto im Speicher geprüft. Passwortgeschützte Schlüssel scheitern sofort; ein Upload prüft außerdem die Übereinstimmung zwischen Zertifikat und Schlüssel vor der Datenbankänderung.

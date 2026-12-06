@@ -5,6 +5,15 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Encryption at Rest für JSON-/Meta-Secrets (lokal, nicht gepusht): DDNS-Token
+  und Custom-URLs, Access-List-OAuth2/OIDC-Secrets sowie Zertifikats-DNS-
+  Zugangsdaten und private Custom-Keys liegen nur noch als `v2`-Ciphertext in
+  ihren JSON-Spalten. Öffentliche Felder und API-Maskierung bleiben unverändert;
+  historischer Klartext bleibt lesbar und wird beim Schreiben oder über
+  `rotate-encryption-key.js --backfill` idempotent migriert.
+  ([ADR](./decisions/2026-12-06-verschluesselung-json-secrets.md),
+  [Log](./log.md))
+
 - Security-Hardening 2, Integrationsbeleg (lokal, nicht gepusht): Der Branch
   `fix/security-hardening2-integration` vereinigt SEC-05 und SEC-04. Die
   kombinierte Validierung in `host-input.js` und die additiven Wiki-/Schema-

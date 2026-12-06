@@ -81,6 +81,15 @@
 
 ## Done
 
+- [x] **T-039 Encryption at Rest für JSON-/Meta-Secrets (SEC-06).** Done
+      2026-12-06. Beleg: Branch `fix/security-secrets-at-rest` (gestapelt auf
+      `fix/security-hardening2-integration`); feldweise `v2`-Verschlüsselung in
+      `lib/encrypted-json.js` und den Modellen `ddns_provider`, `access_list`,
+      `certificate`; idempotenter `--backfill`-Modus der
+      Re-Encrypt-CLI. Tests: `encrypted-json.spec.js`,
+      `encrypted-json-postgres.spec.js`, `secrets-at-rest-models.spec.js`,
+      `encryption-rotation-script.spec.js`, `service-credentials.spec.js`;
+      volle Backend-Suite 3111/58, Typecheck grün. Nicht gepusht/gemergt.
 - [x] **T-038 Integrationsbeleg SEC-05 + SEC-04.** Done 2026-12-06. Beleg:
       Branch `fix/security-hardening2-integration` (Merge von
       `99d2236f` und `a63d2af0` auf `e7c631cc`); Konflikte in

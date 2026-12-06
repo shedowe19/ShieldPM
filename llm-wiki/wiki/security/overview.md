@@ -23,7 +23,7 @@ und was extern bleibt.
 | 2FA                | TOTP, Passkey (WebAuthn), Duo, Backup-Codes                                                                         | `internal/2fa-service.js`, `routes/2fa.js`                                                             |
 | OIDC               | `openid-client`                                                                                                     | `routes/oidc.js`                                                                                       |
 | Berechtigungen     | JSON-Schemas je Aktion                                                                                              | `lib/access/`                                                                                          |
-| Verschlüsselung    | sensible Felder                                                                                                     | `lib/encryption.js`                                                                                    |
+| Verschlüsselung    | sensible Felder, auch einzelne Felder in JSON-/Meta-Spalten                                                   | `lib/encryption.js`, `lib/encrypted-json.js`                                                            |
 | Demo-Schutz        | sperrt ausgewählte Admin-Bereiche, prüft Host-Payloads (kein globaler Schreibschutz)                                | `lib/express/demo.js`                                                                                  |
 | Host-Eingaben      | zentrale Validierung inklusive strikter Maintenance-Datetimes, Multipart-Limits und delegierter DNS-/Pinning-Grenze | `backend/lib/host-input.js`, `backend/lib/upload-limits.js`, `backend/lib/host-owner.js`               |
 | Admin-Gates        | `path`-Modus, `advanced_config`, interne/private Upstreams, Pool-Ziele und Streams, unix-Sockets, interne CA        | `lib/host-input.js`, `lib/host-traffic-policy.js`, `routes/nginx/certificates.js`                      |
@@ -156,6 +156,12 @@ Umgesetzt und nicht mehr offen:
   Pending-Token aus, die Login-Seite fragt den zweiten Faktor ab.
 - TOTP-Seeds, Duo-Client-Secrets und OIDC-Client-Secrets liegen verschlüsselt
   in der Datenbank.
+- DDNS-Token und benutzerdefinierte Update-URLs, Access-List-OAuth2/OIDC-Secrets
+  sowie Zertifikats-DNS-Zugangsdaten und private Custom-Keys liegen in ihren
+  JSON-Spalten als `v2`-Ciphertext. Nicht-geheime Felder bleiben lesbar; alte
+  Klartextzeilen werden beim nächsten Schreiben oder per Backfill-CLI migriert.
+  ([ADR](../decisions/2026-12-06-verschluesselung-json-secrets.md),
+  [Secrets](../reference/konfiguration/secrets-und-sicherheit.md))
 - GitHub-Rulesets für `develop` und `v*`-Tags, Secret Scanning samt Push
   Protection und Dependabot Security Updates.
 - Lokaler Live-Restore-Drill und interner Pentest am 2026-11-23; Belege unter

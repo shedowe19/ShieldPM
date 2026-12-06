@@ -81,6 +81,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
 - [2026-12-06 Maintenance- und Multipart-Grenzen](./decisions/2026-12-06-security-hotfix-a.md) — strikte Datetimes, Upload-Limits, Pool-Zugriff
 - [2026-12-06 SSH-Host-Key-Pinning](./decisions/2026-12-06-terminal-hostkey-pinning.md) — TOFU, Mismatch-Blockade, Reset-Flow und Terminal-Ziel-Policy
+- [2026-12-06 Verschlüsselung sensibler JSON-/Meta-Werte](./decisions/2026-12-06-verschluesselung-json-secrets.md) — feldweise AES-GCM-Envelope, Backfill und Rotation
 - [2026-12-06 AI- und Rate-Limit-Vertrag](./decisions/2026-12-06-ai-rate-limit-contract.md) — `adv_limit_req_unit` als Enum über API, AI, GitOps und Lua-Template
 - [2026-12-06 Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md) — Render-Pinning, Startup-Repin und Admin-Ausnahme für delegierte Ziele
 - [2026-11-04 Wiki-Struktur](./decisions/2026-11-04-wiki-struktur.md) — warum es drei Doku-Ebenen gibt
