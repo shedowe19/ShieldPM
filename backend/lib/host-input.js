@@ -229,9 +229,7 @@ export const validateMaintenanceDate = (value, label) => {
 	const offset = value.match(/([+-])(\d{2}):(\d{2})$/u);
 	if (
 		offset &&
-		(Number(offset[2]) > 14 ||
-			Number(offset[3]) > 59 ||
-			(Number(offset[2]) === 14 && Number(offset[3]) !== 0))
+		(Number(offset[2]) > 14 || Number(offset[3]) > 59 || (Number(offset[2]) === 14 && Number(offset[3]) !== 0))
 	) {
 		fail(`${label} must contain a valid timezone offset`);
 	}
