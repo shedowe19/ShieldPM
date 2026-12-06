@@ -5,7 +5,7 @@ import type { DashboardNote } from "src/api/backend/models";
 export function useDashboardNotes() {
 	const queryClient = useQueryClient();
 
-	const { data, isLoading, error } = useQuery({
+	const { data, isLoading, error, refetch } = useQuery({
 		queryKey: ["dashboard-notes"],
 		queryFn: getDashboardNotes,
 	});
@@ -35,6 +35,7 @@ export function useDashboardNotes() {
 		data,
 		isLoading,
 		error,
+		refetch,
 		createNote: createMutation.mutate,
 		updateNote: updateMutation.mutate,
 		deleteNote: deleteMutation.mutate,

@@ -1,8 +1,11 @@
 import { IconAlertTriangle, IconCertificate, IconCheck } from "@tabler/icons-react";
 import dayjs from "dayjs";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HasPermission } from "src/components/HasPermission";
+import { Alert, AlertDescription, AlertTitle } from "src/components/ui/alert";
 import { Avatar, AvatarFallback } from "src/components/ui/avatar";
+import { Button } from "src/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "src/components/ui/card";
 import { useCertificates } from "src/hooks/useCertificates";
 import { cn } from "src/lib/utils";
@@ -10,16 +13,12 @@ import { T } from "src/locale";
 import { CERTIFICATES, VIEW } from "src/modules/Permissions";
 
 export const CertificateExpiryWidget = () => {
-	const { data: certificates } = useCertificates();
-
-	if (!certificates) {
-		return null;
-	}
+	const { data: certificates, error, isLoading, refetch } = useCertificates();
 
 	const now = dayjs();
 
 	// Filter certificates expiring in the next 30 days or already expired
-	const expiringCertificates = certificates
+	const expiringCertificates = (certificates ?? [])
 		.filter((cert) => {
 			if (!cert.expiresOn) return false;
 			const expires = dayjs(cert.expiresOn);
@@ -41,7 +40,37 @@ export const CertificateExpiryWidget = () => {
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="pt-4">
-					{expiringCertificates.length > 0 ? (
+					{isLoading ? (
+						<div
+							role="status"
+							aria-busy="true"
+							className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"
+						>
+							<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+							<T id="loading" />
+						</div>
+					) : error ? (
+						<Alert variant="destructive">
+							<AlertCircle className="h-4 w-4" />
+							<AlertTitle>
+								<T id="error.title" />
+							</AlertTitle>
+							<AlertDescription className="space-y-3">
+								<p>
+									<T id="dashboard.certificates-error" />
+								</p>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => {
+										void refetch();
+									}}
+								>
+									<T id="action.retry" />
+								</Button>
+							</AlertDescription>
+						</Alert>
+					) : expiringCertificates.length > 0 ? (
 						<div className="space-y-4">
 							{expiringCertificates.map((cert) => {
 								const expires = dayjs(cert.expiresOn);

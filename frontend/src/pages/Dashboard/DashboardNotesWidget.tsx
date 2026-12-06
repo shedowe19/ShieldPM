@@ -24,7 +24,7 @@ const COLOR_MAP: Record<string, string> = {
 };
 
 const DashboardNotesContent = () => {
-	const { data: notes, isLoading, error } = useDashboardNotes();
+	const { data: notes, isLoading, error, refetch } = useDashboardNotes();
 	const queryClient = useQueryClient();
 
 	const handleDelete = async (e: React.MouseEvent, id: number) => {
@@ -66,8 +66,17 @@ const DashboardNotesContent = () => {
 					</div>
 				) : error ? (
 					<Alert variant="destructive">
-						<AlertDescription>
-							{error.message || intl.formatMessage({ id: "error.unknown" })}
+						<AlertDescription className="flex flex-wrap items-center gap-3">
+							<span>{error.message || intl.formatMessage({ id: "error.unknown" })}</span>
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={() => {
+									void refetch();
+								}}
+							>
+								<T id="action.retry" />
+							</Button>
 						</AlertDescription>
 					</Alert>
 				) : notes && notes.length > 0 ? (

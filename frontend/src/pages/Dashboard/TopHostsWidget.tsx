@@ -1,9 +1,12 @@
 import { IconAlertTriangle, IconChartBar, IconClock } from "@tabler/icons-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { FormattedNumber } from "react-intl";
 import { Link } from "react-router-dom";
 import type { AnalyticsTopHostsSort } from "src/api/backend";
 import { HasPermission } from "src/components/HasPermission";
+import { Alert, AlertDescription, AlertTitle } from "src/components/ui/alert";
+import { Button } from "src/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "src/components/ui/card";
 import { useAnalyticsTopHosts } from "src/hooks/useAnalyticsTopHosts";
 import { T } from "src/locale";
@@ -28,11 +31,7 @@ const TopHostsContent = ({ sort = "requests" }: Required<TopHostsWidgetProps>) =
 	const isResponseTimeRanking = sort === "response_time";
 	const isServerErrorRanking = sort === "server_errors";
 	const isErrorRanking = isClientErrorRanking || isServerErrorRanking;
-	const { data: hosts, isLoading } = useAnalyticsTopHosts(sort);
-
-	if (isLoading) {
-		return null;
-	}
+	const { data: hosts, error, isLoading, refetch } = useAnalyticsTopHosts(sort);
 
 	return (
 		<Card
@@ -90,7 +89,37 @@ const TopHostsContent = ({ sort = "requests" }: Required<TopHostsWidgetProps>) =
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="pt-4">
-				{hosts && hosts.length > 0 ? (
+				{isLoading ? (
+					<div
+						role="status"
+						aria-busy="true"
+						className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"
+					>
+						<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+						<T id="loading" />
+					</div>
+				) : error ? (
+					<Alert variant="destructive">
+						<AlertCircle className="h-4 w-4" />
+						<AlertTitle>
+							<T id="error.title" />
+						</AlertTitle>
+						<AlertDescription className="space-y-3">
+							<p>
+								<T id="dashboard.top-hosts-error" />
+							</p>
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={() => {
+									void refetch();
+								}}
+							>
+								<T id="action.retry" />
+							</Button>
+						</AlertDescription>
+					</Alert>
+				) : hosts && hosts.length > 0 ? (
 					<ol className="space-y-3">
 						{hosts.map((host) => {
 							const byteDisplay = isBandwidthRanking ? getByteDisplay(host.bytes) : null;
