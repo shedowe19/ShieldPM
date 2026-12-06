@@ -81,11 +81,14 @@ const isAmbiguousIpv4Literal = (value) =>
 const assertPublicResolution = async (host, label) => {
 	let addresses;
 	try {
-		addresses = await lookupDns(host, {
-			all: true,
-			verbatim: true,
-			signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
-		});
+		addresses = await lookupDns(
+			host,
+			/** @type {any} */ ({
+				all: true,
+				verbatim: true,
+				signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
+			}),
+		);
 	} catch {
 		fail(`${label} could not be resolved to a public address`);
 	}
