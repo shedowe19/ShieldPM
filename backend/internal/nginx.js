@@ -43,15 +43,12 @@ const boundaryError = (error, label) => {
 const pinRenderTarget = async (target, field, scheme, allowPrivate, label) => {
 	if (allowPrivate || (scheme && !RENDERABLE_UPSTREAM_SCHEMES.has(scheme))) return;
 	const original = target?.[field];
-	if (
-		typeof original !== "string" ||
-		!original ||
-		original.startsWith("/") ||
-		original.startsWith("unix:") ||
-		original.includes("/") ||
-		original.includes("://")
-	)
+	if (typeof original !== "string" || !original) return;
+	if (original.startsWith("unix:")) {
+		if (!allowPrivate) throw boundaryError(new errs.ValidationError(`${label} must not use a unix socket`), label);
 		return;
+	}
+	if (original.startsWith("/") || original.includes("/") || original.includes("://")) return;
 	try {
 		const { host, addresses } = await resolveUpstreamHost(original, { allowPrivate: false, label });
 		const address = addresses?.[0];
