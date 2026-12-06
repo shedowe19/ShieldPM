@@ -111,7 +111,10 @@ const internalProxyHostPreview = {
 		return internalNginx.withConfigurationLock(async () => {
 			let proposed;
 			try {
-				proposed = await internalNginx.renderConfig("proxy_host", candidate, { preview: true });
+				proposed = await internalNginx.renderConfig("proxy_host", candidate, {
+					preview: true,
+					allowPrivate: typeof access.isAdmin === "function" ? await access.isAdmin() : true,
+				});
 			} catch {
 				// Template failures can contain user data or expanded secret values.
 				throw new errs.ConfigurationError("Unable to render the proposed proxy host configuration");

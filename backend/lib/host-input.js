@@ -95,11 +95,14 @@ const assertPublicResolution = async (host, label) => {
 	if (!Array.isArray(addresses) || addresses.length === 0) {
 		fail(`${label} could not be resolved to a public address`);
 	}
+	const publicAddresses = [];
 	for (const { address } of addresses) {
 		if (net.isIP(address) === 0 || isPrivateAddress(address)) {
 			fail(`${label} resolves to a loopback, link-local, private or metadata address`);
 		}
+		publicAddresses.push(address);
 	}
+	return publicAddresses;
 };
 
 const isInternalName = (value) => {
@@ -119,7 +122,7 @@ const isInternalName = (value) => {
  * delegated users may only point at public upstreams, never at loopback,
  * link-local/metadata, private networks, or the manager's own sockets.
  */
-export const validateUpstreamHost = async (value, { allowPrivate = false, label = "forward_host" } = {}) => {
+export const resolveUpstreamHost = async (value, { allowPrivate = false, label = "forward_host" } = {}) => {
 	requireString(value, label, 253);
 	if (value.startsWith("unix:")) {
 		if (!allowPrivate) {
@@ -128,7 +131,7 @@ export const validateUpstreamHost = async (value, { allowPrivate = false, label 
 		if (!/^unix:\/[A-Za-z0-9._/-]+:$/u.test(value) || value.includes("..")) {
 			fail(`${label} contains an invalid unix socket path`);
 		}
-		return value;
+		return { host: value, addresses: null };
 	}
 	let bare = value;
 	if (bare.startsWith("[") && bare.endsWith("]")) {
@@ -145,7 +148,7 @@ export const validateUpstreamHost = async (value, { allowPrivate = false, label 
 		if (!allowPrivate && isPrivateAddress(bare)) {
 			fail(`${label} must not point at a loopback, link-local, private or metadata address`);
 		}
-		return bare;
+		return { host: bare, addresses: [bare] };
 	}
 	if (isAmbiguousIpv4Literal(bare)) {
 		fail(`${label} contains an ambiguous IPv4 literal`);
@@ -159,14 +162,17 @@ export const validateUpstreamHost = async (value, { allowPrivate = false, label 
 		if (!PUBLIC_FQDN.test(lower)) {
 			fail(`${label} must be a public fully-qualified hostname for delegated users`);
 		}
-		await assertPublicResolution(lower, label);
-		return lower;
+		const addresses = await assertPublicResolution(lower, label);
+		return { host: lower, addresses };
 	}
 	if (!SINGLE_LABEL.test(lower) && !PUBLIC_FQDN.test(lower)) {
 		fail(`${label} is not a valid hostname or IP address`);
 	}
-	return lower;
+	return { host: lower, addresses: null };
 };
+
+/** Validate an upstream host and return the validated public addresses when delegated. */
+export const validateUpstreamHost = async (value, options = {}) => (await resolveUpstreamHost(value, options)).host;
 
 /** Validate a filesystem root used by `forward_scheme: "path"`. */
 export const validateWebRoot = (value, { allowPrivate = false } = {}) => {

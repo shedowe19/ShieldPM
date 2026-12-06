@@ -74,6 +74,7 @@ describe("Proxy host configuration preview", () => {
 		expect(access.can).toHaveBeenCalledWith("proxy_hosts:create", payload);
 		expect(internalNginx.renderConfig).toHaveBeenCalledWith("proxy_host", expect.objectContaining({ id: 0 }), {
 			preview: true,
+			allowPrivate: true,
 		});
 		expect(result.config).not.toContain("NEW-SECRET");
 		expect(result.diff).toContain("+server_name proposed.test;");
@@ -193,7 +194,7 @@ describe("Proxy host configuration preview", () => {
 		expect(internalNginx.renderConfig).toHaveBeenCalledWith(
 			"proxy_host",
 			expect.objectContaining({ certificate_id: 0, ssl_forced: false }),
-			{ preview: true },
+			{ preview: true, allowPrivate: true },
 		);
 	});
 });

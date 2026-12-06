@@ -68,6 +68,11 @@ async function appStart() {
 
 		await internalCertificate.initTimer();
 		internalMaintenance.initTimer();
+		try {
+			await internalNginx.repinDelegatedUpstreams();
+		} catch (error) {
+			logger.error("Delegated upstream repin failed at startup:", error.message);
+		}
 		await internalNginx.withConfigurationLock(() => internalNginx.reload());
 		internalFirewallList.initTimer();
 		internalCloudflared.init();
