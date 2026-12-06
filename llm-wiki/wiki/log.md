@@ -2,6 +2,47 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] performance | Analytics-/SQLite-Paket 5 (P-02, P-03, P-05, P-06, P-09, P-10)
+
+- Command: Umsetzungsauftrag Paket 5, Branch `fix/analytics-sqlite` auf
+  `fix/security-secrets-at-rest` @ `fd93c537`.
+- Type: performance
+- Areas affected: Analytics-Summary und -Serien, Chart-Downsampling, SQLite-
+  Verbindung, `host_domain`-Index, Audit-Retention, globale Analytics-API.
+- Files changed: `backend/internal/analytics.js`,
+  `backend/internal/audit-log.js`, `backend/lib/analytics-range.js`,
+  `backend/lib/analytics-response.js`, `backend/lib/sqlite-pragmas.js` (neu),
+  `backend/routes/analytics.js`, `backend/routes/nginx/analytics.js`,
+  `backend/db.js`, Migration
+  `20261206091000_add_host_domain_proxy_host_index.js` (neu),
+  `frontend/src/pages/Analytics/analytics-series.ts` (neu),
+  `frontend/src/pages/Analytics/useAnalyticsData.ts`, Tests und Wiki.
+- Wiki pages updated: [Analytics](./reference/module/analytics.md),
+  [Datenbank](./reference/daten/datenbank.md),
+  [Migrationen](./reference/daten/migrationen.md),
+  [Migrationen (Synthese)](./data/migrations.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR Analytics-/SQLite-Performance](./decisions/2026-12-06-analytics-sqlite-performance.md).
+- New TODOs: keine.
+- New bugs: keine durch Paket 5; der vorbestehende Frontend-Fehler in
+  `audit-log-object-types.test.ts` bleibt außerhalb des Pakets.
+- New decisions: 120-s-Detailcache statt Dimensions-Rollup; 5-Minuten-Buckets
+  für 24 h; WAL/NORMAL bei Pool 1/1; String-Cutoff und 5.000er-Batches für die
+  Audit-Retention; SQL-Gruppierung plus 31-Tage-Limit für die globale Serie.
+- Open questions: ob ein späterer Dimensions-Rollup bei deutlich größeren
+  Installationen nötig wird.
+- Next steps: Review des gestackten Branches; Merge erst nach dem
+  Security-Stack; Überschneidung mit dem Frontend-Analytics-Polling der
+  Stabilitätsbranches prüfen.
+- Verification: volle Backend-Suite 3127 passed / 58 skipped mit
+  `--maxWorkers=4`; Frontend 223 Dateien / 987 Tests grün ohne die auf der Basis
+  bereits fehlschlagende `audit-log-object-types.test.ts`; Backend- und
+  Frontend-Typecheck, Frontend-Produktionsbuild und Wiki-Check PASS;
+  Messungen in `ANALYTICS-SQLITE.md` im Arbeitsverzeichnis.
+
 ## [2026-12-06] security | SEC-06: Feldweise Verschlüsselung sensibler JSON-/Meta-Werte
 
 - Command: Umsetzungsauftrag Paket 4, Branch
@@ -111,6 +152,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   zwei Host-Keys), `terminal-host-key.spec.js`, `host-input.spec.js`,
   `proxy-host.spec.js`, `fourth-published-contracts.spec.js`,
   `terminal-host-key`-Migrationstest; gezielter Lauf 48 Tests grün.
+
 ## [2026-12-06] security | SEC-04: AI-/Rate-Limit-Vertrag und Lua-Härtung
 
 - Command: Umsetzungsauftrag Paket 3, Branch `fix/security-ai-schema` auf

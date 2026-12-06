@@ -81,6 +81,18 @@
 
 ## Done
 
+- [x] **T-040 Analytics-/SQLite-Performance (P-02, P-03, P-05, P-06, P-09,
+      P-10).** Done 2026-12-06. Beleg: Branch `fix/analytics-sqlite` auf
+      `fd93c537`; Summary-Detailcache 120 s mit In-Flight-Coalescing,
+      24h-Chart 288 statt 1.440 Punkte, SQLite WAL/`synchronous=NORMAL`,
+      idempotenter `host_domain(proxy_host_id)`-Index, Audit-String-Cutoff
+      plus 5.000er-Batches und SQL-gruppierte globale Serie mit 31-Tage-Limit.
+      Messungen: `ANALYTICS-SQLITE.md`; Tests: `analytics-summary-cache`,
+      `analytics-response`, `nginx-analytics-series`, `analytics-series`,
+      `sqlite-pragmas`, `host-domain-proxy-host-index`,
+      `audit-log-retention-batching`; volle Backend-Suite 3127/58, Frontend
+      ohne vorbestehende Audit-Label-Datei 987/987, Typecheck und Build grün.
+      Nicht gepusht/gemergt.
 - [x] **T-039 Encryption at Rest für JSON-/Meta-Secrets (SEC-06).** Done
       2026-12-06. Beleg: Branch `fix/security-secrets-at-rest` (gestapelt auf
       `fix/security-hardening2-integration`); feldweise `v2`-Verschlüsselung in

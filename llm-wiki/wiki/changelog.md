@@ -5,6 +5,15 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Analytics/SQLite-Performance (lokal, nicht gepusht): Der Summary-Poll nutzt
+  einen eigenen 120-s-Cache für Top-Listen und letzte Requests, während KPIs
+  frisch bleiben; 24-h-Charts erhalten 288 statt 1.440 Punkte. SQLite läuft mit
+  WAL und `synchronous=NORMAL`, `host_domain.proxy_host_id` ist indiziert, die
+  Audit-Retention löscht per String-Cutoff in Batches und die globale
+  Analytics-Serie gruppiert in SQL statt in JavaScript.
+  ([ADR](./decisions/2026-12-06-analytics-sqlite-performance.md),
+  [Log](./log.md))
+
 - Encryption at Rest für JSON-/Meta-Secrets (lokal, nicht gepusht): DDNS-Token
   und Custom-URLs, Access-List-OAuth2/OIDC-Secrets sowie Zertifikats-DNS-
   Zugangsdaten und private Custom-Keys liegen nur noch als `v2`-Ciphertext in

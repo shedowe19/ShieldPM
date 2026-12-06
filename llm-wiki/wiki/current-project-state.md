@@ -31,6 +31,10 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
   Access-List-SSO-Secrets und Zertifikats-DNS-Zugangsdaten/private Custom-Keys
   liegen in JSON-Spalten als `v2`-Ciphertext; Bestandsdaten werden per
   Backfill-CLI migriert. Nicht gepusht/gemergt.
+- Paket 5 „Analytics/SQLite-Performance“, Branch `fix/analytics-sqlite` auf
+  `fix/security-secrets-at-rest` @ `fd93c537`. Sechs Commits für Summary-Cache,
+  5-Minuten-Charts, WAL/NORMAL, `host_domain`-Index, Audit-Batching und
+  SQL-gruppierte globale Serie. Nicht gepusht/gemergt.
 - Frühere Security-Review-Behebung auf `fix/security-hardening` (Basis
   `develop` @ `b1826f19`).
 - Letzte Version `4.5.2` in `.version`, `backend/package.json` und
@@ -40,25 +44,26 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 ## Was zuletzt fertig wurde
 
-| Datum      | Ergebnis                                                                                                             | Quelle                                                                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 2026-12-06 | SEC-06: DDNS-Token/Custom-URLs, Access-List-SSO-Secrets und Zertifikats-Meta-Secrets liegen als `v2`-Ciphertext in JSON-Spalten; Backfill-/Rotations-CLI und Fail-closed-Tests | [ADR](./decisions/2026-12-06-verschluesselung-json-secrets.md) |
-| 2026-12-06 | SEC-05: Terminal-Host-Key-Pinning per TOFU, Mismatch-Audit, Reset-Endpunkt, Private-/DNS-Policy für `terminal_host`   | [Terminal](./reference/module/terminal.md), [ADR](./decisions/2026-12-06-terminal-hostkey-pinning.md) |
-| 2026-12-06 | SEC-04: `adv_limit_req_unit`-Enum in AI-Tools, Servervalidierung für API/GitOps/Revisionen und `luaString` im Anubis-Template | [ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [AI-Agent](./reference/module/ai-agent.md) |
-| 2026-12-06 | Security-Hotfix A+B: Maintenance-Injection, Pool-/DNS-/Rebinding-Grenze, Multipart-Limits                            | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
-| 2026-11-23 | P2-Analytics: Stunden-Rollup, Retention-Gate und Langzeit-Query-Switch                                               | [Analytics](./reference/module/analytics.md), [Aufgaben](./tasks.md)  |
-| 2026-11-23 | T-030: Cosign/SBOM/Provenienz, AES-Rotation, OIDC-Step-up, verschlüsselte 2FA-/OIDC-Secrets, DB-gestütztes KI-Budget | [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md)          |
-| 2026-11-23 | Security-Review-Behebung: K-01/K-02/K-03, Identität, Betrieb, KI, Analytics, Secrets, Audit, UX und Doku             | [Sicherheit](./security/overview.md), Branch `fix/security-hardening` |
-| 2026-11-04 | Dependabot-Alarme für `qs`, `seroval` und `minimatch` geschlossen                                                    | [Log](./log.md)                                                       |
-| 2026-11-05 | Warnungs-Triage: 350 Warnungen sortiert, 16 Sofortfixes, Folgeaufgaben T-020–T-027                                   | [Triage](./analyses/2026-11-05-warnungs-triage.md)                    |
-| 2026-11-05 | Datei-Audit mit 173 Agents: 2.066 Dateien, 22 Fehler, 350 Warnungen; 21 Fehler behoben                               | [Analyse](./analyses/2026-11-05-datei-audit.md)                       |
-| 2026-11-04 | Backlog abgearbeitet: Authentik-Beispiel, Fastly-Ranges, Advanced-Modell, Token-Kompatibilität, Tabellen-Kommentar   | [Log](./log.md)                                                       |
-| 2026-11-04 | Wiki-Prüfung in der CI verankert; OpenAppSec-Regressionstest CRLF-robust                                             | [Log](./log.md)                                                       |
-| 2026-11-04 | Internes Wiki auf `llm-wiki/` konsolidiert; `docs/wiki-intern/` nach `llm-wiki/wiki/reference/` übernommen           | [ADR](./decisions/2026-11-04-wiki-struktur.md)                        |
-| 2026-10-27 | Sicherheitsupdates für Redirect-, URI- und IP-Parser-Abhängigkeiten (PR #158)                                        | Commit `2324db48`                                                     |
-| 2026-10-27 | Referenzkorrektur und Entfernung der Wasm/WASI-Ausführung                                                            | [ADR](./decisions/2026-10-27-entfernung-der-wasm-laufzeit.md)         |
-| 2026-10-27 | Abhängigkeiten in Frontend und Backend aktualisiert (PR #157)                                                        | Commit `afec2978`                                                     |
-| 2026-10    | Host-Versionen mit Rollback, Instanzbackups, Störungszentrale, IP-Firewall, Proxy-Host-Überwachung und Diagnose      | [Interne Feature-Doku](reference/features/README.md)                  |
+| Datum      | Ergebnis                                                                                                                                                                       | Quelle                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | P-02/P-03/P-05/P-06/P-09/P-10: Summary-Detailcache 120 s, 24h-Chart 288 Punkte, SQLite WAL/NORMAL, `host_domain`-Index, Audit-Batches, globale Serie SQL-gruppiert             | [ADR](./decisions/2026-12-06-analytics-sqlite-performance.md), [Analytics](./reference/module/analytics.md) |
+| 2026-12-06 | SEC-06: DDNS-Token/Custom-URLs, Access-List-SSO-Secrets und Zertifikats-Meta-Secrets liegen als `v2`-Ciphertext in JSON-Spalten; Backfill-/Rotations-CLI und Fail-closed-Tests | [ADR](./decisions/2026-12-06-verschluesselung-json-secrets.md)                                              |
+| 2026-12-06 | SEC-05: Terminal-Host-Key-Pinning per TOFU, Mismatch-Audit, Reset-Endpunkt, Private-/DNS-Policy für `terminal_host`                                                            | [Terminal](./reference/module/terminal.md), [ADR](./decisions/2026-12-06-terminal-hostkey-pinning.md)       |
+| 2026-12-06 | SEC-04: `adv_limit_req_unit`-Enum in AI-Tools, Servervalidierung für API/GitOps/Revisionen und `luaString` im Anubis-Template                                                  | [ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [AI-Agent](./reference/module/ai-agent.md)         |
+| 2026-12-06 | Security-Hotfix A+B: Maintenance-Injection, Pool-/DNS-/Rebinding-Grenze, Multipart-Limits                                                                                      | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`                                                  |
+| 2026-11-23 | P2-Analytics: Stunden-Rollup, Retention-Gate und Langzeit-Query-Switch                                                                                                         | [Analytics](./reference/module/analytics.md), [Aufgaben](./tasks.md)                                        |
+| 2026-11-23 | T-030: Cosign/SBOM/Provenienz, AES-Rotation, OIDC-Step-up, verschlüsselte 2FA-/OIDC-Secrets, DB-gestütztes KI-Budget                                                           | [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md)                                                |
+| 2026-11-23 | Security-Review-Behebung: K-01/K-02/K-03, Identität, Betrieb, KI, Analytics, Secrets, Audit, UX und Doku                                                                       | [Sicherheit](./security/overview.md), Branch `fix/security-hardening`                                       |
+| 2026-11-04 | Dependabot-Alarme für `qs`, `seroval` und `minimatch` geschlossen                                                                                                              | [Log](./log.md)                                                                                             |
+| 2026-11-05 | Warnungs-Triage: 350 Warnungen sortiert, 16 Sofortfixes, Folgeaufgaben T-020–T-027                                                                                             | [Triage](./analyses/2026-11-05-warnungs-triage.md)                                                          |
+| 2026-11-05 | Datei-Audit mit 173 Agents: 2.066 Dateien, 22 Fehler, 350 Warnungen; 21 Fehler behoben                                                                                         | [Analyse](./analyses/2026-11-05-datei-audit.md)                                                             |
+| 2026-11-04 | Backlog abgearbeitet: Authentik-Beispiel, Fastly-Ranges, Advanced-Modell, Token-Kompatibilität, Tabellen-Kommentar                                                             | [Log](./log.md)                                                                                             |
+| 2026-11-04 | Wiki-Prüfung in der CI verankert; OpenAppSec-Regressionstest CRLF-robust                                                                                                       | [Log](./log.md)                                                                                             |
+| 2026-11-04 | Internes Wiki auf `llm-wiki/` konsolidiert; `docs/wiki-intern/` nach `llm-wiki/wiki/reference/` übernommen                                                                     | [ADR](./decisions/2026-11-04-wiki-struktur.md)                                                              |
+| 2026-10-27 | Sicherheitsupdates für Redirect-, URI- und IP-Parser-Abhängigkeiten (PR #158)                                                                                                  | Commit `2324db48`                                                                                           |
+| 2026-10-27 | Referenzkorrektur und Entfernung der Wasm/WASI-Ausführung                                                                                                                      | [ADR](./decisions/2026-10-27-entfernung-der-wasm-laufzeit.md)                                               |
+| 2026-10-27 | Abhängigkeiten in Frontend und Backend aktualisiert (PR #157)                                                                                                                  | Commit `afec2978`                                                                                           |
+| 2026-10    | Host-Versionen mit Rollback, Instanzbackups, Störungszentrale, IP-Firewall, Proxy-Host-Überwachung und Diagnose                                                                | [Interne Feature-Doku](reference/features/README.md)                                                        |
 
 ## Was funktioniert
 
@@ -105,9 +110,11 @@ Testlauf dieser Sitzung:
   [ADR](./decisions/2026-11-04-wiki-struktur.md).
 - **Veraltete Policy-Texte:** Mehrere Agenten-Dokumente enthalten Aussagen, die
   der Code überholt hat ([Widersprüche](./contradictions/README.md)).
-- **Kein lokaler Testlauf in dieser Sitzung:** `backend/node_modules` und
-  `frontend/node_modules` fehlen, die Laufzeit ist Node 24 statt der geforderten
-  Node-26-Version.
+- **Vorbestehender Frontend-Testfehler:** `src/lib/audit-log-object-types.test.ts`
+  scheitert bereits auf `fd93c537` (drei fehlende DE-Labels für
+  `terminal.host_key_*` und ein dynamischer Backend-Audit-Emitter, den das
+  Muster nicht erfasst). Paket 5 ändert diese Security-Texte bewusst nicht; alle
+  übrigen 223 Frontend-Testdateien (987 Tests) sind grün.
 
 ## Verwandte Seiten
 

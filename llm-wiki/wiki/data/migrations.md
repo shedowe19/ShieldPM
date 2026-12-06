@@ -68,6 +68,17 @@ export { up, down };
 - Einzelne Migrationen haben eigene Regressionstests (z. B.
   `retired-host-runtime.spec.js`, `maintenance-pending.spec.js`).
 
+## Jüngste Performance-Migrationen
+
+- `20261206091000_add_host_domain_proxy_host_index` legt einen idempotenten
+  Index auf `host_domain(proxy_host_id)` an. Auf 500.000 Domainzeilen sank eine
+  `WHERE proxy_host_id IN (100 IDs)`-Abfrage von 29,1 ms (`SCAN`) auf
+  4,0–4,6 ms (`SEARCH ... USING INDEX`).
+- Die SQLite-Verbindung setzt seit demselben Paket WAL und
+  `synchronous=NORMAL`; das ist keine Migration, sondern Laufzeitkonfiguration
+  in `lib/sqlite-pragmas.js`. Details unter
+  [Datenbank (Tiefe)](../reference/daten/datenbank.md#sqlite-verbindungsparameter).
+
 ## Risiken und Stolperfallen
 
 - **Kein Rückweg:** `down` wird im Betrieb nicht automatisch ausgeführt. Eine
