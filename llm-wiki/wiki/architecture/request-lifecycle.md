@@ -30,8 +30,10 @@ Rate-Limit-Verhalten.
 
 ## Wie es funktioniert
 
-- **Trust Proxy:** Standard ist `1`; `TRUST_PROXY` akzeptiert `true`/`false`,
-  Zahlen oder einen Ausdruck (`backend/app.js:19-38`).
+- **Trust Proxy:** Ohne Konfiguration gelten nur `loopback`, `linklocal` und
+  `uniquelocal`; `TRUST_PROXY=false` deaktiviert Trust, `true`/`1` behält die
+  konservativen Bereiche, eine Hop-Zahl > 1 oder `TRUST_PROXY_CIDRS` erweitert
+  sie (`backend/app.js:24-81`).
 - **CSRF:** Cookie `XSRF-TOKEN`, Header `x-xsrf-token`, Secret aus
   `CSRF_SECRET`. Fehlt das Secret, wird pro Start ein Zufallswert erzeugt und
   gewarnt — CSRF-Tokens werden dann bei jedem Neustart ungültig

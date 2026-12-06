@@ -54,9 +54,13 @@ unbekannte oder beschädigte Einträge werden ignoriert. Die Einstellung gilt f�
 ## Detail: Dashboard-Widgets
 
 Das Dashboard zeigt vier navigierbare Host-Zähler (`proxy`, `redirection`, `stream`, `dead`) aus
-`useHostReport()`; jede Kachel erscheint nur mit Leserecht für ihren Hosttyp. Außerdem rendert es die drei Widgets
-unten, jeweils mit ihren eigenen Daten- und Berechtigungsgrenzen. Der Bericht zählt Hosts entsprechend der
-Sichtbarkeit des angemeldeten Benutzers.
+`useHostReport()`; jede Kachel erscheint nur mit Leserecht für ihren Hosttyp. Während des Ladens zeigen die
+Kacheln Skeletons statt `0`, bei einem Fehler einen Gedankenstrich mit „Nicht verfügbar“ und oberhalb der Kacheln
+einen Fehler-Alert mit „Erneut versuchen“. Ein echter Zählerwert `0` bleibt ein gültiger Datenzustand.
+Zertifikats-, Notizen- und Top-Hosts-Widget unterscheiden `loading | error | empty | data`; Fehlerzustände
+zeigen eine Meldung und einen Retry-Button, statt einen leeren oder irreführenden Leerzustand vorzutäuschen.
+Außerdem rendert das Dashboard die drei Widgets unten, jeweils mit ihren eigenen Daten- und Berechtigungsgrenzen.
+Der Bericht zählt Hosts entsprechend der Sichtbarkeit des angemeldeten Benutzers.
 
 | Datei                                   | Zweck                                                                                                                                                                                   |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

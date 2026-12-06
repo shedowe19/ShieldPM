@@ -2,6 +2,52 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] i18n/ux/docs | Paket 8: I18N-01/02, UX-01, DOC-01..05, OPS-01
+
+- Command: Umsetzungsauftrag Paket 8, Branch `fix/i18n-ux-docs` auf
+  `fix/a11y-gate` @ `7d2fe708`.
+- Type: fix
+- Areas affected: API-Fehlerclient, Login/2FA/Setup, Locale-Check und
+  Locale-Dateien, Dashboard-Zähler und Widgets, README, SECURITY.md,
+  öffentliche Wiki-Doku, Demo-Compose, internes Wiki.
+- Files changed: `frontend/src/api/backend/base.ts` + Test,
+  `pages/Login/{index,TwoFAStep}.tsx` + neuer Locale-Test,
+  `pages/Setup/index.tsx` + Test, `src/locale/lang/{en,de}.json`,
+  `check-locales.cjs`, `src/locale/{README.md,IntlProvider.test.ts}`,
+  `src/locale/lang/coverage.test.ts` (neu),
+  `pages/Dashboard/{index,CertificateExpiryWidget,TopHostsWidget,DashboardNotesWidget}.tsx`
+  - Tests, `hooks/useDashboardNotes.ts`, `README.md`, `SECURITY.md`,
+    `docker-compose.demo.yaml`, `docs/wiki/{Backup-Restore,Configuration,Development}.md`,
+    `docs/legal/Retention-Plan.md`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Frontend](./frontend/overview.md),
+  [API-Überblick](./api/overview.md), [Backend](./backend/overview.md),
+  [Request-Lebenszyklus](./architecture/request-lifecycle.md),
+  [Konfiguration](./infrastructure/configuration.md),
+  [i18n (Tiefe)](./reference/ui/i18n.md),
+  [Screens (Tiefe)](./reference/ui/screens.md),
+  [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Instanzbackups (Modul)](./reference/module/instance-backups.md),
+  [Instanzbackups (API)](./reference/api/instance-backups.md).
+- New wiki pages: [ADR i18n/Dashboard](./decisions/2026-12-06-i18n-fallback-dashboard-states.md).
+- New TODOs: keine; T-043 als erledigt belegt. T-024 (restliche Doku-Warnungen)
+  und T-025 (native Reststrings in bg/es/it) bleiben offen.
+- New bugs: keine über die Audit-Befunde I18N-01/02, UX-01 und DOC-/OPS-Drift
+  hinaus.
+- New decisions: [Lokalisierte API-Fehler, Locale-Fallback und
+  Dashboard-Zustände](./decisions/2026-12-06-i18n-fallback-dashboard-states.md).
+- Open questions: native Übersetzung der neuen Setup-Schlüssel für die zehn
+  Fallback-Locales; keine Maschinenübersetzung.
+- Next steps: Review des Branches `fix/i18n-ux-docs`; T-024/T-025 getrennt
+  weiterführen; kein Merge/Push in diesem Paket.
+- Verification: Commits `ab49013a` (I18N-01), `87c4b2dd` (I18N-02),
+  `548c0a6e` (UX-01), `71f5c1f1` (Doku/Ops); Frontend-Suite 229 Dateien /
+  1088 Tests, Typecheck, Build, Bundle-Budget (CSS 16.852/17.000 Bytes),
+  E2E 14/14, `docker compose config` für Demo und Haupt-Compose,
+  `node frontend/check-locales.cjs` (Exit 0) und `git diff --check` grün;
+  Wiki-Check siehe Abschluss dieses Commits.
+
 ## [2026-12-06] a11y | Paket 7 WCAG-2.2-AA-Release-Gate (A11Y-01..06)
 
 - Command: Umsetzungsauftrag Paket 7, Branch `fix/a11y-gate` auf

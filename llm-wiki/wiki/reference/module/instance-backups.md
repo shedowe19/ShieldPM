@@ -117,7 +117,7 @@ nach einem bereits bestätigten Start.
 - Höchstens ein Hintergrundauftrag oder Upload gleichzeitig, höchstens 50 katalogisierte Archive und
   50 Auftragseinträge im Arbeitsspeicher. Auftragshistorie überlebt keinen Backend-Neustart; Archive und
   vorgemerkte Aktivierung bleiben auf Datenträger erhalten.
-- Größenlimit 8 GiB sowohl für erzeugte und hochgeladene Archive als auch den entpackten Datenstrom; Manifest höchstens 16 MiB,
+- Größenlimit standardmäßig 64 GiB (`BACKUP_MAX_BYTES`, Bytes, auf 1 GiB–1 TiB begrenzt) sowohl für erzeugte und hochgeladene Archive als auch den entpackten Datenstrom; Manifest höchstens 16 MiB,
   höchstens 30.000 Archiveinträge einschließlich Verzeichnissen und Links. Beim erzeugten Archiv sind Header und Authentifizierungstag im Größenlimit enthalten.
 - Die Restore-Prüfung verlangt mindestens das Dreifache der deklarierten Dateigrößen zuzüglich 64 MiB
   freien Speicher auf dem Backup-Dateisystem. Das ersetzt keine Kapazitätsplanung für externe Datenbankklone

@@ -26,7 +26,7 @@ Das `Dockerfile` verwendet drei Stages:
 
 #### Stage 3: Final
 
-- **Basis**: `ghcr.io/shedowe19/shieldpm-nginx:master`
+- **Basis**: das per `--build-arg SHIELDPM_NGINX_IMAGE` übergebene, unveränderliche Nginx-Basisimage aus dem separaten `shieldpm-nginx`-Repository (Digest, kein beweglicher Tag)
 - **Aktion**: Kopiert Backend + Frontend + rootfs-Overlay + WireGuard-Tools
 - **Entrypoint**: `tini -g -- entrypoint.sh` (Exec-/JSON-Syntax; Stoppsignale an die Prozessgruppe)
 - **Healthcheck**: `healthcheck.sh` (Exec-/JSON-Syntax, ohne zusätzliche Shell-Hülle)
@@ -34,10 +34,12 @@ Das `Dockerfile` verwendet drei Stages:
 ### Befehl
 
 ```bash
-docker build -t shieldpm:local .
+docker build \
+  --build-arg SHIELDPM_NGINX_IMAGE=ghcr.io/shedowe19/shieldpm-nginx@sha256:<digest> \
+  -t shieldpm:local .
 ```
 
-`.dockerignore` schließt lokale `node_modules`, Builds, Git-Metadaten und eigene `.env`-Dateien aus. Die eingecheckte Standarddatei `rootfs/data/.env` und `rootfs/.env.example` bleiben ausdrücklich im Build-Kontext. Die Frontend-Abhängigkeiten werden vor dem Kopieren des übrigen Quellcodes installiert, damit reine Quellcodeänderungen den Dependency-Cache erhalten.
+`SHIELDPM_NGINX_IMAGE` ist Pflicht; ohne den Build-Arg kann die finale Stage nicht aufgelöst werden. CI und Release-Automatisierung lösen den Basis-Tag vor dem Build auf einen Digest auf. `.dockerignore` schließt lokale `node_modules`, Builds, Git-Metadaten und eigene `.env`-Dateien aus. Die eingecheckte Standarddatei `rootfs/data/.env` und `rootfs/.env.example` bleiben ausdrücklich im Build-Kontext. Die Frontend-Abhängigkeiten werden vor dem Kopieren des übrigen Quellcodes installiert, damit reine Quellcodeänderungen den Dependency-Cache erhalten.
 
 ### GitHub-Actions-Builds bei Pull Requests
 

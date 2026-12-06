@@ -81,6 +81,16 @@
 
 ## Done
 
+- [x] **T-043 i18n, Dashboard-UX und Doku-Drift (I18N-01/02, UX-01, DOC-01..05,
+      OPS-01).** Done 2026-12-06. Beleg: Branch `fix/i18n-ux-docs` auf
+      `fix/a11y-gate` @ `7d2fe708`; `ApiError` liest `message_i18n` und
+      `messageI18n`, Login/Setup zeigen deutsche Fehler, `en`/`de` sind
+      Kern-Locales mit deklarierter englischer Fallback-Liste, Dashboard-Zähler
+      und Widgets unterscheiden Laden/Fehler/Leer/Daten mit Retry, und
+      Setup-Token/64-GiB-Backup/4.5.x/`TRUST_PROXY`/`BACKUP_MAX_BYTES`/
+      `SHIELDPM_NGINX_IMAGE`/`443/udp` sind dokumentiert. Tests:
+      Frontend 229 Dateien/1088 Tests, Typecheck, Build, Bundle-Budget,
+      E2E 14/14, Compose-Config und Locale-Check grün. Nicht gepusht/gemergt.
 - [x] **T-042 WCAG-2.2-AA-A11y-Release-Gate (A11Y-01..06).** Done 2026-12-06.
       Beleg: Branch `fix/a11y-gate` auf `fix/build-accesslist-migrations`
       @ `eea24abe`; semantische Success-/Warning-/Destructive-Text-Tokens,

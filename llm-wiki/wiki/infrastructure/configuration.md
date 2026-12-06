@@ -25,14 +25,15 @@ dann Standard (SQLite).
 
 ## Variablengruppen
 
-**System:** `TZ`, `PUID`, `PGID`, `CSRF_SECRET`, `DATA_PATH`, `TRUST_PROXY`,
-`NODE_ENV`.
+**System:** `TZ`, `PUID`, `PGID`, `CSRF_SECRET`, `DATA_PATH`, `TRUST_PROXY`, `TRUST_PROXY_CIDRS`, `NODE_ENV`.
 
 **Netzwerk:** `NPM_PORT`, `GOA_PORT`, `HTTP_PORT`, `HTTPS_PORT`,
 `HTTP3_ALT_SVC_PORT`, `DISABLE_HTTP`, `DISABLE_H3_QUIC`, `LISTEN_PROXY_PROTOCOL`,
 `IPV4_BINDING`, `IPV6_BINDING`, `NPM_IPV4_BINDING`, `NPM_IPV6_BINDING`,
 `GOA_IPV4_BINDING`, `GOA_IPV6_BINDING`, `DISABLE_IPV6`, `NPM_LISTEN_LOCALHOST`,
 `GOA_LISTEN_LOCALHOST`.
+
+**Backups:** `BACKUP_MAX_BYTES` (Standard 64 GiB, 1 GiB–1 TiB).
 
 **Datenbank:** `DB_MYSQL_HOST`, `DB_MYSQL_PORT`, `DB_MYSQL_USER`,
 `DB_MYSQL_PASSWORD`, `DB_MYSQL_NAME`, `DB_MYSQL_SSL`,
@@ -61,14 +62,14 @@ dann Standard (SQLite).
 
 **Docker/Discovery:** `DOCKER_HOSTS`.
 
-**Initialisierung:** `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`,
+**Initialisierung:** `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`, `SETUP_TOKEN`,
 `INITIAL_DEFAULT_PAGE`, `ENABLE_PRERUN`.
 
 **Tunnel:** `TOR_ENABLED`.
 
 Quellen: `compose.yaml:28-142`, `rootfs/.env.example` sowie für reine
 Code-/Image-Variablen `backend/lib/config.js:6` (`DATA_PATH`),
-`backend/app.js:21-36` (`TRUST_PROXY`) und `Dockerfile:64` (`NODE_ENV`).
+`backend/app.js:24-81` (`TRUST_PROXY`/`TRUST_PROXY_CIDRS`), `backend/lib/instance-backup.js:15-29` (`BACKUP_MAX_BYTES`) und `Dockerfile:66` (`NODE_ENV`).
 
 ## Weitere Konfigurationsdateien
 

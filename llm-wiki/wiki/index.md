@@ -79,6 +79,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 
 - [Entscheidungen](./decisions/README.md) — ADR-Index
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
+- [2026-12-06 i18n-Fehler, Locale-Fallback und Dashboard-Zustände](./decisions/2026-12-06-i18n-fallback-dashboard-states.md) — `ApiError`, Kern-Locales, deklarierter Fallback, Loading/Error/Empty
 - [2026-12-06 WCAG-2.2-AA-Release-Gate](./decisions/2026-12-06-wcag-a11y-release-gate.md) — Kontrast-Tokens, Dokument-Axe-Gate, Formfehler, Reduced Motion
 - [2026-12-06 Build-, Access-List- und Migrations-Performance](./decisions/2026-12-06-build-accesslist-migrations-performance.md) — Docker-Cache, Pagination, bcrypt-Pool
 - [2026-12-06 Analytics- und SQLite-Performance](./decisions/2026-12-06-analytics-sqlite-performance.md) — Summary-Cache, 5-Minuten-Charts, WAL, Indizes

@@ -5,6 +5,19 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- i18n, Dashboard-UX und Doku-Drift (lokal, nicht gepusht): Der API-Client
+  normalisiert `message_i18n` und `messageI18n` zu einem `ApiError`, sodass
+  Login-, 2FA- und Setup-Fehler auf Deutsch erscheinen. `en`/`de` sind
+  vollständige Kern-Locales; die übrigen Sprachen fallen nur deklariert auf
+  Englisch zurück und der Locale-Check nennt jede Lücke. Dashboard-Zähler und
+  Widgets zeigen getrennte Lade-, Fehler-, Leer- und Datenzustände mit Retry
+  statt irreführender Nullen. README, Backup-, Security-, Konfigurations-,
+  Build- und Demo-Compose-Doku folgen dem Code (Setup-Token, 64 GiB,
+  4.5.x, `TRUST_PROXY`/`BACKUP_MAX_BYTES`, `SHIELDPM_NGINX_IMAGE`, `443/udp`).
+  Tests: Frontend 229/1088, Typecheck, Build, Budget, E2E 14/14, Compose und
+  Locale-Check grün. ([ADR](./decisions/2026-12-06-i18n-fallback-dashboard-states.md),
+  [Log](./log.md))
+
 - WCAG-2.2-AA-A11y-Release-Gate (lokal, nicht gepusht): Primäre Lime-Aktionen,
   Success-/Warning-Badges, inaktive Tabs und Status-Texte nutzen semantische
   Kontrast-Tokens; der Toast-Close-Button hat einen zugänglichen Namen.

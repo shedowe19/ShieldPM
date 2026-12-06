@@ -1,7 +1,7 @@
 # Frontend
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -63,8 +63,15 @@ frontend/src/
   (`frontend/src/locale/lang/`).
 - `lang-list.json` beschreibt die auswählbaren Sprachen.
 - Neue UI-Texte brauchen mindestens einen Eintrag in `en.json`
-  (`.cursorrules:190`).
-- `frontend/check-locales.cjs` und `check-locales.test.ts` prüfen Vollständigkeit.
+  (`.cursorrules:190`). `en` ist die Basis, `de` wird auf voller Parität
+  gehalten; die übrigen Sprachen dürfen explizit auf Englisch zurückfallen.
+- `frontend/check-locales.cjs` macht fehlende Schlüssel in `en`/`de` zum Fehler
+  und listet für jede andere Locale die konkret englisch bleibenden Schlüssel.
+  Jede Fallback-Locale muss in `FALLBACK_LOCALES` deklariert sein; ein
+  `check-locales.test.ts` sichert Fail-Closed-Verhalten und Glob-Übergabe.
+- API-Fehler normalisiert `src/api/backend/base.ts` zu `ApiError` und liest
+  `message_i18n` sowie `messageI18n`; `message` trägt den Übersetzungsschlüssel,
+  sodass Login, Setup und Modale ihn über `<T>` in der aktiven Sprache rendern.
 
 ## Tests
 

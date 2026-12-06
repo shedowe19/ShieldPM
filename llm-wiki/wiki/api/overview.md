@@ -20,15 +20,15 @@ Fehlerformat, Versionierung und Dokumentation. Sie ist die Grundlage für jede
 
 ## Konventionen
 
-| Thema       | Regel                                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Auth        | Bearer-JWT oder Cookie `shieldpm_jwt`; `jwt()` setzt `res.locals.token`, das je Route eingehängte `jwtdecode()` daraus `res.locals.access` |
-| CSRF        | Header `x-xsrf-token` passend zum Cookie `XSRF-TOKEN`                                                                                      |
-| Validierung | JSON Schema (AJV) vor der Fachlogik                                                                                                        |
-| Fehler      | `{ error: { code, message, message_i18n? } }`                                                                                              |
-| Pagination  | `expand`, `query`, optional `page`/`limit` (Proxy-Hosts)                                                                                   |
-| 404         | Alle unbekannten Pfade enden in `ItemNotFoundError` (`routes/main.js:98-101`)                                                              |
-| Demo-Modus  | `checkDemoMode` sperrt ausgewählte Admin-Bereiche und prüft Host-Payloads; kein globaler Schreibschutz                                     |
+| Thema       | Regel                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth        | Bearer-JWT oder Cookie `shieldpm_jwt`; `jwt()` setzt `res.locals.token`, das je Route eingehängte `jwtdecode()` daraus `res.locals.access`              |
+| CSRF        | Header `x-xsrf-token` passend zum Cookie `XSRF-TOKEN`                                                                                                   |
+| Validierung | JSON Schema (AJV) vor der Fachlogik                                                                                                                     |
+| Fehler      | `{ error: { code, message, message_i18n? } }`; das Frontend normalisiert beide Schreibweisen zu `ApiError` mit `status`, `code`, `message`, `messageId` |
+| Pagination  | `expand`, `query`, optional `page`/`limit` (Proxy-Hosts)                                                                                                |
+| 404         | Alle unbekannten Pfade enden in `ItemNotFoundError` (`routes/main.js:98-101`)                                                                           |
+| Demo-Modus  | `checkDemoMode` sperrt ausgewählte Admin-Bereiche und prüft Host-Payloads; kein globaler Schreibschutz                                                  |
 
 ## Authentifizierung und Sitzungen
 
@@ -59,6 +59,15 @@ Fehlerformat, Versionierung und Dokumentation. Sie ist die Grundlage für jede
 - ChatOps: `/api/chat`
 - GitOps: `/api/gitops`
 - Nginx-Hosts: `/api/nginx/*` (siehe [Endpunkte](./endpoints.md))
+
+## Fehler und Lokalisierung
+
+`backend/app.js` liefert öffentliche Fehler als `{ error: { code, message, message_i18n? } }`.
+Für übersetzbare Fehler setzt `AuthError` zusätzlich `message_i18n`; `message` bleibt der englische
+Fallback. Der Frontend-Client liest **beide** Schreibweisen (`message_i18n` und `messageI18n`),
+bevorzugt den Übersetzungsschlüssel und wirft einen `ApiError` (`status`, `code`, `message`,
+`messageId`). `message` enthält den Schlüssel, damit `<T id={error.message} />` die aktive Locale
+rendert; fehlt ein Schlüssel, bleibt die Servermeldung sichtbar.
 
 ## Risiken und Stolperfallen
 
