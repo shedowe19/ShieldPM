@@ -19,7 +19,7 @@ export default function Layout() {
 			<div className="container mx-auto py-6">
 				<Card className="border-t-4 border-red-500/50">
 					<CardHeader>
-						<CardTitle className="text-2xl font-bold flex items-center gap-2 text-red-500">
+						<CardTitle className="text-2xl font-bold flex items-center gap-2 text-destructive">
 							<Lock className="h-6 w-6" />
 							Access Denied
 						</CardTitle>

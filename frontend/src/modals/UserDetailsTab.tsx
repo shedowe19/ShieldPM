@@ -117,7 +117,7 @@ const UserDetailsTab = ({ canManageUser }: Props) => {
 						</div>
 						<div className="flex items-center justify-between">
 							<Label htmlFor="isDisabled" className="flex-1 cursor-pointer flex items-center gap-2">
-								<IconPower className="h-4 w-4 text-red-500" />
+								<IconPower className="h-4 w-4 text-destructive" />
 								<div className="flex flex-col">
 									<span>
 										<T id="disabled" />

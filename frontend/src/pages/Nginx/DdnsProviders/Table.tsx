@@ -108,11 +108,11 @@ export default function Table({ data, isFetching, onEdit, onDelete, onNew, isFil
 					cell: (info) => {
 						const err = info.getValue();
 						return err ? (
-							<span className="text-xs text-red-500 font-medium" title={err}>
+							<span className="text-xs text-destructive font-medium" title={err}>
 								Error
 							</span>
 						) : (
-							<span className="text-xs text-green-500 font-medium">OK</span>
+							<span className="text-xs text-success-text font-medium">OK</span>
 						);
 					},
 				}),
@@ -139,7 +139,7 @@ export default function Table({ data, isFetching, onEdit, onDelete, onNew, isFil
 										</DropdownMenuItem>
 										<DropdownMenuSeparator />
 										<DropdownMenuItem
-											className="text-red-600 focus:text-red-500"
+											className="text-destructive focus:text-destructive"
 											onClick={() => onDelete?.(info.row.original.id)}
 										>
 											<IconTrash className="mr-2 h-4 w-4" />

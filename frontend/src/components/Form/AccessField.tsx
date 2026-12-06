@@ -59,7 +59,7 @@ export function AccessField({
 					date: item?.createdOn ? formatDateTime(item?.createdOn) : "N/A",
 				},
 			),
-			icon: <IconLock size={14} className="text-green-500" />,
+			icon: <IconLock size={14} className="text-success-text" />,
 		})) || [];
 
 	// Public option
@@ -67,7 +67,7 @@ export function AccessField({
 		value: 0,
 		label: intl.formatMessage({ id: "access-list.public" }),
 		subLabel: intl.formatMessage({ id: "access-list.public.subtitle" }),
-		icon: <IconLockOpen2 size={14} className="text-red-500" />,
+		icon: <IconLockOpen2 size={14} className="text-destructive" />,
 	});
 
 	return (

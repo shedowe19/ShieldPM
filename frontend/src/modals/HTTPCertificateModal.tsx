@@ -68,10 +68,10 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPr
 		for (const domain in testResults) {
 			const status = testResults[domain];
 			let message = <T id="certificates.http.reachability-ok" />;
-			let color = "text-green-500";
+			let color = "text-success-text";
 
 			if (status !== "ok") {
-				color = "text-red-500";
+				color = "text-destructive";
 				if (status === "no-host") {
 					message = <T id="certificates.http.reachability-not-resolved" />;
 				} else if (status === "failed") {

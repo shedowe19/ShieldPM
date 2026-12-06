@@ -68,13 +68,13 @@ export function CloudflaredTunnels() {
 				);
 			case 1:
 				return (
-					<Badge className="bg-yellow-500 text-white hover:bg-yellow-600">
+					<Badge variant="warning">
 						<T id="loading" />
 					</Badge>
 				);
 			case 2:
 				return (
-					<Badge className="bg-green-500 text-white hover:bg-green-600">
+					<Badge variant="success">
 						<T id="online" />
 					</Badge>
 				);
@@ -84,7 +84,7 @@ export function CloudflaredTunnels() {
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<span className="cursor-help inline-flex">
-									<Badge className="bg-red-500 text-white hover:bg-red-600 pointer-events-none">
+									<Badge variant="destructive" className="pointer-events-none">
 										<T id="error.unknown" />
 									</Badge>
 								</span>
@@ -110,7 +110,7 @@ export function CloudflaredTunnels() {
 		return (
 			<Card className="mt-4 border-t-4 border-red-500/50">
 				<CardHeader>
-					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-red-500">
+					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-destructive">
 						<Lock className="h-6 w-6" />
 						<T id="cloudflared.demo.access-denied" />
 					</CardTitle>

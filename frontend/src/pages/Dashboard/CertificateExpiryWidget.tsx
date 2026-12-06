@@ -35,7 +35,7 @@ export const CertificateExpiryWidget = () => {
 		<HasPermission section={CERTIFICATES} permission={VIEW} hideError>
 			<Card className="h-full border-pink-500/50">
 				<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle className="text-xl font-bold flex items-center gap-2">
+					<CardTitle as="h2" className="text-xl font-bold flex items-center gap-2">
 						<IconCertificate className="h-5 w-5 text-pink-500" />
 						<T id="dashboard.certificates-expiring" />
 					</CardTitle>
@@ -57,8 +57,8 @@ export const CertificateExpiryWidget = () => {
 											className={cn(
 												"h-9 w-9",
 												isExpired
-													? "bg-red-500/20 text-red-500"
-													: "bg-yellow-500/20 text-yellow-500",
+													? "bg-red-500/20 text-destructive"
+													: "bg-yellow-500/20 text-warning-text",
 											)}
 										>
 											<AvatarFallback className="bg-transparent">
@@ -83,7 +83,7 @@ export const CertificateExpiryWidget = () => {
 										<div
 											className={cn(
 												"text-sm font-medium shrink-0",
-												isExpired ? "text-red-500" : "text-yellow-500",
+												isExpired ? "text-destructive" : "text-warning-text",
 											)}
 										>
 											{isExpired ? (
@@ -98,7 +98,7 @@ export const CertificateExpiryWidget = () => {
 						</div>
 					) : (
 						<div className="flex flex-col items-center justify-center space-y-4 py-8 text-center">
-							<div className="p-3 bg-green-500/10 rounded-full text-green-500">
+							<div className="p-3 bg-green-500/10 rounded-full text-success-text">
 								<IconCheck className="h-8 w-8" />
 							</div>
 							<div className="space-y-1">

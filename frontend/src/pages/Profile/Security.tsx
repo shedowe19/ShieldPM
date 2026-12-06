@@ -47,9 +47,9 @@ const methodLabel = (method: string) =>
 		: method;
 
 const METHOD_ICONS: Record<string, React.ReactNode> = {
-	totp: <Smartphone className="h-5 w-5 text-blue-500" />,
-	yubikey: <Key className="h-5 w-5 text-yellow-500" />,
-	passkey: <ShieldCheck className="h-5 w-5 text-green-500" />,
+	totp: <Smartphone className="h-5 w-5 text-blue-600 dark:text-blue-400" />,
+	yubikey: <Key className="h-5 w-5 text-warning-text" />,
+	passkey: <ShieldCheck className="h-5 w-5 text-success-text" />,
 	duo: <Lock className="h-5 w-5 text-purple-500" />,
 };
 

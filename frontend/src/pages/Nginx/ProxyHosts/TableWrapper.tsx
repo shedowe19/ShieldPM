@@ -163,7 +163,8 @@ export default function TableWrapper() {
 						{rows.length > 0 ? (
 							<Button
 								size="sm"
-								className="bg-lime-600/90 hover:bg-lime-600 text-white shadow-sm"
+								className="shadow-sm"
+								variant="brand"
 								onClick={() => void showProxyHostModal("new")}
 							>
 								<IconPlus className="mr-2 h-4 w-4" />

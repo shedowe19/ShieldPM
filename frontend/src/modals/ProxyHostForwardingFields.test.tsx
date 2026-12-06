@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Form, Formik, useFormikContext } from "formik";
 import type { ComponentProps, PropsWithChildren } from "react";
 import { FORWARD_SCHEME } from "src/types/enums";
@@ -30,6 +30,7 @@ vi.mock("src/components/ui/select", () => ({
 
 vi.mock("src/locale", () => ({
 	T: ({ id }: { id: string }) => <>{id}</>,
+	intl: { formatMessage: ({ id }: { id: string }) => id },
 }));
 
 const FormState = () => {
@@ -78,6 +79,19 @@ describe("ProxyHostForwardingFields", () => {
 		expect(JSON.parse(screen.getByTestId("form-state").textContent || "{}")).toMatchObject({
 			forwardHost: "files.example.com",
 		});
+	});
+
+	it("links forwarding validation errors to their inputs", async () => {
+		renderForwardingFields(createValues());
+
+		const host = screen.getByLabelText("proxy-host.forward-host");
+		fireEvent.change(host, { target: { value: "" } });
+		fireEvent.blur(host);
+
+		await waitFor(() => expect(host).toHaveAttribute("aria-invalid", "true"));
+		expect(host).toHaveAttribute("aria-describedby", "forwardHost-error");
+		expect(document.getElementById("forwardHost-error")).toHaveAttribute("role", "alert");
+		expect(host).toBeRequired();
 	});
 
 	it("hides the path-only index file for network forwarding", () => {

@@ -62,7 +62,7 @@ const ChangePasswordModal = EasyModal.create(({ id, visible, remove }: Props) =>
 			<Dialog open={visible} onOpenChange={(open) => !open && remove()}>
 				<DialogContent className="max-w-md border-red-500 border-2">
 					<DialogHeader>
-						<DialogTitle className="flex items-center text-red-500">
+						<DialogTitle className="flex items-center text-destructive">
 							<IconLock className="mr-2 h-5 w-5" />
 							<T id="password.demo.access-denied" />
 						</DialogTitle>

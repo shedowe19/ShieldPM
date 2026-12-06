@@ -110,7 +110,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 										</DropdownMenuItem>
 										<DropdownMenuSeparator />
 										<DropdownMenuItem
-											className="text-red-600 focus:text-red-500"
+											className="text-destructive focus:text-destructive"
 											onClick={() => info.row.original.id && onDelete?.(info.row.original.id)}
 										>
 											<IconTrash className="mr-2 h-4 w-4" />

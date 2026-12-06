@@ -88,7 +88,7 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 						}}
 					>
 						{({ isValid }) => (
-							<Form className="flex flex-col h-full overflow-hidden">
+							<Form className="flex flex-col h-full overflow-hidden" noValidate>
 								<DialogHeader className="px-6 py-4 border-b">
 									<DialogTitle className="flex items-center gap-2 text-xl">
 										<IconBolt className="h-6 w-6 text-primary" />
@@ -120,8 +120,8 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 									<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
 										<Button
 											type="submit"
-											variant="default"
-											className="bg-lime-600/90 text-white hover:bg-lime-600 shadow-sm"
+											variant="brand"
+											className="shadow-sm"
 											disabled={isSubmitting || !isValid}
 										>
 											{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

@@ -99,11 +99,11 @@ const getEventValue = (event: AuditLog): ReactNode => {
 const getColorForAction = (action: string) => {
 	switch (action) {
 		case AUDIT_LOG_ACTION.CREATED:
-			return "text-green-500";
+			return "text-success-text";
 		case AUDIT_LOG_ACTION.DELETED:
 			return "text-destructive";
 		default:
-			return "text-blue-500";
+			return "text-blue-600 dark:text-blue-400";
 	}
 };
 

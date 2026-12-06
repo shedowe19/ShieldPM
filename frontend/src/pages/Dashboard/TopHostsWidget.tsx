@@ -60,14 +60,18 @@ const TopHostsContent = ({ sort = "requests" }: Required<TopHostsWidgetProps>) =
 			}
 		>
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle className="text-xl font-bold flex items-center gap-2">
+				<CardTitle as="h2" className="text-xl font-bold flex items-center gap-2">
 					{isErrorRanking ? (
-						<IconAlertTriangle className="h-5 w-5 text-red-500" />
+						<IconAlertTriangle className="h-5 w-5 text-destructive" />
 					) : isResponseTimeRanking ? (
 						<IconClock className="h-5 w-5 text-violet-500" />
 					) : (
 						<IconChartBar
-							className={isBandwidthRanking ? "h-5 w-5 text-cyan-500" : "h-5 w-5 text-blue-500"}
+							className={
+								isBandwidthRanking
+									? "h-5 w-5 text-cyan-500"
+									: "h-5 w-5 text-blue-600 dark:text-blue-400"
+							}
 						/>
 					)}
 					<T
@@ -103,7 +107,7 @@ const TopHostsContent = ({ sort = "requests" }: Required<TopHostsWidgetProps>) =
 									<span
 										className={
 											isServerErrorRanking
-												? "shrink-0 text-sm font-medium text-red-500"
+												? "shrink-0 text-sm font-medium text-destructive"
 												: isClientErrorRanking
 													? "shrink-0 text-sm font-medium text-amber-500"
 													: isResponseTimeRanking

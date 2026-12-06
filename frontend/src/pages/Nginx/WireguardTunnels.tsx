@@ -107,17 +107,17 @@ export function WireguardTunnels() {
 				);
 			case 1:
 				return (
-					<Badge className="bg-yellow-500 text-white hover:bg-yellow-600">
+					<Badge variant="warning">
 						<T id="loading" />
 					</Badge>
 				);
 			case 2:
 				return isRecentHandshake ? (
-					<Badge className="bg-green-500 text-white hover:bg-green-600">
+					<Badge variant="success">
 						<T id="online" />
 					</Badge>
 				) : (
-					<Badge className="bg-purple-500/70 text-white hover:bg-purple-500">Waiting</Badge>
+					<Badge variant="secondary">Waiting</Badge>
 				);
 			case 3:
 				return (
@@ -125,7 +125,7 @@ export function WireguardTunnels() {
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<span className="cursor-help inline-flex">
-									<Badge className="bg-red-500 text-white hover:bg-red-600 pointer-events-none">
+									<Badge variant="destructive" className="pointer-events-none">
 										<T id="error.unknown" />
 									</Badge>
 								</span>
@@ -151,7 +151,7 @@ export function WireguardTunnels() {
 		return (
 			<Card className="mt-4 border-t-4 border-red-500/50">
 				<CardHeader>
-					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-red-500">
+					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-destructive">
 						<Lock className="h-6 w-6" />
 						Access Denied
 					</CardTitle>
@@ -181,11 +181,11 @@ export function WireguardTunnels() {
 							<Network className="h-5 w-5 text-purple-500" />
 							<T id="wireguard.server.status" />
 							{server.available ? (
-								<Badge className="bg-green-500/20 text-green-600 ml-2">
+								<Badge className="bg-success/10 text-success-text ml-2">
 									<IconCheck className="h-3 w-3 mr-1" /> Available
 								</Badge>
 							) : (
-								<Badge className="bg-red-500/20 text-red-600 ml-2">Unavailable</Badge>
+								<Badge className="bg-red-500/20 text-destructive ml-2">Unavailable</Badge>
 							)}
 						</CardTitle>
 					</CardHeader>
@@ -215,9 +215,9 @@ export function WireguardTunnels() {
 								<p className="text-muted-foreground text-xs">Interface</p>
 								<p className="font-mono text-sm mt-1">
 									{server.interfaceUp ? (
-										<span className="text-green-500">● wg0 up</span>
+										<span className="text-success-text">● wg0 up</span>
 									) : (
-										<span className="text-red-500">○ wg0 down</span>
+										<span className="text-destructive">○ wg0 down</span>
 									)}
 								</p>
 							</div>
@@ -324,11 +324,11 @@ export function WireguardTunnels() {
 											<TableCell className="text-xs font-mono">
 												<div className="flex flex-col space-y-0.5">
 													<div className="flex items-center gap-1.5">
-														<span className="text-green-500">
+														<span className="text-success-text">
 															↓{formatBytes(peer.transferRx || 0)}
 														</span>
 														<span className="text-muted-foreground opacity-30">|</span>
-														<span className="text-blue-500">
+														<span className="text-blue-600 dark:text-blue-400">
 															↑{formatBytes(peer.transferTx || 0)}
 														</span>
 													</div>
@@ -371,9 +371,9 @@ export function WireguardTunnels() {
 														onClick={() => handleToggle(peer)}
 													>
 														{peer.status === 0 ? (
-															<IconPlayerPlay className="h-4 w-4 text-green-500" />
+															<IconPlayerPlay className="h-4 w-4 text-success-text" />
 														) : (
-															<IconPlayerStop className="h-4 w-4 text-yellow-500" />
+															<IconPlayerStop className="h-4 w-4 text-warning-text" />
 														)}
 													</Button>
 													<Button

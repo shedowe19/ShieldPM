@@ -70,7 +70,7 @@ describe("WireguardConfigModal", () => {
 		const copyButton = screen.getByRole("button", { name: "Copy configuration" });
 		fireEvent.click(copyButton);
 		await waitFor(() => expect(showError).toHaveBeenCalledWith("Clipboard permission denied"));
-		expect(copyButton.querySelector(".text-green-500")).toBeNull();
+		expect(copyButton.querySelector(".text-success-text")).toBeNull();
 	});
 
 	it("ignores a clipboard write that finishes after selecting a different peer", async () => {
@@ -89,7 +89,9 @@ describe("WireguardConfigModal", () => {
 		rerender(<WireguardConfigModal open onOpenChange={vi.fn()} peerId={2} peerName="New peer" />);
 		await screen.findByText("New config");
 		await act(async () => finishCopy());
-		expect(screen.getByRole("button", { name: "Copy configuration" }).querySelector(".text-green-500")).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Copy configuration" }).querySelector(".text-success-text"),
+		).toBeNull();
 	});
 
 	it("clears the copied-state timeout when the dialog unmounts", async () => {
@@ -101,7 +103,7 @@ describe("WireguardConfigModal", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Copy configuration" }));
 		await waitFor(() =>
 			expect(
-				screen.getByRole("button", { name: "Copy configuration" }).querySelector(".text-green-500"),
+				screen.getByRole("button", { name: "Copy configuration" }).querySelector(".text-success-text"),
 			).not.toBeNull(),
 		);
 		const timerIndex = setTimer.mock.calls.findIndex(([, delay]) => delay === 2000);

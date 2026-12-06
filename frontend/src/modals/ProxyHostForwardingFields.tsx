@@ -22,6 +22,12 @@ const ProxyHostForwardingFields = () => (
 							>
 								<SelectTrigger
 									id="forwardScheme"
+									aria-invalid={Boolean(form.errors.forwardScheme && form.touched.forwardScheme)}
+									aria-describedby={
+										form.errors.forwardScheme && form.touched.forwardScheme
+											? "forwardScheme-error"
+											: undefined
+									}
 									className={
 										form.errors.forwardScheme && form.touched.forwardScheme
 											? "border-destructive"
@@ -40,7 +46,11 @@ const ProxyHostForwardingFields = () => (
 								</SelectContent>
 							</Select>
 							{form.errors.forwardScheme && form.touched.forwardScheme && (
-								<p className="text-sm font-medium text-destructive">
+								<p
+									id="forwardScheme-error"
+									role="alert"
+									className="text-sm font-medium text-destructive"
+								>
 									{form.errors.forwardScheme as string}
 								</p>
 							)}
@@ -59,13 +69,20 @@ const ProxyHostForwardingFields = () => (
 								id="forwardHost"
 								placeholder="example.com"
 								autoComplete="off"
+								required
+								aria-invalid={Boolean(form.errors.forwardHost && form.touched.forwardHost)}
+								aria-describedby={
+									form.errors.forwardHost && form.touched.forwardHost
+										? "forwardHost-error"
+										: undefined
+								}
 								className={
 									form.errors.forwardHost && form.touched.forwardHost ? "border-destructive" : ""
 								}
 								{...field}
 							/>
 							{form.errors.forwardHost && form.touched.forwardHost && (
-								<p className="text-sm font-medium text-destructive">
+								<p id="forwardHost-error" role="alert" className="text-sm font-medium text-destructive">
 									{form.errors.forwardHost as string}
 								</p>
 							)}
@@ -86,13 +103,19 @@ const ProxyHostForwardingFields = () => (
 								min={1}
 								max={65535}
 								placeholder="eg: 8081"
+								aria-invalid={Boolean(form.errors.forwardPort && form.touched.forwardPort)}
+								aria-describedby={
+									form.errors.forwardPort && form.touched.forwardPort
+										? "forwardPort-error"
+										: undefined
+								}
 								className={
 									form.errors.forwardPort && form.touched.forwardPort ? "border-destructive" : ""
 								}
 								{...field}
 							/>
 							{form.errors.forwardPort && form.touched.forwardPort && (
-								<p className="text-sm font-medium text-destructive">
+								<p id="forwardPort-error" role="alert" className="text-sm font-medium text-destructive">
 									{form.errors.forwardPort as string}
 								</p>
 							)}

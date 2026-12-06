@@ -1,5 +1,5 @@
 import { IconArrowsCross, IconBolt, IconBoltOff, IconDisc } from "@tabler/icons-react";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { FormattedNumber } from "react-intl";
 import { Link } from "react-router-dom";
@@ -31,6 +31,7 @@ const item = {
 };
 
 const Dashboard = () => {
+	const reduceMotion = useReducedMotion();
 	const { data: hostReport } = useHostReport();
 	const [userId, setUserId] = useState<number>(0);
 	const { data: userData } = useUser(userId, { enabled: userId !== 0 });
@@ -49,11 +50,16 @@ const Dashboard = () => {
 	else if (hours < 18) greeting = "dashboard.greeting.afternoon";
 
 	return (
-		<m.div variants={container} initial="hidden" animate="show" className="space-y-8">
+		<m.div
+			variants={container}
+			initial={reduceMotion ? false : "hidden"}
+			animate={reduceMotion ? false : "show"}
+			className="space-y-8"
+		>
 			<div className="flex flex-col space-y-2">
-				<h2 className="text-3xl font-bold tracking-tight">
+				<h1 className="text-3xl font-bold tracking-tight">
 					<T id={greeting} />, {userData?.nickname || userData?.name || "User"}
-				</h2>
+				</h1>
 				<p className="text-muted-foreground">
 					{date.toLocaleDateString(undefined, {
 						weekday: "long",
@@ -73,8 +79,8 @@ const Dashboard = () => {
 						<MotionCard
 							variants={item}
 							className="cursor-pointer hover:shadow-md transition-all border-none bg-gradient-to-br from-green-500/10 to-transparent dark:from-green-500/20"
-							whileHover={{ scale: 1.02 }}
-							whileTap={{ scale: 0.98 }}
+							whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+							whileTap={reduceMotion ? undefined : { scale: 0.98 }}
 						>
 							<CardContent className="p-6">
 								<div className="flex items-center justify-between space-x-4">
@@ -82,11 +88,11 @@ const Dashboard = () => {
 										<p className="text-sm font-medium text-muted-foreground">
 											<T id="proxy_hosts.count_label" />
 										</p>
-										<div className="text-4xl font-bold text-green-500">
+										<div className="text-4xl font-bold text-success-text">
 											<FormattedNumber value={hostReport?.proxy || 0} />
 										</div>
 									</div>
-									<div className="p-3 bg-green-500/20 rounded-xl text-green-500">
+									<div className="p-3 bg-green-500/20 rounded-xl text-success-text">
 										<IconBolt className="h-8 w-8" />
 									</div>
 								</div>
@@ -102,8 +108,8 @@ const Dashboard = () => {
 						<MotionCard
 							variants={item}
 							className="cursor-pointer hover:shadow-md transition-all border-none bg-gradient-to-br from-yellow-500/10 to-transparent dark:from-yellow-500/20"
-							whileHover={{ scale: 1.02 }}
-							whileTap={{ scale: 0.98 }}
+							whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+							whileTap={reduceMotion ? undefined : { scale: 0.98 }}
 						>
 							<CardContent className="p-6">
 								<div className="flex items-center justify-between space-x-4">
@@ -111,11 +117,11 @@ const Dashboard = () => {
 										<p className="text-sm font-medium text-muted-foreground">
 											<T id="redirection_hosts.count_label" />
 										</p>
-										<div className="text-4xl font-bold text-yellow-500">
+										<div className="text-4xl font-bold text-warning-text">
 											<FormattedNumber value={hostReport?.redirection || 0} />
 										</div>
 									</div>
-									<div className="p-3 bg-yellow-500/20 rounded-xl text-yellow-500">
+									<div className="p-3 bg-yellow-500/20 rounded-xl text-warning-text">
 										<IconArrowsCross className="h-8 w-8" />
 									</div>
 								</div>
@@ -131,8 +137,8 @@ const Dashboard = () => {
 						<MotionCard
 							variants={item}
 							className="cursor-pointer hover:shadow-md transition-all border-none bg-gradient-to-br from-blue-500/10 to-transparent dark:from-blue-500/20"
-							whileHover={{ scale: 1.02 }}
-							whileTap={{ scale: 0.98 }}
+							whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+							whileTap={reduceMotion ? undefined : { scale: 0.98 }}
 						>
 							<CardContent className="p-6">
 								<div className="flex items-center justify-between space-x-4">
@@ -140,11 +146,11 @@ const Dashboard = () => {
 										<p className="text-sm font-medium text-muted-foreground">
 											<T id="streams.count_label" />
 										</p>
-										<div className="text-4xl font-bold text-blue-500">
+										<div className="text-4xl font-bold text-blue-600 dark:text-blue-400">
 											<FormattedNumber value={hostReport?.stream || 0} />
 										</div>
 									</div>
-									<div className="p-3 bg-blue-500/20 rounded-xl text-blue-500">
+									<div className="p-3 bg-blue-500/20 rounded-xl text-blue-600 dark:text-blue-400">
 										<IconDisc className="h-8 w-8" />
 									</div>
 								</div>
@@ -160,8 +166,8 @@ const Dashboard = () => {
 						<MotionCard
 							variants={item}
 							className="cursor-pointer hover:shadow-md transition-all border-none bg-gradient-to-br from-red-500/10 to-transparent dark:from-red-500/20"
-							whileHover={{ scale: 1.02 }}
-							whileTap={{ scale: 0.98 }}
+							whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+							whileTap={reduceMotion ? undefined : { scale: 0.98 }}
 						>
 							<CardContent className="p-6">
 								<div className="flex items-center justify-between space-x-4">
@@ -169,11 +175,11 @@ const Dashboard = () => {
 										<p className="text-sm font-medium text-muted-foreground">
 											<T id="dead_hosts.count_label" />
 										</p>
-										<div className="text-4xl font-bold text-red-500">
+										<div className="text-4xl font-bold text-destructive">
 											<FormattedNumber value={hostReport?.dead || 0} />
 										</div>
 									</div>
-									<div className="p-3 bg-red-500/20 rounded-xl text-red-500">
+									<div className="p-3 bg-red-500/20 rounded-xl text-destructive">
 										<IconBoltOff className="h-8 w-8" />
 									</div>
 								</div>
