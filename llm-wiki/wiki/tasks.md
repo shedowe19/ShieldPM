@@ -81,6 +81,18 @@
 
 ## Done
 
+- [x] **T-041 Build-/Access-List-/Migrations-Performance (P-08, P-04, P-13).**
+      Done 2026-12-06. Beleg: Branch `fix/build-accesslist-migrations` auf
+      `56ce4b9a`; Backend-Dependency-Layer vor Quellcode, Access-List-Pagination
+      mit `auth_count`/`client_count` und drei Indizes, bcrypt-Worker-Pool
+      (Kosten 13) plus chunked/idempotente Claim-Migration. Messungen:
+      100×1.000-Clients-Payload 16,3 MiB/238 ms → 21 KiB/2 ms; 500 bcrypt-Hashes
+      196.097 ms → 26.849 ms; 10.000 Claims 447 ms → 94 ms. Tests:
+      `access-list-pagination`, `access-lists-route-pagination`,
+      `access-list-pagination-contract`, `access-list-id-indexes`,
+      `hash-access-list-passwords`, `host-domain-claims`,
+      `docker-cache-layout`, `TableWrapper.pagination`; volle Backend-Suite,
+      Frontend-Suite, Typecheck, Build und Wiki-Check grün. Nicht gepusht/gemergt.
 - [x] **T-040 Analytics-/SQLite-Performance (P-02, P-03, P-05, P-06, P-09,
       P-10).** Done 2026-12-06. Beleg: Branch `fix/analytics-sqlite` auf
       `fd93c537`; Summary-Detailcache 120 s mit In-Flight-Coalescing,

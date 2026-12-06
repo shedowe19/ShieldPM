@@ -2,6 +2,35 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] performance | Paket 6 Build/Access-List/Migrationen (P-08, P-04, P-13)
+
+- Command: Umsetzungsauftrag Paket 6, Branch `fix/build-accesslist-migrations`
+  auf `fix/analytics-sqlite` @ `56ce4b9a`.
+- Type: performance
+- Areas affected: Dockerfile/.dockerignore, Access-List-API und -Frontend,
+  Knex-Migrationen für Passwort-Hashes, Domain-Claims und `access_list_id`-
+  Indizes.
+- Files changed: `Dockerfile`, `.dockerignore`,
+  `backend/internal/access-list.js`, `backend/routes/nginx/access_lists.js`,
+  `backend/lib/bcrypt-batch.js` (neu), `backend/lib/bcrypt-hash-worker.js` (neu),
+  `backend/migrations/20260116000000_hash_access_list_passwords.js`,
+  `backend/migrations/20261017190200_add_host_domain_claims.js`,
+  `backend/migrations/20261206092000_add_access_list_id_indexes.js` (neu),
+  OpenAPI-Schemas, Frontend-API/Hook/Tabelle/Selector und Tests.
+- Wiki pages updated: [Access-Lists](./reference/module/access-lists.md),
+  [Migrationen](./data/migrations.md), [Build und Release](./infrastructure/build-and-release.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages: [ADR Build-/Access-List-/Migrations-Performance](./decisions/2026-12-06-build-accesslist-migrations-performance.md).
+- New TODOs: keine.
+- New bugs: keine bestätigten; P-13-Claim-Verdacht war bei 10.000 Domains kein
+  Minutenblocker, wurde aber idempotent und gechunkt.
+- New decisions: Pagination opt-in und bcrypt-Worker-Pool (siehe ADR).
+- Open questions: keine.
+- Next steps: Review des gestackten Branches; kein Push/Merge.
+- Verification: siehe `BUILD-ACCESSLIST-MIGRATIONS.md`; volle Backend-Suite,
+  Frontend-Suite, Typecheck, Build und Wiki-Check werden dort belegt.
+
 ## [2026-12-06] fix | SEC-02/05-Integrationskorrekturen vor Paket-5-Abnahme
 
 - Command: Abnahme-Nacharbeit auf `fix/analytics-sqlite`; keine neuen Branches.

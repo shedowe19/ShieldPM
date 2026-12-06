@@ -1,7 +1,7 @@
 # Build und Release
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -17,8 +17,11 @@ Drei Stages (`Dockerfile`):
    Yarn 1.22.22, `yarn tsc && yarn vite build`. Die Datei
    `backend/templates/ip-blocked.html` wird mitkopiert, damit die Vorschau im
    Editor dieselbe Sperrseite nutzt.
-2. **backend** — installiert Produktionsabhängigkeiten, lädt `anubis` und
-   `oauth2-proxy` als Binaries, entfernt Sourcemaps und strippt native Module.
+2. **backend** — installiert zuerst Node und native Build-Werkzeuge, lädt
+   anschließend `anubis` und `oauth2-proxy` als gepinnte Binaries, installiert
+   danach die Produktionsabhängigkeiten aus `package.json`/`yarn.lock` und kopiert
+   erst zuletzt den Backend-Quellcode. Sourcemaps werden entfernt und native
+   Module gestrippt.
 3. **final** — Basis `ghcr.io/shedowe19/shieldpm-nginx:master`, Node 26,
    Laufzeitpakete (GeoIP, WireGuard, DB-Clients), `rootfs/` als Overlay,
    Entrypoint `tini -g -- entrypoint.sh`, Healthcheck `healthcheck.sh`.
@@ -56,8 +59,14 @@ Der Docker-Workflow baut bei Änderungen an `backend/**`, `frontend/**`,
 ## Lokaler Build
 
 ```bash
-docker build -t shieldpm:local .
+docker build \
+  --build-arg SHIELDPM_NGINX_IMAGE=ghcr.io/shedowe19/shieldpm-nginx@sha256:<digest> \
+  -t shieldpm:local .
 ```
+
+Die finale Stage benötigt die unveränderliche Nginx-Basis. Für einen reinen
+Cache-Test der Backend-Stage genügt ein öffentlicher Dummy-Wert, weil die Stage
+`SHIELDPM_NGINX_IMAGE` nicht verwendet.
 
 ## Versionierung
 

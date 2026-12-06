@@ -5,6 +5,15 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Build-/Access-List-/Migrations-Performance (lokal, nicht gepusht): Die
+  Backend-Stage installiert Abhängigkeiten vor dem Quellcode, die Access-List-
+  Übersicht liefert opt-in Seiten mit Zählern statt expandierter Clients, und
+  die Upgrade-Migrationen hashen Passwörter über einen bcrypt-Worker-Pool bzw.
+  schreiben Domain-Claims in Chunks. Messungen: 16,3 MiB → 21 KiB,
+  196 s → 27 s für 500 Hashes und 447 ms → 94 ms für 10.000 Claims.
+  ([ADR](./decisions/2026-12-06-build-accesslist-migrations-performance.md),
+  [Log](./log.md))
+
 - Integrationskorrekturen SEC-02/05 (lokal, nicht gepusht): Die drei deutschen
   Terminal-Host-Key-Auditlabels sind ergänzt, und der SEC-02-Catch für
   blockierte Upstream-Ziele emittiert statische `proxy-host`-/`stream`-

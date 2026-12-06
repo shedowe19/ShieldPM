@@ -45,6 +45,24 @@ Access-Lists können an Proxy-Hosts gebunden werden, um den Zugriff einzuschrän
 - Die ausgelagerte Formularvalidierung behält die bisherige Prüfungsreihenfolge und die bestehenden Fehlermeldungen für
   leere Listen, unvollständige SSO- und mTLS-Konfigurationen sowie doppelte Benutzernamen bei.
 
+## Listenübersicht und Pagination
+
+`GET /api/nginx/access-lists` liefert ohne `page`/`limit` weiterhin das bisherige
+Array. Sobald einer der Parameter gesetzt ist, antwortet der Endpunkt mit
+`{ items, pagination: { limit, page, totalItems, totalPages } }`. `limit`
+defaultet auf 50, ist auf 100 begrenzt, und die Sortierung ist stabil nach Name
+und ID. `query` sucht serverseitig im Namen; Sichtbarkeit und Suche gelten auch
+für `totalItems`.
+
+Jede Listenzeile enthält `proxy_host_count`, `auth_count` und `client_count`.
+Die Zähler kommen aus korrelierten Subqueries und benötigen keine
+`items`-/`clients`-Expansion; die Indizes aus
+`20261206092000_add_access_list_id_indexes` tragen sie. Die Access-Tabelle und
+der Access-Selector nutzen die Zähler; die Tabelle lädt nur noch `owner` und
+zeigt Seiteninformationen. Regressionen: `access-list-pagination.spec.js`,
+`access-lists-route-pagination.spec.js`, `access-list-pagination-contract.spec.js`,
+`access-list-id-indexes.spec.js` und `TableWrapper.pagination.test.tsx`.
+
 ## Abhängigkeiten
 
 - `internal/nginx.js` — Config-Generierung

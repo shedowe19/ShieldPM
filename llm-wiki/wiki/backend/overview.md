@@ -26,7 +26,7 @@ backend/
 ├── lib/access/         Berechtigungsschemas je Aktion
 ├── schema/             JSON Schema + OpenAPI
 ├── templates/          Liquid-Vorlagen
-├── migrations/         91 Knex-Migrationen
+├── migrations/         101 Knex-Migrationen
 └── test/               Vitest-Tests (Unit, Integration, Migrationen, CI-Verträge)
 ```
 

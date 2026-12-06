@@ -79,6 +79,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 
 - [Entscheidungen](./decisions/README.md) — ADR-Index
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
+- [2026-12-06 Build-, Access-List- und Migrations-Performance](./decisions/2026-12-06-build-accesslist-migrations-performance.md) — Docker-Cache, Pagination, bcrypt-Pool
 - [2026-12-06 Analytics- und SQLite-Performance](./decisions/2026-12-06-analytics-sqlite-performance.md) — Summary-Cache, 5-Minuten-Charts, WAL, Indizes
 - [2026-12-06 Maintenance- und Multipart-Grenzen](./decisions/2026-12-06-security-hotfix-a.md) — strikte Datetimes, Upload-Limits, Pool-Zugriff
 - [2026-12-06 SSH-Host-Key-Pinning](./decisions/2026-12-06-terminal-hostkey-pinning.md) — TOFU, Mismatch-Blockade, Reset-Flow und Terminal-Ziel-Policy
