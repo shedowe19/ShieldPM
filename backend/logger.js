@@ -176,8 +176,8 @@ const redactValue = (value, depth, seen) => {
 
 /**
  * Returns a log-safe copy of `value`. The input is never mutated.
- * @param {any} value
- * @returns {any}
+ * @param {unknown} value
+ * @returns {unknown}
  */
 export const redact = (value) => {
 	try {

@@ -323,14 +323,15 @@ const configHas = (key) => {
 };
 
 /**
- * Returns a config value
+ * Returns a config section. All current callers read `database`; a new section
+ * must extend this return type instead of falling back to `any`.
  *
- * @param {string}     key
- * @returns {any}
+ * @param {string} key
+ * @returns {ConfigInstance["database"]}
  */
 const configGet = (key) => {
 	instance === null && configure();
-	return _.get(/** @type {ConfigInstance} */ (instance), key);
+	return /** @type {ConfigInstance["database"]} */ (_.get(/** @type {ConfigInstance} */ (instance), key));
 };
 
 /**
