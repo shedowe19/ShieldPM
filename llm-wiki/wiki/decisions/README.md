@@ -14,6 +14,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 
 | Datum      | Entscheidung                                                                                                      | Status   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------- | -------- |
+| 2026-12-06 | [Inkrementelle Backend-Strictness und God-Modul-Grenzen](./2026-12-06-incremental-strictness-module-boundaries.md) | accepted |
 | 2026-12-06 | [Deterministische Backend-Tests in CI](./2026-12-06-ci-test-stability.md)                                         | accepted |
 | 2026-12-06 | [Getrennte API-Limiter und Polling-Takt](./2026-12-06-api-limiter-polling.md)                                     | accepted |
 | 2026-12-06 | [Supply-Chain-Pinning und Secret-Hygiene in API-Antworten](./2026-12-06-supply-chain-secret-hygiene.md)           | accepted |

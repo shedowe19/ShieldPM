@@ -13,7 +13,7 @@ welche Befehle vor einer Änderung laufen sollten.
 
 | Art                      | Werkzeug                 | Umfang                                                                               |
 | ------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
-| Backend-Unit/Integration | Vitest                   | 350 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
+| Backend-Unit/Integration | Vitest                   | 351 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
 | Frontend-Unit            | Vitest + Testing Library | 230 Testdateien (227 unter `frontend/src/`, 3 im Wurzelordner)                       |
 | Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `a11y-gate.spec.ts`, `firewall-block-page.spec.ts` |
 | Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                                                    |
@@ -21,14 +21,15 @@ welche Befehle vor einer Änderung laufen sollten.
 | Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                                                  |
 
 Verteilung Backend: `internal` 192, `lib` 64, `routes` 32, `migrations` 23,
-`schema` 5, `ci` 27, `integration` 2, `benchmarks` 2, `helpers` 1 und
-`config.test.js` und `app-json-spaces.spec.js` im Wurzelordner — zusammen 350.
+`schema` 5, `ci` 28, `integration` 2, `benchmarks` 2, `helpers` 1 und
+`config.test.js` und `app-json-spaces.spec.js` im Wurzelordner — zusammen 351.
 
 ## Befehle
 
 ```bash
 # Backend
 cd backend && yarn test --run
+cd backend && yarn typecheck:strict   # Strict-Subset (strict:true, checkJs)
 
 # Frontend
 cd frontend && yarn test --run
@@ -62,6 +63,22 @@ Quellen: `README.md:112-123`, `frontend/package.json:19-26`, `GEMINI.md:136-148`
   beschränkt; neue Ausschlüsse sind keine Coverage-Verbesserung.
 - Die Dashboard-Seite selbst liegt bei 100 % Lines; die Widget-Tests decken
   Laden, Fehler, Leerzustand, Löschen und Abbrechen ab.
+
+## Backend-Strict-Subset
+
+`backend/tsconfig.strict.json` prüft `lib/encryption.js`,
+`lib/encrypted-json.js`, `lib/host-input.js`, `lib/host-traffic-policy.js`,
+`lib/terminal-host-key.js` und `lib/upload-limits.js` mit `strict: true`;
+über Importe kommen `lib/config.js`, `lib/error.js`, `lib/host-response.js`,
+`lib/retired-host-metadata.js` und `logger.js` hinzu. Der Quality-Job ruft
+`yarn typecheck:strict` nach dem globalen Typecheck und vor der Backend-Suite
+auf. Die globale `backend/tsconfig.json` bleibt `strict: false`; `routes/` und
+`migrations/` sind weiterhin nicht im normalen Typecheck. Der Vertragstest
+`test/ci/strict-type-subset.spec.js` hält Modulliste, Skript, CI-Schritt und
+die Abwesenheit von `@ts-ignore`/`@ts-expect-error` fest. Messung am
+2026-12-06: Subset 223 → 0 Fehler, globaler Strict-Scope 3.450 (mit
+`routes/`/`migrations/` 4.883). Details und die nächste Stufe stehen in
+`QUALITY-INCREMENTAL.md`.
 
 ## CI-Parallelität und Timeouts
 

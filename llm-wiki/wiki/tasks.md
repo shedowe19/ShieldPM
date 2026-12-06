@@ -12,6 +12,13 @@
 
 ## Next
 
+- [ ] **T-039 Qualitäts-Inkrement reviewen.** Abnahme: der Branch
+      `fix/quality-incremental` ist reviewt; `yarn typecheck:strict` prüft das
+      dokumentierte Subset ohne Suppressions, die Analytics-Summary-Extraktion
+      ist verhaltensneutral und die Backend-Suite bleibt grün. Belege:
+      `QUALITY-INCREMENTAL.md`, `backend/tsconfig.strict.json`,
+      `backend/internal/analytics-summary.js`,
+      `backend/test/ci/strict-type-subset.spec.js`.
 - [ ] **T-035 Security-Hotfix reviewen und deployen.** Abnahme: die Branches
       `fix/security-hotfix-a` und `fix/security-hotfix-b` sind reviewt, nach
       `develop` gemergt und mit `nginx -t` sowie der Backend-Suite auf
@@ -101,6 +108,16 @@
 
 ## Done
 
+- [x] **T-046 QUAL-01/02 inkrementell (Strict-Subset und Analytics-Summary).**
+      Done 2026-12-06. Beleg: Branch `fix/quality-incremental` auf
+      `roadmap/integration` @ `3c9bd077`; `backend/tsconfig.strict.json` prüft
+      sechs Sicherheitsmodule plus fünf transitive Abhängigkeiten mit
+      `strict: true` (223 → 0 Fehler, keine Suppressions), `yarn
+      typecheck:strict` und CI-Schritt sind vorhanden. Die Summary-/Top-List-
+      Logik liegt in `internal/analytics-summary.js` (308 Zeilen), die
+      bestehenden Analytics-Tests bleiben unverändert grün. Backend 3.168
+      bestanden / 59 übersprungen, Biome 679 Dateien und Wiki-Check PASS.
+      Nicht gepusht/gemergt.
 - [x] **T-045 Supply-Chain-Härtung und Secret-Hygiene (SEC-08/09/10, P-11/P-12).**
       Done 2026-12-06. Beleg: Branch `fix/security-supplychain` auf
       `fix/ci-hardening` @ `b0021439`; `minimatch` 11.0.10 und

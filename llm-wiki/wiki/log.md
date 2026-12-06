@@ -2,6 +2,36 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] quality | QUAL-01/02: Strict-Subset und Analytics-Summary
+
+- Command: Umsetzungsauftrag QUAL-01/02, Worktree `repo-qual`, Branch
+  `fix/quality-incremental` aus `roadmap/integration` @ `3c9bd077`.
+- Type: quality
+- Areas affected: Backend-Typecheck, JSDoc-Typen der Eingabe-/Krypto-/Upload-
+  Module, CI-Quality-Gate, Analytics-Summary, Wiki.
+- Files changed: `backend/tsconfig.strict.json`,
+  `backend/types/vendor-modules.d.ts`, `backend/test/ci/strict-type-subset.spec.js`,
+  `backend/package.json`, `.github/workflows/lint-and-format.yml`,
+  `backend/lib/{config,encrypted-json,encryption,error,host-input,host-response,host-traffic-policy,retired-host-metadata,upload-limits}.js`,
+  `backend/logger.js`, `backend/internal/analytics.js`,
+  `backend/internal/analytics-summary.js`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Tests](./testing/overview.md),
+  [Analytics](./reference/module/analytics.md), [Changelog](./changelog.md),
+  [ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md),
+  diese Seite.
+- New TODOs: T-039 (Review des Qualitäts-Inkrements).
+- New bugs: keine neuen.
+- New decisions: Strict-Prüfung wächst als explizite Dateiliste; God-Module
+  werden in getrennten Paketen geschnitten; Analytics-Summary ist der erste
+  Schnitt.
+- Verification: voller Strict-Scope 3.450 Fehler (mit `routes/`/`migrations/`
+  4.883), Strict-Subset 223 → 0, globale `tsc --noEmit` und
+  `tsc -p tsconfig.strict.json` Exit 0; Backend 351 Dateien / 3.168 bestanden
+  / 59 übersprungen in 38,68 s; fokussierte Analytics-Tests 16/16; Biome 679
+  Dateien; `git diff --check` und Wiki-Check PASS. Nicht gepusht, keine PR,
+  kein Merge nach `develop`.
+
 ## [2026-12-06] integration | Roadmap-Abschluss: Pakete 1–10, API-Limiter und CI-Stabilität
 
 - Command: Integrationsauftrag Roadmap-Abschluss, Worktree

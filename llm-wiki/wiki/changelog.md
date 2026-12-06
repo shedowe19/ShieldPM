@@ -5,6 +5,18 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Qualitäts-Inkrement (lokal, nicht gepusht): Der Backend-Typecheck erhält ein
+  erstes `strict: true`-Gate für Eingabe-, Krypto-, Upload- und Logging-Module.
+  Das Subset startete bei 223 Fehlern und ist jetzt ohne `@ts-ignore` oder
+  `any`-Ausstieg grün; `yarn typecheck:strict` läuft vor der Backend-Suite in
+  der CI. Die Summary-/Top-List-Logik der Analytics ist nach
+  `internal/analytics-summary.js` extrahiert, `analytics.js` verliert 166
+  Zeilen. Die globale `tsconfig` bleibt bewusst `strict: false`; die nächste
+  Stufe und die God-Modul-Roadmap stehen in `QUALITY-INCREMENTAL.md`.
+  Backend 3.168 bestanden / 59 übersprungen, Biome und Wiki grün.
+  ([ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md),
+  [Tests](./testing/overview.md), [Log](./log.md))
+
 - Roadmap-Integration (lokal, nicht gepusht): `roadmap/integration` vereinigt
   den kumulativen Security-/Performance-Branch `fix/security-supplychain`
   (`7f8b85a9`) mit den Stabilitätsbranches `fix/api-limiter-polling`

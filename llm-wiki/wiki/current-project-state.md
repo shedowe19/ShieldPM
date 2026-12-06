@@ -16,6 +16,14 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 ## Stand
 
+- QUAL-01/02, Branch `fix/quality-incremental` auf
+  `roadmap/integration` @ `3c9bd077`: `backend/tsconfig.strict.json` prüft
+  sechs sicherheitsnahe Module plus fünf transitive Abhängigkeiten mit
+  `strict: true` (223 → 0 Fehler, keine Suppressions). `yarn typecheck:strict`
+  und ein CI-Schritt sichern das Gate. Die Summary-/Top-List-Logik wandert
+  nach `internal/analytics-summary.js`; `analytics.js` schrumpft um 166
+  Zeilen. Die globale `tsconfig` bleibt `strict: false`, `routes/` und
+  `migrations/` bleiben außerhalb des Typechecks. Nicht gepusht/gemergt.
 - Roadmap-Integration, Branch `roadmap/integration` auf
   `fix/security-supplychain` @ `7f8b85a9`: Die Stabilitätsbranches
   `fix/api-limiter-polling` (`67821690`) und `fix/ci-test-stability`
@@ -88,6 +96,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                                                                                                                                          | Quelle                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | QUAL-01/02: Strict-Subset 223 → 0 Fehler ohne Suppressions, CI-Gate, Analytics-Summary nach `internal/analytics-summary.js`; Backend 3.168/59, Biome und Wiki grün; nicht gepusht                                                                 | `QUALITY-INCREMENTAL.md`, [ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md), [Log](./log.md)        |
 | 2026-12-06 | Roadmap-Integration: Pakete 1–10 + API-Limiter + CI-Stabilität; Backend 3.164/59, Frontend 1.098, 3× CI grün, E2E 14/14; nicht gepusht                                                                                            | `ROADMAP-INTEGRATION.md`, [Log](./log.md)                                                                                    |
 | 2026-12-06 | Q-01: 30-/15-Sekunden-Timeouts, vier Worker und dreifach grüner CI-Befehl; PGlite-Hooks explizit begrenzt                                                                                                                         | [ADR](./decisions/2026-12-06-ci-test-stability.md), [Tests](./testing/overview.md)                                           |
 | 2026-12-06 | P-01/P-07: getrennte Read-/Write-Limiter, Analytics-Polling 5 s/30 s, kompaktes Produktions-JSON; 720 Requests/15 min ohne 429                                                                                                    | [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Sicherheit](./security/overview.md)                                   |
