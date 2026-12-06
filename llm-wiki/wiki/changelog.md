@@ -13,6 +13,14 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
   `certificates:create` vor dem Parsen.
   ([Sicherheit](./security/overview.md), [Log](./log.md))
 
+- Security-Hotfix B (lokal, nicht gepusht): Delegierte Upstreams und Streams
+  werden aufgelöst, gegen private/reservierte Adressen geprüft und auf die
+  erste öffentliche Adresse gepinnt; Host und TLS-SNI bleiben erhalten.
+  Legacy-IPv4-Formen (`127.1`, `0177.0.0.1`, `0x7f.0.0.1`) werden abgelehnt.
+  Bestehende Configs werden beim Start neu gerendert, bei Fehlschlag
+  quarantänisiert und auditert. Administratoren behalten private Ziele, IPv6
+  bleibt unverändert. ([Sicherheit](./security/overview.md), [Log](./log.md))
+
 ## 2026-11-23
 
 - Certbot-Erneuerungen erhalten ein 60-Minuten-Zeitbudget: Certbot pollt

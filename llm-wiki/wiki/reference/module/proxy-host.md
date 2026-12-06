@@ -58,6 +58,23 @@ und Formik-Dialogen; die API-Antworten werden dabei simuliert.
   `backend/test/internal/upstream-pool-access.spec.js` und
   `backend/test/routes/multipart-upload-limits.spec.js`.
 
+## Private-Upstream-Grenze für Delegierte
+
+- `validateUpstreamHost` löst öffentliche Hostnamen für Nicht-Admins mit `dns.lookup({all:true})`
+  auf und prüft jede Antwort gegen Loopback, Private, Link-Local, Reserved, CGNAT, Multicast und
+  Metadata. Schlägt die Auflösung fehl oder ist eine Antwort intern, wird der Schreibvorgang
+  abgelehnt. Beim Rendern wird die erste validierte öffentliche Adresse in `proxy_pass` gepinnt;
+  `Host` und TLS-SNI bleiben der ursprüngliche Name. Ein späterer DNS-Wechsel kann dadurch nicht
+  auf ein privates Ziel zeigen. Beim Start werden bestehende delegierte Configs einmal neu
+  gerendert; scheitert die Prüfung, wird die Config quarantänisiert und ein Audit-Event
+  geschrieben.
+- Legacy-IPv4-Formen wie `127.1`, `0177.0.0.1`, `0x7f.0.0.1` und rein numerische Ganzzahlen
+  werden vor der Namensprüfung abgelehnt, weil `getaddrinfo` sie weiterhin als Loopback auflöst.
+- Dieselbe Grenze gilt für `forward_host`, Custom-Locations und Streams. Administratoren behalten
+  private Ziele; IPv6-Literale werden nicht gelockert.
+- Regressionen: `backend/test/lib/upstream-ssrf.spec.js`,
+  `backend/test/lib/host-input.spec.js`.
+
 ## Konfigurationsvorschau vor dem Speichern
 
 Das Erstellen und Bearbeiten bietet über `ProxyHostConfigPreview.tsx` eine Vorschau der aktuellen Formulardaten.

@@ -32,6 +32,30 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   Host-Template mit Audit-Payload und einem injizierten ungültigen Direktiven-
   Namen erfolgreich. Nicht gepusht.
 
+## [2026-12-06] security | Security-Hotfix B für SEC-02
+
+- Command: Umsetzungsauftrag „Security-Hotfix-Paket, Branch B“ auf Basis
+  `develop` @ `9c781a92`.
+- Type: security
+- Areas affected: `forward_host`, Custom-Locations, Streams, DNS-Auflösung,
+  Private-/Reserved-Grenze, IPv6-Verhalten, Admin-Ausnahme.
+- Files changed: `backend/lib/host-input.js`,
+  `backend/test/lib/upstream-ssrf.spec.js`,
+  `backend/test/lib/host-input.spec.js`.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Stream](./reference/module/stream.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-035 (Review, Merge, Deployment).
+- New bugs: SEC-02 aus dem unabhängigen Audit behoben.
+- New decisions: [Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md).
+- New bugs: DNS-Rebinding nach dem Speichern wurde im Nachgang als realer Bypass
+  erkannt und durch Render-Pinning plus Startup-Repin geschlossen.
+- Verification: `upstream-rebinding.spec.js` 7/7, `upstream-ssrf.spec.js` 17/17
+  und `host-input.spec.js` 8/8 grün; Backend-Suite `yarn test --run
+--maxWorkers=4` mit 3.034 bestandenen und 58 übersprungenen Tests. Nicht
+  gepusht.
+
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
 - Command: "check das mal bitte" zum Certbot-Fehler auf der nativen Installation.

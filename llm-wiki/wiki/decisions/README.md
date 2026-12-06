@@ -15,6 +15,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 | Datum      | Entscheidung                                                                         | Status   |
 | ---------- | ------------------------------------------------------------------------------------ | -------- |
 | 2026-12-06 | [Strikte Maintenance-Felder und Multipart-Limits](./2026-12-06-security-hotfix-a.md) | accepted |
+| 2026-12-06 | [Private-Upstream-Grenze für Delegierte](./2026-12-06-private-upstream-grenze.md)    | accepted |
 | 2026-11-04 | [Wiki-Struktur: ein Wiki-Root mit Tiefendoku](./2026-11-04-wiki-struktur.md)         | accepted |
 | 2026-10-27 | [Entfernung der Wasm/WASI-Ausführung](./2026-10-27-entfernung-der-wasm-laufzeit.md)  | accepted |
 

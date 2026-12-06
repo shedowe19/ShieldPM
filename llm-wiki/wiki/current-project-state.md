@@ -18,7 +18,9 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 - Zwei lokale Hotfix-Branches auf Basis `develop` @ `9c781a92`: Branch A
   (`fix/security-hotfix-a`) für SEC-01/SEC-03/SEC-07, Branch B
-  (`fix/security-hotfix-b`) für SEC-02. Nicht gepusht, nicht gemergt.
+  (`fix/security-hotfix-b`) für SEC-02 inklusive DNS-Rebinding-Schutz. Nicht
+  gepusht, nicht gemergt. Der Integrationsbranch
+  `fix/security-hotfix-integration` belegt nur die Kombination.
 - Frühere Security-Review-Behebung auf `fix/security-hardening` (Basis
   `develop` @ `b1826f19`).
 - Letzte Version `4.5.2` in `.version`, `backend/package.json` und
@@ -30,7 +32,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                             | Quelle                                                                |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 2026-12-06 | Security-Hotfix: Maintenance-Injection, Pool-/DNS-Upstream-Grenze, Multipart-Limits (zwei lokale Branches)           | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
+| 2026-12-06 | Security-Hotfix A+B: Maintenance-Injection, Pool-/DNS-/Rebinding-Grenze, Multipart-Limits                            | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
 | 2026-11-23 | P2-Analytics: Stunden-Rollup, Retention-Gate und Langzeit-Query-Switch                                               | [Analytics](./reference/module/analytics.md), [Aufgaben](./tasks.md)  |
 | 2026-11-23 | T-030: Cosign/SBOM/Provenienz, AES-Rotation, OIDC-Step-up, verschlüsselte 2FA-/OIDC-Secrets, DB-gestütztes KI-Budget | [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md)          |
 | 2026-11-23 | Security-Review-Behebung: K-01/K-02/K-03, Identität, Betrieb, KI, Analytics, Secrets, Audit, UX und Doku             | [Sicherheit](./security/overview.md), Branch `fix/security-hardening` |
