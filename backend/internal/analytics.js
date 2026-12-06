@@ -21,7 +21,9 @@ import analyticsRollup from "./analytics-rollup.js";
 const LOG_FILE = path.join(process.env.DATA_PATH || "/data", "nginx", "json_access.log");
 const FLUSH_INTERVAL_MS = 10 * 1000; // 10 seconds flush
 const RETENTION_INTERVAL_MS = 60 * 60 * 1000; // 1 hour check
-const SUMMARY_CACHE_TTL_MS = FLUSH_INTERVAL_MS;
+// Top lists and recent requests do not need to follow the 10 s ingestion
+// flush. Keep them for two minutes; KPI totals are still queried per request.
+const SUMMARY_DETAIL_CACHE_TTL_MS = 120 * 1000;
 const DETAILED_LOG_BUFFER_LIMIT = 1000;
 const AGGREGATION_BUFFER_LIMIT = 500;
 const PENDING_LINE_BUFFER_LIMIT = 2000;
@@ -96,7 +98,8 @@ export class AnalyticsService {
 		this.droppedLineCount = 0;
 		this.internalHopDroppedCount = 0;
 		this.anubisDuplicatesDropped = 0;
-		this.summaryCache = new Map();
+		this.summaryDetailCache = new Map();
+		this.summaryDetailInflight = new Map();
 		this.persistedOffset = 0;
 		this.currentFileSize = 0;
 		this.ingestedLineCount = 0;
@@ -642,7 +645,8 @@ export class AnalyticsService {
 		try {
 			await this.flushPromise;
 		} finally {
-			this.summaryCache.clear();
+			// Deliberately does not clear the summary detail cache: ingestion
+			// flushes every 10 s, while top lists are valid for their own TTL.
 			this.flushPromise = null;
 		}
 		return this.lastFlushSucceeded;
@@ -1015,47 +1019,15 @@ export class AnalyticsService {
 		return host;
 	}
 
-	async getHostSummary(access, hostId, requestedRange) {
-		await this.assertHostAccess(access, hostId);
-		const now = dayjs();
-		const { range, resolution, since } = resolveAnalyticsRange(requestedRange, now);
-		const cacheKey = `${hostId}:${range}`;
-		const cached = this.summaryCache.get(cacheKey);
-		if (cached && cached.expiresAt > Date.now()) return cached.value;
+	pruneSummaryDetailCache(now = Date.now()) {
+		for (const [key, entry] of this.summaryDetailCache) {
+			if (entry.expiresAt <= now) this.summaryDetailCache.delete(key);
+		}
+	}
 
-		const sinceIso = since.toISOString();
-		const untilIso = now.toISOString();
-		const detailRetentionStart = now.subtract(DETAILED_RETENTION_HOURS, "hour");
-		const detailSince = since.isBefore(detailRetentionStart) ? detailRetentionStart : since;
-		const detailSinceIso = detailSince.toISOString();
-		const detailComplete = !since.isBefore(detailRetentionStart);
+	loadSummaryDetail(hostId, detailSinceIso, untilIso, detailComplete) {
 		const knex = AnalyticsLogs.knex();
-		const plan = planAnalyticsRange({
-			coveredFrom: analyticsRollup.getQueryCoveredFrom(),
-			coveredThrough: analyticsRollup.getQueryCoveredThrough(),
-			end: untilIso,
-			start: sinceIso,
-		});
-		const totalsPromise = plan.hourly
-			? sumAnalyticsRange(knex, plan, { hostId }).then((totals) => ({
-					count: totals.count,
-					s2xx: totals.s2xx,
-					s3xx: totals.s3xx,
-					s4xx: totals.s4xx,
-					s5xx: totals.s5xx,
-				}))
-			: AnalyticCount.query()
-					.where("proxy_host_id", hostId)
-					.andWhere("timestamp", ">=", sinceIso)
-					.sum("request_count as count")
-					.sum("status_code_2xx as s2xx")
-					.sum("status_code_3xx as s3xx")
-					.sum("status_code_4xx as s4xx")
-					.sum("status_code_5xx as s5xx")
-					.first();
-
-		// Parallel execution for speed
-		const [topCountries, topIps, topReferers, topUserAgents, topPaths, recent, resultTotals] = await Promise.all([
+		return Promise.all([
 			// Top Countries
 			knex("analytics_logs")
 				.select("country_code")
@@ -1115,8 +1087,86 @@ export class AnalyticsService {
 				.andWhere("time", ">=", detailSinceIso)
 				.orderBy("time", "desc")
 				.limit(20),
+		]).then(([topCountries, topIps, topReferers, topUserAgents, topPaths, recent]) => ({
+			complete: detailComplete,
+			recent_requests: recent,
+			since: detailSinceIso,
+			top_countries: topCountries,
+			top_ips: topIps,
+			top_paths: topPaths,
+			top_referers: topReferers,
+			top_user_agents: topUserAgents,
+			until: untilIso,
+		}));
+	}
 
-			// Aggregated Totals
+	async getSummaryDetail(hostId, range, detailSinceIso, untilIso, detailComplete) {
+		const cacheKey = `${hostId}:${range}`;
+		const now = Date.now();
+		const cached = this.summaryDetailCache.get(cacheKey);
+		if (cached && cached.expiresAt > now) return cached;
+
+		this.pruneSummaryDetailCache(now);
+		const inflight = this.summaryDetailInflight.get(cacheKey);
+		if (inflight) return inflight;
+
+		const pending = this.loadSummaryDetail(hostId, detailSinceIso, untilIso, detailComplete)
+			.then((value) => {
+				const entry = {
+					cachedAt: Date.now(),
+					expiresAt: Date.now() + SUMMARY_DETAIL_CACHE_TTL_MS,
+					value,
+				};
+				this.summaryDetailCache.set(cacheKey, entry);
+				return entry;
+			})
+			.finally(() => {
+				this.summaryDetailInflight.delete(cacheKey);
+			});
+		this.summaryDetailInflight.set(cacheKey, pending);
+		return pending;
+	}
+
+	async getHostSummary(access, hostId, requestedRange) {
+		await this.assertHostAccess(access, hostId);
+		const now = dayjs();
+		const { range, resolution, since } = resolveAnalyticsRange(requestedRange, now);
+
+		const sinceIso = since.toISOString();
+		const untilIso = now.toISOString();
+		const detailRetentionStart = now.subtract(DETAILED_RETENTION_HOURS, "hour");
+		const detailSince = since.isBefore(detailRetentionStart) ? detailRetentionStart : since;
+		const detailSinceIso = detailSince.toISOString();
+		const detailComplete = !since.isBefore(detailRetentionStart);
+		const knex = AnalyticsLogs.knex();
+		const plan = planAnalyticsRange({
+			coveredFrom: analyticsRollup.getQueryCoveredFrom(),
+			coveredThrough: analyticsRollup.getQueryCoveredThrough(),
+			end: untilIso,
+			start: sinceIso,
+		});
+		const totalsPromise = plan.hourly
+			? sumAnalyticsRange(knex, plan, { hostId }).then((totals) => ({
+					count: totals.count,
+					s2xx: totals.s2xx,
+					s3xx: totals.s3xx,
+					s4xx: totals.s4xx,
+					s5xx: totals.s5xx,
+				}))
+			: AnalyticCount.query()
+					.where("proxy_host_id", hostId)
+					.andWhere("timestamp", ">=", sinceIso)
+					.sum("request_count as count")
+					.sum("status_code_2xx as s2xx")
+					.sum("status_code_3xx as s3xx")
+					.sum("status_code_4xx as s4xx")
+					.sum("status_code_5xx as s5xx")
+					.first();
+
+		// KPI totals stay per-request; only the six detail scans are cached and
+		// coalesced across overlapping polls.
+		const [detail, resultTotals] = await Promise.all([
+			this.getSummaryDetail(hostId, range, detailSinceIso, untilIso, detailComplete),
 			totalsPromise,
 		]);
 
@@ -1128,7 +1178,7 @@ export class AnalyticsService {
 			return 0;
 		};
 
-		const summary = {
+		return {
 			range,
 			since: sinceIso,
 			stats: {
@@ -1147,22 +1197,23 @@ export class AnalyticsService {
 				until: untilIso,
 			},
 			detail_window: {
-				complete: detailComplete,
+				cache_ttl_seconds: Math.round(SUMMARY_DETAIL_CACHE_TTL_MS / 1000),
+				cached_at: new Date(detail.cachedAt).toISOString(),
+				complete: detail.value.complete,
+				expires_at: new Date(detail.expiresAt).toISOString(),
 				range,
 				retention_hours: DETAILED_RETENTION_HOURS,
-				since: detailSinceIso,
+				since: detail.value.since,
 				source: "details",
-				until: untilIso,
+				until: detail.value.until,
 			},
-			top_countries: topCountries,
-			top_ips: topIps,
-			top_referers: topReferers,
-			top_user_agents: topUserAgents,
-			top_paths: topPaths,
-			recent_requests: recent,
+			top_countries: detail.value.top_countries,
+			top_ips: detail.value.top_ips,
+			top_referers: detail.value.top_referers,
+			top_user_agents: detail.value.top_user_agents,
+			top_paths: detail.value.top_paths,
+			recent_requests: detail.value.recent_requests,
 		};
-		this.summaryCache.set(cacheKey, { expiresAt: Date.now() + SUMMARY_CACHE_TTL_MS, value: summary });
-		return summary;
 	}
 }
 
