@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
 	firewallStop: vi.fn(async () => {}),
 	configurationLock: vi.fn(),
 	reload: vi.fn(async () => {}),
+	repin: vi.fn(async () => {}),
 	backupCommit: vi.fn(async () => {}),
 	incidentStart: vi.fn(),
 	incidentStop: vi.fn(),
@@ -69,7 +70,11 @@ vi.mock("../../internal/gitops.js", () => ({ default: { init: async () => {} } }
 vi.mock("../../internal/ip_ranges.js", () => ({ default: {} }));
 vi.mock("../../internal/maintenance.js", () => ({ default: { initTimer: () => {} } }));
 vi.mock("../../internal/nginx.js", () => ({
-	default: { reload: state.reload, withConfigurationLock: state.configurationLock },
+	default: {
+		reload: state.reload,
+		withConfigurationLock: state.configurationLock,
+		repinDelegatedUpstreams: state.repin,
+	},
 }));
 vi.mock("../../internal/oauth2-proxy.js", () => ({ default: { init: async () => {} } }));
 vi.mock("../../internal/proxy-host-monitor.js", () => ({
