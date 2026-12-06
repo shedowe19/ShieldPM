@@ -11,7 +11,7 @@ vi.mock("src/modules/AuthStore", () => ({
 
 import { queryClient } from "src/api/queryClient";
 import AuthStore from "src/modules/AuthStore";
-import { del, download, downloadPost, get, post } from "./base";
+import { ApiError, del, download, downloadPost, get, post } from "./base";
 
 describe("authenticated request failures", () => {
 	const authenticationExpired = vi.fn();
@@ -71,13 +71,73 @@ describe("authenticated request failures", () => {
 		},
 	);
 
-	it("preserves the backend's localized error key", async () => {
+	it("preserves a camelCase localized error key as a normalized ApiError", async () => {
 		vi.mocked(fetch).mockResolvedValue(
-			new Response(JSON.stringify({ error: { messageI18n: "error.permission", message: "Forbidden" } }), {
-				status: 403,
-			}),
+			new Response(
+				JSON.stringify({ error: { code: 403, messageI18n: "error.permission", message: "Forbidden" } }),
+				{
+					status: 403,
+				},
+			),
 		);
-		await expect(get({ url: "nginx/proxy-hosts" })).rejects.toThrow("error.permission");
+		const error = await get({ url: "nginx/proxy-hosts" }).catch((err: unknown) => err);
+
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			code: 403,
+			message: "error.permission",
+			messageId: "error.permission",
+			status: 403,
+		});
+	});
+
+	it("falls back to the raw server message when no localization key exists", async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			new Response(JSON.stringify({ error: { code: 403, message: "Forbidden" } }), { status: 403 }),
+		);
+		const error = await get({ url: "nginx/proxy-hosts" }).catch((err: unknown) => err);
+
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ code: 403, message: "Forbidden", status: 403 });
+		expect((error as ApiError).messageId).toBeUndefined();
+	});
+
+	it("normalizes the backend's snake_case message_i18n payload", async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					error: { code: 400, message: "Invalid email or password", message_i18n: "error.invalid-auth" },
+				}),
+				{ status: 400 },
+			),
+		);
+		const error = await get({ url: "tokens" }).catch((err: unknown) => err);
+
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			code: 400,
+			message: "error.invalid-auth",
+			messageId: "error.invalid-auth",
+			status: 400,
+		});
+	});
+
+	it("prefers the localized key when both error spellings are present", async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					error: {
+						message_i18n: "error.invalid-auth",
+						messageI18n: "error.permission",
+						message: "Invalid email or password",
+					},
+				}),
+				{ status: 400 },
+			),
+		);
+		const error = await get({ url: "tokens" }).catch((err: unknown) => err);
+
+		expect(error).toMatchObject({ messageId: "error.invalid-auth", status: 400 });
 	});
 });
 

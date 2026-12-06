@@ -186,7 +186,9 @@ export default function TwoFAStep({ pendingToken, methods, onSuccess }: TwoFASte
 					<AlertTitle>
 						<T id="2fa.error" />
 					</AlertTitle>
-					<AlertDescription>{error}</AlertDescription>
+					<AlertDescription>
+						<T id={error} />
+					</AlertDescription>
 				</Alert>
 			)}
 

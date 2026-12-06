@@ -73,7 +73,7 @@ export default function Setup() {
 					navigate("/", { replace: true });
 				}
 			} else {
-				setErrorMsg("cannot_create_user");
+				setErrorMsg("error.cannot-create-user");
 			}
 		} catch (err) {
 			if (err instanceof Error) setErrorMsg(err.message);
@@ -110,8 +110,12 @@ export default function Setup() {
 						{errorMsg && (
 							<Alert variant="destructive" className="mb-6">
 								<AlertCircle className="h-4 w-4" />
-								<AlertTitle>Error</AlertTitle>
-								<AlertDescription>{errorMsg}</AlertDescription>
+								<AlertTitle>
+									<T id="error.title" />
+								</AlertTitle>
+								<AlertDescription>
+									<T id={errorMsg} />
+								</AlertDescription>
 							</Alert>
 						)}
 
@@ -190,7 +194,9 @@ export default function Setup() {
 									</div>
 
 									<div className="space-y-2">
-										<Label htmlFor="setupToken">Setup token</Label>
+										<Label htmlFor="setupToken">
+											<T id="setup.token.label" />
+										</Label>
 										<Field name="setupToken" validate={validateString(1, 512)}>
 											{({ field }: FieldProps) => (
 												<Input
@@ -205,7 +211,7 @@ export default function Setup() {
 															? "setup-token-hint setup-token-error"
 															: "setup-token-hint"
 													}
-													placeholder="Token from DATA_PATH/setup-token"
+													placeholder={intl.formatMessage({ id: "setup.token.placeholder" })}
 													className={
 														errors.setupToken && touched.setupToken
 															? "border-destructive"
@@ -215,8 +221,7 @@ export default function Setup() {
 											)}
 										</Field>
 										<p id="setup-token-hint" className="text-xs text-muted-foreground">
-											Printed to the startup log, stored at /data/setup-token, or set with
-											SETUP_TOKEN.
+											<T id="setup.token.hint" />
 										</p>
 										{errors.setupToken && touched.setupToken && (
 											<p id="setup-token-error" role="alert" className="text-sm text-destructive">

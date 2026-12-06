@@ -137,7 +137,9 @@ export default function Login() {
 										<AlertTitle>
 											<T id="error.title" />
 										</AlertTitle>
-										<AlertDescription>{formErr}</AlertDescription>
+										<AlertDescription>
+											<T id={formErr} />
+										</AlertDescription>
 									</Alert>
 								)}
 
