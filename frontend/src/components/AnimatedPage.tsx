@@ -8,7 +8,6 @@ interface Props {
 const animations = {
 	initial: { opacity: 0, y: 20 },
 	animate: { opacity: 1, y: 0 },
-	exit: { opacity: 0, y: -20 },
 };
 
 export const AnimatedPage = ({ children }: Props) => {
@@ -18,8 +17,7 @@ export const AnimatedPage = ({ children }: Props) => {
 			variants={reduceMotion ? undefined : animations}
 			initial={reduceMotion ? false : "initial"}
 			animate={reduceMotion ? false : "animate"}
-			exit={reduceMotion ? undefined : "exit"}
-			transition={reduceMotion ? { duration: 0 } : { duration: 0.3 }}
+			transition={reduceMotion ? { duration: 0 } : { duration: 0.2 }}
 		>
 			{children}
 		</m.div>

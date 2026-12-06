@@ -35,11 +35,18 @@ const measure = (directory) => {
 	const assets = collectAssets(directory);
 	const javascript = assets.filter((filename) => /\.(?:js|mjs)$/.test(filename));
 	const stylesheets = assets.filter((filename) => filename.endsWith(".css"));
-	const javascriptSizes = javascript.map(gzipSize);
+	const javascriptSizes = javascript.map((filename) => ({ filename, size: gzipSize(filename) }));
+	const largest = javascriptSizes.reduce((current, entry) => (entry.size > current.size ? entry : current), {
+		filename: "",
+		size: 0,
+	});
 	return {
-		largestJavaScriptBytes: Math.max(0, ...javascriptSizes),
-		totalJavaScriptBytes: javascriptSizes.reduce((total, size) => total + size, 0),
-		totalStylesheetBytes: stylesheets.map(gzipSize).reduce((total, size) => total + size, 0),
+		metrics: {
+			largestJavaScriptBytes: largest.size,
+			totalJavaScriptBytes: javascriptSizes.reduce((total, entry) => total + entry.size, 0),
+			totalStylesheetBytes: stylesheets.map(gzipSize).reduce((total, size) => total + size, 0),
+		},
+		largestJavaScriptFile: largest.filename,
 	};
 };
 
@@ -50,7 +57,7 @@ const main = () => {
 	if (!limits || typeof limits !== "object") {
 		throw new Error("The bundle budget must define a gzip object.");
 	}
-	const metrics = measure(dist);
+	const { metrics, largestJavaScriptFile } = measure(dist);
 	const failures = Object.entries(metrics).filter(([key, actual]) => {
 		const limit = limits[key];
 		if (!Number.isSafeInteger(limit) || limit < 0) {
@@ -59,7 +66,8 @@ const main = () => {
 		return actual > limit;
 	});
 	for (const [key, actual] of Object.entries(metrics)) {
-		console.log(`${key}=${actual} budget=${limits[key]}`);
+		const detail = key === "largestJavaScriptBytes" ? ` (${path.basename(largestJavaScriptFile)})` : "";
+		console.log(`${key}=${actual}${detail} budget=${limits[key]}`);
 	}
 	if (failures.length > 0) {
 		for (const [key, actual] of failures) {

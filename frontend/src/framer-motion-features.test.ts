@@ -15,8 +15,9 @@ describe("Framer Motion feature loading", () => {
 		const router = readSource("src/Router.tsx");
 		const tableBody = readSource("src/components/Table/TableBody.tsx");
 
-		expect(router).toContain('import { AnimatePresence, domAnimation, LazyMotion } from "framer-motion";');
+		expect(router).toContain('import { domAnimation, LazyMotion } from "framer-motion";');
 		expect(router).toContain("<LazyMotion features={domAnimation}>");
+		expect(router).not.toContain("AnimatePresence");
 		expect(tableBody).toContain('import { AnimatePresence, domAnimation, LazyMotion, m } from "framer-motion";');
 		expect(tableBody).toContain("<LazyMotion features={domAnimation}>");
 		expect(tableBody).not.toMatch(/\n\s*layout\n/);
