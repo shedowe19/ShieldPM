@@ -71,6 +71,14 @@ suite("MariaDB host revisions with every production migration", () => {
 			backendSourcePath("lib", "retired-host-metadata.js"),
 			path.join(state.directory, "lib", "retired-host-metadata.js"),
 		);
+		await fs.copyFile(
+			backendSourcePath("lib", "bcrypt-batch.js"),
+			path.join(state.directory, "lib", "bcrypt-batch.js"),
+		);
+		await fs.copyFile(
+			backendSourcePath("lib", "bcrypt-hash-worker.js"),
+			path.join(state.directory, "lib", "bcrypt-hash-worker.js"),
+		);
 		await fs.writeFile(
 			path.join(state.directory, "logger.js"),
 			"export const migrate = { info() {}, warn() {} };\n",
