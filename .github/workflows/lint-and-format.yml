@@ -90,13 +90,17 @@ jobs:
       - name: Enforce compressed frontend bundle budget
         run: node frontend/scripts/ci/check-bundle-budget.cjs --dist frontend/dist --budget frontend/performance-budget.json
 
-      - name: "Audit backend dependencies (advisory: high and critical)"
-        continue-on-error: true
-        run: cd /tmp && npx --yes --package yarn@1.22.22 yarn --cwd "$GITHUB_WORKSPACE/backend" audit --level high
+      - name: "Audit backend dependencies (High/Critical blocking)"
+        run: |
+          cd "$GITHUB_WORKSPACE/backend"
+          npx --yes --package yarn@1.22.22 yarn audit --json > "$RUNNER_TEMP/backend-audit.json" || true
+          node "$GITHUB_WORKSPACE/scripts/ci/audit-dependencies.mjs" backend "$RUNNER_TEMP/backend-audit.json"
 
-      - name: "Audit frontend dependencies (advisory: high and critical)"
-        continue-on-error: true
-        run: cd /tmp && npx --yes --package yarn@1.22.22 yarn --cwd "$GITHUB_WORKSPACE/frontend" audit --level high
+      - name: "Audit frontend dependencies (High/Critical blocking)"
+        run: |
+          cd "$GITHUB_WORKSPACE/frontend"
+          npx --yes --package yarn@1.22.22 yarn audit --json > "$RUNNER_TEMP/frontend-audit.json" || true
+          node "$GITHUB_WORKSPACE/scripts/ci/audit-dependencies.mjs" frontend "$RUNNER_TEMP/frontend-audit.json"
 
   mariadb-migration:
     name: MariaDB migrations and runtime regressions

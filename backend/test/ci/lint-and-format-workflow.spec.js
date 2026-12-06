@@ -131,14 +131,13 @@ describe("lint-and-format workflow", () => {
 		);
 	});
 
-	it("reports high and critical dependency findings without blocking existing baseline debt", () => {
-		expect(workflow).toMatch(/audit --level high/);
-		expect(workflow).toMatch(
-			/Audit backend dependencies \(advisory: high and critical\)"\n\s+continue-on-error: true/,
-		);
-		expect(workflow).toMatch(
-			/Audit frontend dependencies \(advisory: high and critical\)"\n\s+continue-on-error: true/,
-		);
+	it("blocks high and critical dependency findings without failing on lower severities", () => {
+		expect(workflow).toContain("scripts/ci/audit-dependencies.mjs");
+		expect(workflow).toContain('audit --json > "$RUNNER_TEMP/backend-audit.json"');
+		expect(workflow).toContain('audit --json > "$RUNNER_TEMP/frontend-audit.json"');
+		expect(workflow).toContain('scripts/ci/audit-dependencies.mjs" backend');
+		expect(workflow).toContain('scripts/ci/audit-dependencies.mjs" frontend');
+		expect(workflow).not.toContain("continue-on-error: true");
 		expect(workflow).toContain("git diff --check");
 	});
 
