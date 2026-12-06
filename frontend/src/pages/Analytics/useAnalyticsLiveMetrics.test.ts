@@ -48,7 +48,7 @@ describe("useAnalyticsLiveMetrics", () => {
 		vi.useRealTimers();
 	});
 
-	it("keeps network throughput on a two-second interval while refreshing database stats every 30 seconds", async () => {
+	it("keeps network throughput on a five-second interval while refreshing database stats every 30 seconds", async () => {
 		const { result } = renderHook(() => useAnalyticsLiveMetrics());
 
 		expect(getAnalyticsStatus).not.toHaveBeenCalled();
@@ -69,12 +69,13 @@ describe("useAnalyticsLiveMetrics", () => {
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(29_999);
 		});
-		expect(getDbStats).toHaveBeenCalledOnce();
+		expect(getAnalyticsStatus).toHaveBeenCalledTimes(6);
+		expect(getDbStats).toHaveBeenCalledTimes(1);
 
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(1);
 		});
-		expect(getAnalyticsStatus).toHaveBeenCalledTimes(16);
+		expect(getAnalyticsStatus).toHaveBeenCalledTimes(7);
 		expect(getDbStats).toHaveBeenCalledTimes(2);
 	});
 
@@ -129,14 +130,15 @@ describe("useAnalyticsLiveMetrics", () => {
 		});
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2_000);
+			await vi.advanceTimersByTimeAsync(5_000);
 		});
 		expect(getAnalyticsStatus).toHaveBeenCalledTimes(3);
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(28_000);
+			await vi.advanceTimersByTimeAsync(25_000);
 		});
 		expect(getDbStats).toHaveBeenCalledTimes(3);
+		expect(getAnalyticsStatus).toHaveBeenCalledTimes(8);
 	});
 });
 

@@ -6,7 +6,7 @@ import { getPollingInterval, isPollingAllowed } from "src/hooks/pollingPolicy";
 const canPoll = () =>
 	isPollingAllowed({ isDocumentVisible: document.visibilityState === "visible", isOnline: navigator.onLine });
 
-const LIVE_STATUS_INTERVAL_MS = 2_000;
+const LIVE_STATUS_INTERVAL_MS = 5_000;
 const DB_STATS_INTERVAL_MS = 30_000;
 
 export const useAnalyticsLiveMetrics = () => {

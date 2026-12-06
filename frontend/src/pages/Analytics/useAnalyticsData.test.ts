@@ -59,7 +59,7 @@ describe("useAnalyticsData", () => {
 			});
 			expect(result.current.error).toBeNull();
 			await act(async () => {
-				await vi.advanceTimersByTimeAsync(10_000);
+				await vi.advanceTimersByTimeAsync(30_000);
 			});
 			expect(getAnalyticsSummary).toHaveBeenCalledTimes(3);
 			expect(getAnalyticsSeries).toHaveBeenCalledTimes(3);
