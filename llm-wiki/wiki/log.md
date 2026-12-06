@@ -2,6 +2,34 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] fix | Backend-CI mit Timeouts und vier Workern stabilisiert
+
+- Command: Umsetzungsauftrag „Paket 2: API-Selbstsperre und CI-Stabilität“,
+  Branch 2.
+- Type: fix
+- Areas affected: Backend-Testkonfiguration, PGlite-Hooks, CI-Quality-Gate.
+- Files changed: `backend/vitest.config.js`,
+  `backend/test/internal/access-list-activation.spec.js`,
+  `backend/test/internal/host-revisions.spec.js`,
+  `backend/test/internal/sixth-nginx-current-state.spec.js`.
+- Wiki pages updated: [Tests](./testing/overview.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [ADR](./decisions/2026-12-06-ci-test-stability.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-037 (Review und Merge des Branches).
+- New bugs: keine neuen; die beobachteten Hook-/Test-Timeouts unter Last sind
+  durch realistische Grenzen und eine feste Parallelität adressiert.
+- New decisions: 30 Sekunden Hook-, 15 Sekunden Test-Timeout und vier Worker;
+  keine Coverage-Schwellen, Skips oder Retries wurden verändert.
+- Verification: Der exakte CI-Befehl `CI=true yarn test --run --coverage` lief
+  dreimal hintereinander grün: 56,5 s, 56,1 s und 57,1 s Wandzeit, jeweils
+  3.010 bestandene und 58 übersprungene Tests in 322 Dateien; Coverage
+  unverändert bei 79,18 % Statements und 80,69 % Lines. Dieselbe Dreifachserie
+  unter `taskset -c 0-3` (vier vCPU) bestand mit 57,7 s, 57,9 s und 57,6 s.
+  Fokussierter Lauf der fünf zuvor betroffenen Dateien: 72 bestanden,
+  8 übersprungen. Nicht gepusht.
+
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
 - Command: "check das mal bitte" zum Certbot-Fehler auf der nativen Installation.
@@ -107,7 +135,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 - Files changed: `lib/security-events.js`, `internal/security-detection.js`,
   `models/security_incident.js`, Migration `security_detection`, Audit-Aufrufe
   in `routes/{tokens,oidc,2fa,incidents}.js`, `internal/{auth-session-service,
-  certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
+certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
   `routes/nginx/{certificates,cloudflared,wireguard}.js`.
 - Wiki pages updated: [Sicherheit](./security/overview.md),
   [Audit-Log](./reference/verwaltung/audit-log.md), [Aufgaben](./tasks.md),
@@ -127,6 +155,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   `node validate-schema.js` "Schema is valid". Bestehende plattformbedingte
   Windows-Fehler in `csrf-session-transitions` (Duo-Cookie) und vier
   GitOps-Pfadtests sind unveraendert und nicht durch diesen Branch verursacht.
+
 ## [2026-11-23] security | T-030 umgesetzt: Signatur, SBOM, Rotation, Step-up
 
 - Command: "Hast du alle Fehler behoben? habe ja alle gesagt".

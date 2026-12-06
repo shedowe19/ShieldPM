@@ -1,7 +1,7 @@
 # Tests
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -13,22 +13,24 @@ welche Befehle vor einer Änderung laufen sollten.
 
 | Art                      | Werkzeug                 | Umfang                                                          |
 | ------------------------ | ------------------------ | --------------------------------------------------------------- |
-| Backend-Unit/Integration | Vitest                   | 278 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`   |
-| Frontend-Unit            | Vitest + Testing Library | 219 Dateien unter `frontend/src/`                               |
+| Backend-Unit/Integration | Vitest                   | 322 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`   |
+| Frontend-Unit            | Vitest + Testing Library | 223 Dateien unter `frontend/src/` und im Frontend-Wurzelordner  |
 | Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `firewall-block-page.spec.ts` |
 | Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                               |
 | Scanner                  | TScanner                 | `node scripts/ci/tscanner.mjs`                                  |
 | Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                             |
 
-Verteilung Backend: `internal` 165, `lib` 49, `routes` 22, `migrations` 13,
-`schema` 4, `ci` 20, `integration` 2, `benchmarks` 1, `helpers` 1 und
-`config.test.js` im Wurzelordner — zusammen 278.
+Verteilung Backend: `internal` 184, `lib` 58, `routes` 29, `migrations` 18,
+`schema` 4, `ci` 24, `integration` 2, `benchmarks` 1, `helpers` 1 und
+`config.test.js` im Wurzelordner — zusammen 322.
 
 ## Befehle
 
 ```bash
 # Backend
 cd backend && yarn test --run
+# Exakter CI-Lauf (mit Coverage):
+cd backend && CI=true yarn test --run --coverage
 
 # Frontend
 cd frontend && yarn test --run
@@ -48,6 +50,24 @@ bash scripts/ci/verify-dependencies.sh
 ```
 
 Quellen: `README.md:112-123`, `frontend/package.json:19-26`, `GEMINI.md:136-148`.
+
+## CI-Parallelität und Timeouts
+
+`backend/vitest.config.js` setzt `hookTimeout: 30_000`, `testTimeout: 15_000`
+und `maxWorkers: 4`. Der Quality-Job ruft weiterhin
+`yarn test --run --coverage` ohne zusätzliches CLI-Flag auf; die Begrenzung
+gilt damit auf jedem Runner und lokal identisch. Die drei PGlite-Hooks, die
+unter Last zuerst die alten 10-Sekunden-Grenzen rissen
+(`access-list-activation`, `host-revisions`, `sixth-nginx-current-state`),
+tragen zusätzlich ein explizites 30-Sekunden-Limit. Coverage-Schwellen,
+Skip-Listen und Testauswahl bleiben unverändert.
+
+Der exakte CI-Befehl lief am 2026-12-06 dreimal hintereinander mit jeweils
+3.010 bestandenen und 58 übersprungenen Tests grün; die Wandzeiten betrugen
+56,5 s, 56,1 s und 57,1 s. Coverage und Schwellen blieben unverändert.
+Zusätzlich lief derselbe Befehl dreimal unter `taskset -c 0-3` (vier vCPU) mit
+57,7 s, 57,9 s und 57,6 s ebenfalls grün. Das simuliert die Runner-Größe,
+ersetzt aber keinen echten GitHub-Lauf.
 
 ## Was die Tests besonders abdecken
 
@@ -76,6 +96,10 @@ Quellen: `README.md:112-123`, `frontend/package.json:19-26`, `GEMINI.md:136-148`
 
 - **Node-Version:** Gefordert ist Node 26. Ein Lauf auf einer älteren Version kann
   an Syntax oder Paket-Exports scheitern.
+- **Timeout ist kein Retry:** Höhere Hooks-/Testgrenzen geben langsamen
+  PGlite-Starts und Migrationen Raum, verdecken aber keine Hänger. Bei
+  wiederholten Überschreitungen die Ursache (CPU-Konkurrenz, PGlite-Start,
+  echter Deadlock) trennen, statt den Wert weiter zu erhöhen.
 - **Fehlende Installation:** Ohne `node_modules` in `backend/` und `frontend/`
   laufen die Befehle nicht; das Repository liefert keine Abhängigkeiten mit.
 - **MariaDB-Tests** brauchen einen erreichbaren Server

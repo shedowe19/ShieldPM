@@ -3,6 +3,19 @@
 Ergebnisse für Menschen, neueste zuerst. Die Arbeit selbst steht im [Log](./log.md).
 Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
+## 2026-12-06
+
+- Backend-CI stabilisiert: `backend/vitest.config.js` setzt 30 Sekunden
+  Hook-, 15 Sekunden Test-Timeout und vier Worker. Drei PGlite-Hooks haben
+  zusätzlich ein explizites 30-Sekunden-Limit. Der exakte Befehl
+  `yarn test --run --coverage` lief dreimal hintereinander grün (56,5 s,
+  56,1 s, 57,1 s) und eine zusätzliche Dreifachserie auf vier vCPU ebenfalls,
+  ohne Coverage-Schwellen zu senken oder Tests zu überspringen.
+  ([Tests](./testing/overview.md),
+  [ADR](./decisions/2026-12-06-ci-test-stability.md), [Log](./log.md))
+- Branch `fix/ci-test-stability` mit unverändertem CI-Befehl und ohne
+  Retry-/Skip-Maskierung. Nicht gepusht, nicht gemergt.
+
 ## 2026-11-23
 
 - Certbot-Erneuerungen erhalten ein 60-Minuten-Zeitbudget: Certbot pollt
