@@ -617,9 +617,7 @@ const internalNginx = {
 					.catch((renameError) => logger.error(`Could not quarantine ${filename}: ${renameError.message}`));
 				try {
 					const { default: internalAuditLog } = await import("./audit-log.js");
-					await internalAuditLog.add(null, {
-						action: "upstream_boundary_rejected",
-						object_type: internalNginx.getFileFriendlyHostType(host_type).replace(/_/g, "-"),
+					const auditDetails = {
 						object_id: host_row.id,
 						user_id: host_row.owner_user_id,
 						outcome: "failure",
@@ -627,7 +625,23 @@ const internalNginx = {
 							reason: String(err.message).slice(0, 200),
 							field: err.upstream_label || null,
 						},
-					});
+					};
+					// Only proxy and stream renders call the upstream pinning helpers, so
+					// these are the only object types that can reach this catch. Literal
+					// branches keep the static audit-emitter contract exhaustive.
+					if (host_type === "stream") {
+						await internalAuditLog.add(null, {
+							action: "upstream_boundary_rejected",
+							object_type: "stream",
+							...auditDetails,
+						});
+					} else {
+						await internalAuditLog.add(null, {
+							action: "upstream_boundary_rejected",
+							object_type: "proxy-host",
+							...auditDetails,
+						});
+					}
 				} catch (auditError) {
 					logger.error(`Could not audit upstream boundary rejection: ${auditError.message}`);
 				}

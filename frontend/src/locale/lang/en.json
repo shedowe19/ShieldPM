@@ -503,6 +503,7 @@
 	"object.event.refresh_replay_detected": "Refresh token replay detected",
 	"object.event.renewed": "Renewed {object}",
 	"object.event.restored": "Restored {object}",
+	"object.event.upstream_boundary_rejected": "Upstream target blocked by the address boundary",
 	"object.event.updated": "Updated {object}",
 	"object.event.user.impersonated": "Impersonated {object}",
 	"object.event.user.oidc_link_denied": "OIDC account link denied for {object}",

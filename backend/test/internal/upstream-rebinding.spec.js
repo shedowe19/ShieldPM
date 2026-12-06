@@ -120,6 +120,29 @@ describe("delegated upstream pinning", () => {
 		rename.mockRestore();
 	});
 
+	it("audits a refused stream regeneration with the stream object type", async () => {
+		const rename = vi.spyOn(fs, "rename").mockResolvedValue();
+		dnsState.lookup.mockResolvedValue([{ address: "127.0.0.1", family: 4 }]);
+		await expect(
+			nginx.generateConfig("stream", {
+				id: 8,
+				enabled: true,
+				owner: { roles: ["user"] },
+				incoming_port: 25565,
+				tcp_forwarding: true,
+				udp_forwarding: false,
+				forwarding_host: "private.example.com",
+				forwarding_port: 25565,
+				advanced_config: "",
+			}),
+		).rejects.toMatchObject({ upstream_boundary: true });
+		expect(auditState.add).toHaveBeenCalledWith(
+			null,
+			expect.objectContaining({ action: "upstream_boundary_rejected", object_type: "stream", object_id: 8 }),
+		);
+		rename.mockRestore();
+	});
+
 	it("keeps administrator hostnames unpinned and allows private targets", async () => {
 		const rendered = await nginx.renderConfig(
 			"proxy_host",

@@ -251,6 +251,7 @@ export const AUDIT_LOG_ACTION = {
 	RENEWED: "renewed",
 	DOWNLOADED: "downloaded",
 	RESTORED: "restored",
+	UPSTREAM_BOUNDARY_REJECTED: "upstream_boundary_rejected",
 	REFRESH_REPLAY_DETECTED: "refresh_replay_detected",
 	LOGIN_SUCCEEDED: "auth.login_succeeded",
 	LOGIN_FAILED: "auth.login_failed",
