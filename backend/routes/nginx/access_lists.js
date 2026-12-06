@@ -37,14 +37,31 @@ router
 					query: {
 						$ref: "common#/properties/query",
 					},
+					page: {
+						anyOf: [{ type: "null" }, { type: "integer", minimum: 1 }],
+					},
+					limit: {
+						anyOf: [{ type: "null" }, { type: "integer", minimum: 1, maximum: 100 }],
+					},
 				},
 			},
 			{
 				expand: typeof req.query.expand === "string" ? req.query.expand.split(",") : null,
+				limit: req.query.limit ?? null,
+				page: req.query.page ?? null,
 				query: typeof req.query.query === "string" ? req.query.query : null,
 			},
 		);
-		const rows = await internalAccessList.getAll(res.locals.access, data.expand, data.query);
+		const hasPageParam = typeof req.query.page === "string";
+		const hasLimitParam = typeof req.query.limit === "string";
+		const pagination =
+			!hasPageParam && !hasLimitParam
+				? undefined
+				: {
+						limit: hasLimitParam ? data.limit : 50,
+						page: hasPageParam ? data.page : 1,
+					};
+		const rows = await internalAccessList.getAll(res.locals.access, data.expand, data.query, pagination);
 		res.status(200).send(rows);
 	})
 

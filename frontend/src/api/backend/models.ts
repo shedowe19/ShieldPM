@@ -80,6 +80,8 @@ export interface AccessList {
 	satisfyAny: boolean;
 	passAuth: boolean;
 	proxyHostCount?: number;
+	authCount?: number;
+	clientCount?: number;
 	// Expansions:
 	owner?: User;
 	items?: AccessListItem[];

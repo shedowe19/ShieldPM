@@ -1,13 +1,13 @@
-import { IconHelp, IconPlus, IconSearch, IconShieldLock } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconHelp, IconPlus, IconSearch, IconShieldLock } from "@tabler/icons-react";
 import { AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteAccessList } from "src/api/backend";
 import { HasPermission, LoadingPage } from "src/components";
 import { Alert, AlertDescription, AlertTitle } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "src/components/ui/card";
 import { Input } from "src/components/ui/input";
-import { useAccessLists } from "src/hooks";
+import { useAccessListsPage } from "src/hooks";
 import { intl, T } from "src/locale";
 import { ACCESS_LISTS, MANAGE } from "src/modules/Permissions";
 import { showObjectSuccess } from "src/notifications";
@@ -17,7 +17,31 @@ import Table from "./Table";
 
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
-	const { isFetching, isLoading, isError, error, data } = useAccessLists(["owner", "items", "clients"]);
+	const [querySearch, setQuerySearch] = useState("");
+	const [page, setPage] = useState(1);
+	const normalizedSearch = search.trim().toLowerCase();
+	const { isFetching, isLoading, isError, error, data } = useAccessListsPage(["owner"], {
+		limit: 50,
+		page,
+		query: querySearch,
+	});
+	const rows = data?.items ?? [];
+	const pagination = data?.pagination;
+
+	useEffect(() => {
+		if (normalizedSearch === querySearch) return;
+		const timeout = window.setTimeout(() => {
+			setPage(1);
+			setQuerySearch(normalizedSearch);
+		}, 300);
+		return () => window.clearTimeout(timeout);
+	}, [normalizedSearch, querySearch]);
+
+	useEffect(() => {
+		if (!isFetching && pagination?.page === page && page > Math.max(1, pagination.totalPages)) {
+			setPage(Math.max(1, pagination.totalPages));
+		}
+	}, [isFetching, page, pagination]);
 
 	if (isLoading) {
 		return <LoadingPage />;
@@ -38,13 +62,6 @@ export default function TableWrapper() {
 		showObjectSuccess(AUDIT_LOG_OBJECT_TYPE.ACCESS_LIST, "deleted");
 	};
 
-	let filtered = null;
-	if (search && data) {
-		filtered = data?.filter((item) => {
-			return item.name.toLowerCase().includes(search);
-		});
-	}
-
 	return (
 		<Card className="mt-4 border-t-4 border-cyan-500/50">
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -53,7 +70,7 @@ export default function TableWrapper() {
 					<T id="access-lists" />
 				</CardTitle>
 				<div className="flex items-center space-x-2">
-					{data?.length || search ? (
+					{rows.length || search ? (
 						<div className="relative w-full max-w-sm">
 							<IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
 							<Input
@@ -74,7 +91,7 @@ export default function TableWrapper() {
 						<IconHelp className="h-4 w-4" />
 					</Button>
 					<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
-						{data?.length || search ? (
+						{rows.length || search ? (
 							<Button
 								size="sm"
 								className="bg-cyan-600/90 hover:bg-cyan-600 text-white shadow-sm"
@@ -89,7 +106,7 @@ export default function TableWrapper() {
 			</CardHeader>
 			<CardContent>
 				<Table
-					data={filtered ?? data ?? []}
+					data={rows}
 					isFetching={isFetching}
 					isFiltered={!!search}
 					onEdit={(id: number) => showAccessListModal(id)}
@@ -105,6 +122,31 @@ export default function TableWrapper() {
 					}
 					onNew={() => showAccessListModal("new")}
 				/>
+				{pagination && pagination.totalPages > 1 ? (
+					<div className="mt-4 flex items-center justify-end gap-2" aria-live="polite">
+						<Button
+							variant="outline"
+							size="icon"
+							aria-label={intl.formatMessage({ id: "pagination.previous" })}
+							disabled={page === 1}
+							onClick={() => setPage(page - 1)}
+						>
+							<IconChevronLeft className="h-4 w-4" />
+						</Button>
+						<span className="text-sm text-muted-foreground">
+							<T id="pagination.page-info" data={{ current: page, total: pagination.totalPages }} />
+						</span>
+						<Button
+							variant="outline"
+							size="icon"
+							aria-label={intl.formatMessage({ id: "pagination.next" })}
+							disabled={page === pagination.totalPages}
+							onClick={() => setPage(page + 1)}
+						>
+							<IconChevronRight className="h-4 w-4" />
+						</Button>
+					</div>
+				) : null}
 			</CardContent>
 		</Card>
 	);

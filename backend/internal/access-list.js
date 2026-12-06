@@ -694,47 +694,86 @@ const internalAccessList = {
 	 * @param   {import("../lib/types.js").Access}  access
 	 * @param   {Array}   [expand]
 	 * @param   {String}  [searchQuery]
+	 * @param   {{limit: number, page: number}} [pagination]
 	 * @returns {Promise}
 	 */
-	getAll: async (access, expand, searchQuery) => {
+	getAll: async (access, expand, searchQuery, pagination) => {
 		const accessData = await access.can("access_lists:list");
 
-		const query = accessListModel
-			.query()
-			.select("access_list.*", accessListModel.raw("COUNT(proxy_host.id) as proxy_host_count"))
-			.leftJoin("proxy_host", function () {
-				this.on("proxy_host.access_list_id", "=", "access_list.id").andOnVal("proxy_host.is_deleted", "=", 0);
-			})
-			.where("access_list.is_deleted", 0)
-			.groupBy("access_list.id")
-			.allowGraph("[owner,items,clients]")
-			.orderBy("access_list.name", "ASC");
+		// Counts come from correlated subqueries so a list row never has to
+		// expand every client or credential entry just to show its table counts.
+		const buildQuery = () => {
+			const query = accessListModel
+				.query()
+				.select(
+					"access_list.*",
+					accessListModel.raw(
+						"(SELECT COUNT(*) FROM proxy_host WHERE proxy_host.access_list_id = access_list.id AND proxy_host.is_deleted = 0) as proxy_host_count",
+					),
+					accessListModel.raw(
+						"(SELECT COUNT(*) FROM access_list_auth WHERE access_list_auth.access_list_id = access_list.id) as auth_count",
+					),
+					accessListModel.raw(
+						"(SELECT COUNT(*) FROM access_list_client WHERE access_list_client.access_list_id = access_list.id) as client_count",
+					),
+				)
+				.where("access_list.is_deleted", 0)
+				.allowGraph("[owner,items,clients]")
+				// The id tiebreaker keeps equal names on the same page across requests.
+				.orderBy([
+					{ column: "access_list.name", order: "ASC" },
+					{ column: "access_list.id", order: "ASC" },
+				]);
 
-		if (accessData.permission_visibility !== "all") {
-			query.andWhere("access_list.owner_user_id", access.token.getUserId(1));
-		}
+			if (accessData.permission_visibility !== "all") {
+				query.andWhere("access_list.owner_user_id", access.token.getUserId(1));
+			}
 
-		// Query is used for searching
-		if (typeof searchQuery === "string") {
-			query.where(function () {
-				this.where("name", "like", `%${searchQuery}%`);
-			});
-		}
+			// Query is used for searching
+			if (typeof searchQuery === "string") {
+				query.where(function () {
+					this.where("access_list.name", "like", `%${searchQuery}%`);
+				});
+			}
+
+			return query;
+		};
+
+		const query = buildQuery();
 
 		if (typeof expand !== "undefined" && expand !== null) {
 			query.withGraphFetched(`[${expand.join(", ")}]`);
 		}
 
-		let rows = await query;
+		const pageResult = pagination ? await query.page(pagination.page - 1, pagination.limit) : null;
+		let rows = pageResult ? pageResult.results : await query;
 		rows = utils.omitRows(omissions())(rows);
 
 		if (rows) {
 			rows.map((row, idx) => {
-				rows[idx] = internalAccessList.maskItems(row);
+				const masked = internalAccessList.maskItems(row);
+				for (const field of ["proxy_host_count", "auth_count", "client_count"]) {
+					masked[field] = Number.parseInt(masked[field], 10) || 0;
+				}
+				rows[idx] = masked;
 				return true;
 			});
 		}
-		return rows;
+
+		if (!pageResult) {
+			return rows;
+		}
+
+		const totalItems = Number(pageResult.total) || 0;
+		return {
+			items: rows,
+			pagination: {
+				limit: pagination.limit,
+				page: pagination.page,
+				totalItems,
+				totalPages: Math.ceil(totalItems / pagination.limit),
+			},
+		};
 	},
 
 	/**
