@@ -4,7 +4,7 @@ import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import dayjs from "dayjs";
 import { Tail } from "tail";
-import { planAnalyticsRange, sumAnalyticsRange } from "../lib/analytics-query.js";
+import { planAnalyticsRange } from "../lib/analytics-query.js";
 import { resolveAnalyticsRange } from "../lib/analytics-range.js";
 import { resolveRetentionConfig } from "../lib/analytics-retention.js";
 import { floorToHourMs, isoFromMs, resolveDetailPruneCutoff } from "../lib/analytics-rollup.js";
@@ -17,11 +17,11 @@ import AnalyticsHourly from "../models/analytics_hourly.js";
 import AnalyticsLogs from "../models/analytics_logs.js";
 import ProxyHost from "../models/proxy_host.js";
 import analyticsRollup from "./analytics-rollup.js";
+import { AnalyticsSummary, buildAnalyticsSummary } from "./analytics-summary.js";
 
 const LOG_FILE = path.join(process.env.DATA_PATH || "/data", "nginx", "json_access.log");
 const FLUSH_INTERVAL_MS = 10 * 1000; // 10 seconds flush
 const RETENTION_INTERVAL_MS = 60 * 60 * 1000; // 1 hour check
-const SUMMARY_CACHE_TTL_MS = FLUSH_INTERVAL_MS;
 const DETAILED_LOG_BUFFER_LIMIT = 1000;
 const AGGREGATION_BUFFER_LIMIT = 500;
 const PENDING_LINE_BUFFER_LIMIT = 2000;
@@ -96,7 +96,10 @@ export class AnalyticsService {
 		this.droppedLineCount = 0;
 		this.internalHopDroppedCount = 0;
 		this.anubisDuplicatesDropped = 0;
-		this.summaryCache = new Map();
+		this.summaryDetail = new AnalyticsSummary();
+		// Kept as aliases for diagnostics and tests that inspect the cache directly.
+		this.summaryDetailCache = this.summaryDetail.detailCache;
+		this.summaryDetailInflight = this.summaryDetail.detailInflight;
 		this.persistedOffset = 0;
 		this.currentFileSize = 0;
 		this.ingestedLineCount = 0;
@@ -642,7 +645,8 @@ export class AnalyticsService {
 		try {
 			await this.flushPromise;
 		} finally {
-			this.summaryCache.clear();
+			// Deliberately does not clear the summary detail cache: ingestion
+			// flushes every 10 s, while top lists are valid for their own TTL.
 			this.flushPromise = null;
 		}
 		return this.lastFlushSucceeded;
@@ -1019,9 +1023,6 @@ export class AnalyticsService {
 		await this.assertHostAccess(access, hostId);
 		const now = dayjs();
 		const { range, resolution, since } = resolveAnalyticsRange(requestedRange, now);
-		const cacheKey = `${hostId}:${range}`;
-		const cached = this.summaryCache.get(cacheKey);
-		if (cached && cached.expiresAt > Date.now()) return cached.value;
 
 		const sinceIso = since.toISOString();
 		const untilIso = now.toISOString();
@@ -1029,140 +1030,24 @@ export class AnalyticsService {
 		const detailSince = since.isBefore(detailRetentionStart) ? detailRetentionStart : since;
 		const detailSinceIso = detailSince.toISOString();
 		const detailComplete = !since.isBefore(detailRetentionStart);
-		const knex = AnalyticsLogs.knex();
 		const plan = planAnalyticsRange({
 			coveredFrom: analyticsRollup.getQueryCoveredFrom(),
 			coveredThrough: analyticsRollup.getQueryCoveredThrough(),
 			end: untilIso,
 			start: sinceIso,
 		});
-		const totalsPromise = plan.hourly
-			? sumAnalyticsRange(knex, plan, { hostId }).then((totals) => ({
-					count: totals.count,
-					s2xx: totals.s2xx,
-					s3xx: totals.s3xx,
-					s4xx: totals.s4xx,
-					s5xx: totals.s5xx,
-				}))
-			: AnalyticCount.query()
-					.where("proxy_host_id", hostId)
-					.andWhere("timestamp", ">=", sinceIso)
-					.sum("request_count as count")
-					.sum("status_code_2xx as s2xx")
-					.sum("status_code_3xx as s3xx")
-					.sum("status_code_4xx as s4xx")
-					.sum("status_code_5xx as s5xx")
-					.first();
 
-		// Parallel execution for speed
-		const [topCountries, topIps, topReferers, topUserAgents, topPaths, recent, resultTotals] = await Promise.all([
-			// Top Countries
-			knex("analytics_logs")
-				.select("country_code")
-				.count("* as count")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.groupBy("country_code")
-				.orderBy("count", "desc")
-				.limit(10),
-
-			// Top IPs
-			knex("analytics_logs")
-				.select("ip", "country_code")
-				.count("* as count")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.groupBy("ip", "country_code")
-				.orderBy("count", "desc")
-				.limit(10),
-
-			// Top Referrers
-			knex("analytics_logs")
-				.select("referer")
-				.count("* as count")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.whereNotNull("referer")
-				.andWhereNot("referer", "-")
-				.groupBy("referer")
-				.orderBy("count", "desc")
-				.limit(10),
-
-			// Top UAs
-			knex("analytics_logs")
-				.select("user_agent")
-				.count("* as count")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.groupBy("user_agent")
-				.orderBy("count", "desc")
-				.limit(10),
-
-			// Top Paths
-			knex("analytics_logs")
-				.select("path")
-				.count("* as count")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.groupBy("path")
-				.orderBy("count", "desc")
-				.limit(10),
-
-			// Recent 20 requests
-			knex("analytics_logs")
-				.select("*")
-				.where("host_id", hostId)
-				.andWhere("time", ">=", detailSinceIso)
-				.orderBy("time", "desc")
-				.limit(20),
-
-			// Aggregated Totals
-			totalsPromise,
-		]);
-
-		const totals = resultTotals || {};
-		const getNum = (obj, keys) => {
-			for (const k of keys) {
-				if (obj[k] !== undefined && obj[k] !== null) return Number(obj[k]);
-			}
-			return 0;
-		};
-
-		const summary = {
+		return buildAnalyticsSummary(this.summaryDetail, {
+			hostId,
 			range,
-			since: sinceIso,
-			stats: {
-				count: getNum(totals, ["count", "COUNT", "request_count"]),
-				status_2xx: getNum(totals, ["s2xx", "S2XX", "status_code_2xx"]),
-				status_3xx: getNum(totals, ["s3xx", "S3XX", "status_code_3xx"]),
-				status_4xx: getNum(totals, ["s4xx", "S4XX", "status_code_4xx"]),
-				status_5xx: getNum(totals, ["s5xx", "S5XX", "status_code_5xx"]),
-			},
-			kpi_window: {
-				range,
-				resolution,
-				rollup: Boolean(plan.hourly),
-				since: sinceIso,
-				source: "aggregates",
-				until: untilIso,
-			},
-			detail_window: {
-				complete: detailComplete,
-				range,
-				retention_hours: DETAILED_RETENTION_HOURS,
-				since: detailSinceIso,
-				source: "details",
-				until: untilIso,
-			},
-			top_countries: topCountries,
-			top_ips: topIps,
-			top_referers: topReferers,
-			top_user_agents: topUserAgents,
-			top_paths: topPaths,
-			recent_requests: recent,
-		};
-		this.summaryCache.set(cacheKey, { expiresAt: Date.now() + SUMMARY_CACHE_TTL_MS, value: summary });
-		return summary;
+			resolution,
+			sinceIso,
+			untilIso,
+			detailSinceIso,
+			detailComplete,
+			detailRetentionHours: DETAILED_RETENTION_HOURS,
+			plan,
+		});
 	}
 }
 

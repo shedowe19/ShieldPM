@@ -1,7 +1,8 @@
 {
+  "_basis": "gzip sizes from the production build on 2026-12-06: largest JS 119897 B, total JS 1209131 B, CSS 16837 B. Limits add 3-5% headroom so a regression fails before it grows unbounded; the previous 299000 B largest-chunk limit could never fail.",
   "gzip": {
-    "largestJavaScriptBytes": 299000,
-    "totalJavaScriptBytes": 1290000,
-    "totalStylesheetBytes": 17000
+    "largestJavaScriptBytes": 126000,
+    "totalJavaScriptBytes": 1250000,
+    "totalStylesheetBytes": 17500
   }
 }

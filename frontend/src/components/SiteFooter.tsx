@@ -56,7 +56,7 @@ export function SiteFooter() {
 								href={`https://github.com/shedowe19/ShieldPM/releases/tag/v${versionData.latest}`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-sm font-bold text-yellow-500 hover:text-yellow-600"
+								className="text-sm font-bold text-warning-text hover:text-yellow-600"
 								title={intl.formatMessage(
 									{ id: "footer.update-available-title" },
 									{ latestVersion: versionData.latest },

@@ -147,16 +147,17 @@ const ai = {
 		// Verify permissions (admin only for config)
 		await access.can("settings:list");
 		try {
-			const row = await internalSetting.get(access, { id: AI_CONFIG_ID });
-			const meta = row.meta;
-			if (meta.api_key) {
-				try {
-					meta.api_key = decrypt(meta.api_key);
-				} catch (_err) {
-					// Ignore decryption error
-				}
-			}
-			return withDefaults(meta);
+			// Settings responses already mask secret meta values and add
+			// `<field>_configured`. Reuse that projection instead of decrypting the
+			// provider key into an HTTP response.
+			const row = await internalSetting.get(access, { id: AI_CONFIG_ID }, { redactSecrets: true });
+			const meta = row.meta || {};
+			const apiKeyConfigured = meta.api_key_configured === true;
+			return {
+				...withDefaults(meta),
+				api_key: apiKeyConfigured ? "********" : "",
+				api_key_configured: apiKeyConfigured,
+			};
 		} catch (err) {
 			if (err.status !== 404 && err.code !== 404) throw err;
 			// Return default config if not found
@@ -164,6 +165,7 @@ const ai = {
 				enabled: false,
 				provider: "gemini",
 				api_key: "",
+				api_key_configured: false,
 				base_url: "",
 				model: "",
 			});
@@ -231,7 +233,9 @@ const ai = {
 		}
 
 		if (exists) {
-			// Update
+			// Update. setConfig already merged the stored meta above, so an
+			// explicit api_key: "" must survive the generic secret preservation
+			// instead of restoring the old credential.
 			await internalSetting.update(
 				access,
 				/** @type {any} */ ({
@@ -240,6 +244,7 @@ const ai = {
 					value: data.enabled ? "true" : "false",
 					meta: dataToSave,
 				}),
+				{ preserveSecrets: false },
 			);
 		} else {
 			// Insert
@@ -253,8 +258,9 @@ const ai = {
 			});
 		}
 
-		// Return original data to user (unencrypted)
-		return data;
+		// Never echo a freshly written provider key back to the browser. The
+		// redacted settings projection also accepts "********" on the next save.
+		return ai.getConfig(access);
 	},
 
 	/**
@@ -265,12 +271,20 @@ const ai = {
 	getModels: async (access, config) => {
 		await access.can("settings:list");
 
-		if (config.provider === "gemini") {
-			if (!config.api_key) throw new errs.ConfigurationError("API Key is required");
+		// The browser only ever sees the mask. A model refresh may still use the
+		// stored key when the admin leaves the field unchanged.
+		let providerConfig = config;
+		if (config.api_key === "********") {
+			const stored = await ai._getConfigForChat();
+			providerConfig = { ...config, api_key: stored.api_key };
+		}
+
+		if (providerConfig.provider === "gemini") {
+			if (!providerConfig.api_key) throw new errs.ConfigurationError("API Key is required");
 			const url = "https://generativelanguage.googleapis.com/v1beta/models";
 			try {
 				const res = await fetch(url, {
-					headers: { "x-goog-api-key": config.api_key },
+					headers: { "x-goog-api-key": providerConfig.api_key },
 					signal: AbortSignal.timeout(10000),
 				});
 				if (!res.ok)
@@ -296,7 +310,7 @@ const ai = {
 			}
 		} else {
 			// Local / OpenAI
-			const baseUrl = config.base_url || "http://localhost:11434";
+			const baseUrl = providerConfig.base_url || "http://localhost:11434";
 
 			let targetUrl;
 			try {
@@ -309,7 +323,7 @@ const ai = {
 
 			try {
 				const headers = {};
-				if (config.api_key) headers.Authorization = `Bearer ${config.api_key}`;
+				if (providerConfig.api_key) headers.Authorization = `Bearer ${providerConfig.api_key}`;
 
 				const res = await fetch(targetUrl.toString(), {
 					headers: /** @type {any} */ (headers),

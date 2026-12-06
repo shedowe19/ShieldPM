@@ -19,7 +19,7 @@ interface Props {
 const getColorClass = (color: string) => {
 	switch (color) {
 		case "lime":
-			return "bg-lime-600 hover:bg-lime-700 text-white";
+			return "bg-lime-700 hover:bg-lime-800 text-white";
 		case "cyan":
 			return "bg-cyan-600 hover:bg-cyan-700 text-white";
 		case "pink":

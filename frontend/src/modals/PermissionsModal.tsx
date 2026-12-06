@@ -148,7 +148,7 @@ const PermissionsModal = EasyModal.create(({ id, visible, remove }: Props) => {
 			<Dialog open={visible} onOpenChange={(open) => !open && remove()}>
 				<DialogContent className="max-w-lg border-red-500 border-2">
 					<DialogHeader>
-						<DialogTitle className="flex items-center gap-2 text-red-500">
+						<DialogTitle className="flex items-center gap-2 text-destructive">
 							<IconShield className="h-5 w-5" />
 							Access Denied
 						</DialogTitle>

@@ -51,12 +51,22 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 				columnHelper.accessor("items", {
 					id: "items",
 					header: intl.formatMessage({ id: "column.authorization" }),
-					cell: (info) => <T id="access-list.auth-count" data={{ count: info.getValue()?.length || 0 }} />,
+					cell: (info) => (
+						<T
+							id="access-list.auth-count"
+							data={{ count: info.row.original.authCount ?? info.getValue()?.length ?? 0 }}
+						/>
+					),
 				}),
 				columnHelper.accessor("clients", {
 					id: "clients",
 					header: intl.formatMessage({ id: "column.access" }),
-					cell: (info) => <T id="access-list.access-count" data={{ count: info.getValue()?.length || 0 }} />,
+					cell: (info) => (
+						<T
+							id="access-list.access-count"
+							data={{ count: info.row.original.clientCount ?? info.getValue()?.length ?? 0 }}
+						/>
+					),
 				}),
 				columnHelper.accessor("satisfyAny", {
 					id: "satisfyAny",
@@ -100,7 +110,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 										</DropdownMenuItem>
 										<DropdownMenuSeparator />
 										<DropdownMenuItem
-											className="text-red-600 focus:text-red-500"
+											className="text-destructive focus:text-destructive"
 											onClick={() => info.row.original.id && onDelete?.(info.row.original.id)}
 										>
 											<IconTrash className="mr-2 h-4 w-4" />

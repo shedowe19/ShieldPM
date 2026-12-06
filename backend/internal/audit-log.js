@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { isSqlite } from "../lib/config.js";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
@@ -6,6 +7,9 @@ import { global as logger } from "../logger.js";
 import auditLogModel from "../models/audit-log.js";
 
 export const DEFAULT_AUDIT_RETENTION_DAYS = 365;
+// Bound each transaction so a year of accumulated audit rows does not hold a
+// write lock (and, on SQLite, the event loop) for the whole delete.
+export const AUDIT_RETENTION_BATCH_SIZE = 5000;
 
 /**
  * Columns that are persisted for correlation and SIEM consumption but are not
@@ -310,14 +314,40 @@ const internalAuditLog = {
 		// Retention is a positive integer; validate again before it is embedded
 		// in the dialect-specific interval expression below.
 		const days = Number.isInteger(retentionDays) && retentionDays > 0 ? retentionDays : auditRetentionDays();
-		const query = auditLogModel.query();
 		const dialect = auditLogModel.knex?.()?.client?.dialect ?? "sqlite3";
-		const deleted =
+
+		// SQLite stores audit timestamps as local "YYYY-MM-DD HH:mm:ss" strings
+		// (models/now_helper.js). Wrapping the column in julianday() forced a
+		// covering-index scan; a string cutoff keeps the range search.
+		const sqliteCutoff = dialect === "sqlite3" ? dayjs().subtract(days, "day").format("YYYY-MM-DD HH:mm:ss") : null;
+		const predicate =
 			dialect === "postgresql"
-				? await query.whereRaw(`created_on < NOW() - INTERVAL '${days} days'`).delete()
+				? `created_on < NOW() - INTERVAL '${days} days'`
 				: dialect === "sqlite3"
-					? await query.whereRaw(`julianday(created_on) < julianday('now','localtime') - ${days}`).delete()
-					: await query.whereRaw(`created_on < DATE_SUB(NOW(), INTERVAL ${days} DAY)`).delete();
+					? null
+					: `created_on < DATE_SUB(NOW(), INTERVAL ${days} DAY)`;
+
+		const applyCutoff = (query) => {
+			if (sqliteCutoff) query.where("created_on", "<", sqliteCutoff);
+			else query.whereRaw(predicate);
+			return query;
+		};
+
+		let deleted = 0;
+		while (true) {
+			const rows = await applyCutoff(auditLogModel.query().select("id")).limit(AUDIT_RETENTION_BATCH_SIZE);
+			if (rows.length === 0) break;
+			const ids = rows.map((row) => row.id);
+			const removed = await auditLogModel.query().whereIn("id", ids).delete();
+			deleted += removed;
+			// A partial delete cannot make progress on the same rows; stop and
+			// let the next hourly run retry instead of spinning.
+			if (removed < ids.length || ids.length < AUDIT_RETENTION_BATCH_SIZE) break;
+			// better-sqlite3 runs synchronously; without a macrotask break the
+			// event loop would still see one long block across all batches.
+			await new Promise((resolve) => setImmediate(resolve));
+		}
+
 		if (deleted) {
 			logger.info(`[Audit] Removed ${deleted} entries older than ${days} days`);
 		}

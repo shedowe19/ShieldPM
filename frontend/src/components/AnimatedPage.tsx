@@ -1,4 +1,4 @@
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -8,12 +8,17 @@ interface Props {
 const animations = {
 	initial: { opacity: 0, y: 20 },
 	animate: { opacity: 1, y: 0 },
-	exit: { opacity: 0, y: -20 },
 };
 
 export const AnimatedPage = ({ children }: Props) => {
+	const reduceMotion = useReducedMotion();
 	return (
-		<m.div variants={animations} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.3 }}>
+		<m.div
+			variants={reduceMotion ? undefined : animations}
+			initial={reduceMotion ? false : "initial"}
+			animate={reduceMotion ? false : "animate"}
+			transition={reduceMotion ? { duration: 0 } : { duration: 0.2 }}
+		>
 			{children}
 		</m.div>
 	);

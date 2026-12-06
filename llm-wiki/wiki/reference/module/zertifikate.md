@@ -27,6 +27,7 @@ ShieldPM automatisiert die Zertifikatsverwaltung über Let's Encrypt (ACME) und 
 ## Sicherheits- und Lebenszyklusregeln
 
 - API-Antworten enthalten vorhandene PEM-Dateien als boolesche Metadatenmarker. Private Schlüssel und DNS-Zugangsdaten werden dort und in Zertifikats-Auditdaten nicht zurückgegeben. Expandierte Proxy-Hosts werden ebenfalls von Verbindungsgeheimnissen bereinigt.
+- `meta.certificate_key` und `meta.dns_provider_credentials` (sowie camelCase-Aliase) liegen in der Datenbank als `v2`-Ciphertext; Zertifikatstext, Intermediate und andere Metadaten bleiben lesbar. Bestehender Klartext wird beim nächsten Schreiben oder per Backfill-Lauf verschlüsselt. ACME-, Datei- und Download-Pfade erhalten die entschlüsselten Werte über die Modellschicht ([ADR](../../decisions/2026-12-06-verschluesselung-json-secrets.md)).
 - Der berechtigte Zertifikatsdownload liefert weiterhin die erforderlichen Dateien; temporäre ZIPs werden mit Modus `0600` erstellt und nach dem Download gelöscht.
 - Client-Zertifikatsausstellung verlangt `certificates:create`; jeder Auftrag nutzt ein eigenes temporäres Verzeichnis. Das öffentliche Root-CA-Zertifikat bleibt ohne Geheimnisse abrufbar.
 - Private Schlüssel werden mit Node.js Crypto im Speicher geprüft. Passwortgeschützte Schlüssel scheitern sofort; ein Upload prüft außerdem die Übereinstimmung zwischen Zertifikat und Schlüssel vor der Datenbankänderung.
@@ -34,6 +35,7 @@ ShieldPM automatisiert die Zertifikatsverwaltung über Let's Encrypt (ACME) und 
 - Custom-Uploads schreiben das vollständige Dateipaar zunächst in ein privates Staging-Verzeichnis. Austausch, Reload und Datenbankänderung laufen unter der gemeinsamen Nginx-Konfigurationssperre; scheitert die Aktivierung, wird das vorige Dateipaar wiederhergestellt. Die Datenbank wird erst nach erfolgreichem Reload aktualisiert. Backup-Bereinigungsfehler werden protokolliert, ohne eine bereits erfolgreiche Aktivierung rückgängig zu machen.
 - Upload, manuelle Erneuerung und Löschen desselben Zertifikats schließen sich gegenseitig aus. Ein Zertifikatsprovider kann nach Erstellung nicht gewechselt werden, weil damit andere Dateipfade und ein anderer Lebenszyklus verbunden wären.
 - IDs werden vollständig als positive sichere Ganzzahlen geprüft; Werte wie `1abc` werden nicht mehr als Zertifikat 1 interpretiert. Mehrere Upload-Dateien für dasselbe PEM-Feld liefern einen Validierungsfehler.
+- Zertifikats- und Avatar-Multipart-Requests begrenzen Dateigröße, Dateianzahl, Feldanzahl, Parts und Feldgröße. Ein zusätzlicher Parser-Platz lässt die Route eine Überschreitung als 400 ablehnen, statt die Anfrage still zu kürzen. `/certificates/validate` verlangt `certificates:create` vor dem Einlesen des Bodys; Upload und Avatar prüfen ihre Berechtigung ebenfalls vor dem Parsen.
 - Für Zertifikatszuordnungen eines Hosts sind `0` und die ältere Zeichenkette `"0"` die ausdrückliche Auswahl
   „kein Zertifikat“. Die gemeinsame Host-Referenzprüfung lädt dafür kein Zertifikat 0; die SSL-/HSTS-Bereinigung
   normalisiert die Auswahl auf die Zahl 0 und deaktiviert erzwungenes SSL sowie beide HSTS-Schalter. Positive

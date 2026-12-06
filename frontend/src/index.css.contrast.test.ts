@@ -68,3 +68,52 @@ describe("destructive colour tokens", () => {
 		expect(css).toMatch(/\.text-destructive\s*\{\s*color:\s*hsl\(var\(--destructive-text\)\);/);
 	});
 });
+
+describe("semantic status colour tokens", () => {
+	it.each([
+		["light", ":root {"],
+		["dark", ".dark {"],
+	])("keep success and warning text readable in %s mode", (_label, selector) => {
+		const source = block(selector);
+		expect(contrast("--success-text", "--background", source)).toBeGreaterThanOrEqual(4.5);
+		expect(contrast("--warning-text", "--background", source)).toBeGreaterThanOrEqual(4.5);
+	});
+
+	it.each([
+		["light", ":root {"],
+		["dark", ".dark {"],
+	])("keep the success and warning badge labels readable in %s mode", (_label, selector) => {
+		const source = block(selector);
+		expect(contrast("--success-foreground", "--success", source)).toBeGreaterThanOrEqual(4.5);
+		expect(contrast("--warning-foreground", "--warning", source)).toBeGreaterThanOrEqual(4.5);
+	});
+
+	it.each([
+		["light", ":root {", ":root"],
+		["dark", ".dark {", ".dark"],
+	])("keeps muted tab text at WCAG AA on the tab surface in %s mode", (_label, selector) => {
+		const source = block(selector);
+		expect(contrast("--muted-foreground", "--muted", source)).toBeGreaterThanOrEqual(4.5);
+	});
+
+	it("uses the semantic badge variants instead of raw fill colours", () => {
+		const badge = readFileSync(resolve(process.cwd(), "src/components/ui/badge.tsx"), "utf8");
+		expect(badge).toContain("bg-success text-success-foreground");
+		expect(badge).toContain("bg-warning text-warning-foreground");
+		expect(badge).not.toMatch(/bg-(green|yellow)-500/);
+	});
+
+	it("keeps the brand action button on an AA background", () => {
+		const button = readFileSync(resolve(process.cwd(), "src/components/ui/button.tsx"), "utf8");
+		expect(button).toContain('brand: "bg-lime-700 text-white hover:bg-lime-800"');
+	});
+});
+
+describe("reduced motion", () => {
+	it("stops infinite and transitional animation when the user asks for it", () => {
+		expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+		expect(css).toMatch(/\.animate-breathing\s*\{\s*animation:\s*none\s*!important;/);
+		expect(css).toMatch(/animation-duration:\s*0\.01ms\s*!important/);
+		expect(css).toMatch(/animation-iteration-count:\s*1\s*!important/);
+	});
+});

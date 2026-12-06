@@ -42,7 +42,6 @@
     "objection": "4.4.4",
     "openid-client": "^6.9.1",
     "otplib": "^13.6.0",
-    "path": "0.12.7",
     "pg": "^8.23.1",
     "proxy-agent": "8.0.3",
     "punycode.js": "2.3.1",
@@ -57,11 +56,10 @@
     "ws": "^8.23.0"
   },
   "resolutions": {
-    "**/get-uri/basic-ftp": "6.2.2",
     "@duosecurity/duo_universal/axios": "1.20.0",
     "ajv/fast-uri": "3.1.9",
     "archiver/**/brace-expansion": "5.0.12",
-    "archiver/**/minimatch": "11.0.4",
+    "archiver/**/minimatch": "11.0.10",
     "dockerode/@grpc/grpc-js": "1.14.5",
     "express/**/qs": "6.16.1",
     "express/proxy-addr": "2.0.8",
@@ -85,6 +83,9 @@
   },
   "scripts": {
     "dev": "node index-dev.js",
-    "test": "vitest"
+    "lint": "biome check --error-on-warnings .",
+    "test": "vitest",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "typecheck:strict": "node node_modules/typescript/bin/tsc -p tsconfig.strict.json"
   }
 }

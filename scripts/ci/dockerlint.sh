@@ -8,7 +8,11 @@ file_list=$(mktemp)
 trap 'rm -f -- "$file_list"' EXIT
 
 # A temporary list preserves both unusual filenames and find's exit status.
-find . -type f -name '*Dockerfile*' -print0 > "$file_list"
+# Installed dependencies may ship third-party Dockerfiles; only repository
+# Dockerfiles belong to this gate.
+find . \
+    \( -path './.git' -o -path '*/node_modules' -o -path '*/coverage' -o -path '*/dist' \) -prune -o \
+    -type f -name '*Dockerfile*' -print0 > "$file_list"
 found=false
 result=0
 while IFS= read -r -d '' file; do

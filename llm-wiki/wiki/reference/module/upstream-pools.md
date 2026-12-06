@@ -54,6 +54,12 @@ Jeweils höchstens vier kurzlebige Verbindungen laufen gleichzeitig; ein Versuch
 Sekunden. Eine gemeinsame, fünf Sekunden gültige Promise verhindert doppelte Abfragen desselben
 aktuellen Pools. Der Cache ist auf 100 Hosts begrenzt; die Route begrenzt manuelle Aufrufe zusätzlich.
 
+Vor jedem Speichern prüft `validateUpstreamPoolPolicy` jedes Ziel, `host_header` und
+`tls_server_name` mit dem Zugriffskontext des Schreibers. Nicht-Admins dürfen nur öffentliche
+Adressen hinterlegen; Admins behalten private Ziele. Die Statusabfrage und der manuelle
+Monitor-Check wiederholen diese Prüfung vor dem TCP-Connect, sodass eine ältere private Poolzeile
+für Delegierte keinen Port-Scan mehr auslöst.
+
 Diese TCP-Momentaufnahme weist eine annehmbare Verbindung nach, keine funktionierende Anwendung,
 keine korrekte HTTPS-Vertrauenskette und nicht Nginx' internen passiven Fehlerzustand. Ein geänderter
 Formularentwurf zeigt keine alte Messung eines anderen Hosts/Ports unter derselben Ziel-ID an.

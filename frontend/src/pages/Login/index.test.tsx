@@ -185,6 +185,30 @@ describe("Login", () => {
 		expect(await screen.findByText("login.two-factor.description")).toBeInTheDocument();
 	});
 
+	it("links validation errors to the login fields programmatically", async () => {
+		render(<Login />);
+
+		fireEvent.change(screen.getByLabelText("email-address"), { target: { value: "not-an-email" } });
+		fireEvent.change(screen.getByLabelText("password"), { target: { value: "short" } });
+		fireEvent.click(screen.getByRole("button", { name: "sign-in" }));
+
+		const email = screen.getByLabelText("email-address");
+		const password = screen.getByLabelText("password");
+		await waitFor(() => expect(email).toHaveAttribute("aria-invalid", "true"));
+		expect(email).toHaveAttribute("aria-describedby", "email-error");
+		expect(password).toHaveAttribute("aria-invalid", "true");
+		expect(password).toHaveAttribute("aria-describedby", "password-error");
+
+		const emailError = document.getElementById("email-error");
+		const passwordError = document.getElementById("password-error");
+		expect(emailError).toHaveAttribute("role", "alert");
+		expect(emailError).toHaveTextContent("error.invalid-email");
+		expect(passwordError).toHaveAttribute("role", "alert");
+		expect(passwordError).toHaveTextContent("error.min-character-length");
+		expect(email).toBeRequired();
+		expect(password).toBeRequired();
+	});
+
 	it("uses a localized title for rejected password logins", async () => {
 		mocks.login.mockRejectedValue(new Error("Invalid email or password"));
 

@@ -29,7 +29,7 @@ export function TrueFalseFormatter({ value, trueLabel = "enabled", falseLabel = 
 			<span
 				className={cn(
 					"mr-1.5 h-2 w-2 rounded-full",
-					value ? "bg-green-600 dark:bg-green-400 animate-breathing" : "bg-white",
+					value ? "bg-green-600 dark:bg-green-400 animate-breathing motion-reduce:animate-none" : "bg-white",
 				)}
 			/>
 			<T id={value ? trueLabel : falseLabel} />

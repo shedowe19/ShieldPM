@@ -6,7 +6,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import punycode from "punycode.js";
 import errs from "../lib/error.js";
-import { normalizeCachePolicy, normalizeUpstreamPool } from "../lib/host-traffic-policy.js";
+import { normalizeCachePolicy, normalizeUpstreamPool, validateUpstreamPoolPolicy } from "../lib/host-traffic-policy.js";
 import { getPoolObservations } from "../lib/upstream-pool-observations.js";
 import { nginx as logger } from "../logger.js";
 
@@ -266,6 +266,11 @@ const service = {
 		const host = await authorizedHost(access, id);
 		const pool = normalizeUpstreamPool(host.meta?.upstream_pool, host);
 		if (!pool?.enabled) return { enabled: false, targets: [], checked_at: null, observation: "tcp" };
+		// Status checks perform live TCP connects; a delegated user must never be
+		// able to reuse a legacy host row to scan internal services.
+		await validateUpstreamPoolPolicy(pool, {
+			allowPrivate: typeof access?.isAdmin === "function" && (await access.isAdmin()),
+		});
 		const key = `${id}:${JSON.stringify(pool.targets)}`;
 		let entry = probes.get(id);
 		if (!entry || entry.key !== key || entry.expires < Date.now()) {

@@ -1574,6 +1574,7 @@ const internalGitOps = {
 														if (transaction) currentQuery.forUpdate();
 														const current = await currentQuery;
 														await prepareProxyHostPolicies(
+															access,
 															itemData,
 															current || {},
 															requestedProxyMeta,

@@ -42,6 +42,46 @@ nicht überschrieben wird. Das verhindert keine konkurrierenden Änderungen nach
 `frontend/src/modals/HostModal.fresh-data.test.tsx` prüft diese Übergänge mit den tatsächlichen Query-Hooks
 und Formik-Dialogen; die API-Antworten werden dabei simuliert.
 
+## Sicherheitsgrenzen für Host-Eingaben
+
+- `maintenance_start` und `maintenance_end` akzeptieren nur `null` sowie SQL-Datetime
+  (`YYYY-MM-DD HH:mm:ss`) oder ISO-8601 mit optionalen Sekundenbruchteilen und Zeitzone. Der
+  gemeinsame Validator prüft Länge und Kalenderdatum und lehnt Steuerzeichen, Quotes, Semikolon,
+  Raute und Backslash ab. Die Templates kodieren beide Werte zusätzlich als HTML-Zeichenreferenzen,
+  bevor sie in das einfach gequotete `sub_filter`-Argument gelangen. GitOps- und
+  Revisionsschreibpfade nutzen denselben Validator.
+- Upstream-Pools prüfen jedes Ziel, `host_header` und `tls_server_name` mit derselben
+  Private-/Reserved-Grenze wie `forward_host`. Nicht-Admins dürfen nur öffentliche Ziele speichern;
+  Admins behalten private Ziele. Die Pool-Statusabfrage und ein manueller Monitor-Check validieren
+  vor jedem TCP-Connect erneut, damit ein delegierter Nutzer keinen Port-Scan auslösen kann.
+- `adv_limit_req_unit` akzeptiert serverseitig nur `s`, `m` oder `null`; derselbe
+  Vertrag gilt für API-Schema, AI-Tool-Schema, GitOps-Import und Revision-Restore. Die
+  Templates serialisieren Einheit und numerische Rate/Burst als Lua-Daten (`luaString`,
+  `plus: 0`), sodass auch eine alte oder out-of-band geschriebene Row keinen Lua-Code
+  einschleusen kann.
+- Regressionen: `backend/test/lib/maintenance-validation.spec.js`,
+  `backend/test/internal/upstream-pool-access.spec.js`,
+  `backend/test/routes/multipart-upload-limits.spec.js`,
+  `backend/test/internal/host-template-injection.spec.js` und
+  `backend/test/internal/ai-tool-security.spec.js`.
+
+## Private-Upstream-Grenze für Delegierte
+
+- `validateUpstreamHost` löst öffentliche Hostnamen für Nicht-Admins mit `dns.lookup({all:true})`
+  auf und prüft jede Antwort gegen Loopback, Private, Link-Local, Reserved, CGNAT, Multicast und
+  Metadata. Schlägt die Auflösung fehl oder ist eine Antwort intern, wird der Schreibvorgang
+  abgelehnt. Beim Rendern wird die erste validierte öffentliche Adresse in `proxy_pass` gepinnt;
+  `Host` und TLS-SNI bleiben der ursprüngliche Name. Ein späterer DNS-Wechsel kann dadurch nicht
+  auf ein privates Ziel zeigen. Beim Start werden bestehende delegierte Configs einmal neu
+  gerendert; scheitert die Prüfung, wird die Config quarantänisiert und ein Audit-Event
+  geschrieben.
+- Legacy-IPv4-Formen wie `127.1`, `0177.0.0.1`, `0x7f.0.0.1` und rein numerische Ganzzahlen
+  werden vor der Namensprüfung abgelehnt, weil `getaddrinfo` sie weiterhin als Loopback auflöst.
+- Dieselbe Grenze gilt für `forward_host`, Custom-Locations und Streams. Administratoren behalten
+  private Ziele; IPv6-Literale werden nicht gelockert.
+- Regressionen: `backend/test/lib/upstream-ssrf.spec.js`,
+  `backend/test/lib/host-input.spec.js`.
+
 ## Konfigurationsvorschau vor dem Speichern
 
 Das Erstellen und Bearbeiten bietet über `ProxyHostConfigPreview.tsx` eine Vorschau der aktuellen Formulardaten.

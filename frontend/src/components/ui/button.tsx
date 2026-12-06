@@ -9,6 +9,7 @@ const buttonVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-primary text-primary-foreground hover:bg-primary/90",
+				brand: "bg-lime-700 text-white hover:bg-lime-800",
 				destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
 				outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
 				secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -33,7 +34,7 @@ export interface ButtonProps
 	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
 		VariantProps<typeof buttonVariants> {
 	asChild?: boolean;
-	variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null;
+	variant?: "default" | "brand" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null;
 	size?: "default" | "sm" | "lg" | "icon" | null;
 }
 

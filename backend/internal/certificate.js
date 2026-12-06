@@ -1,6 +1,6 @@
 import { createPrivateKey, randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs";
-import path from "path";
+import path from "node:path";
 import { ZipArchive } from "archiver";
 import dayjs from "dayjs";
 import _ from "lodash";
@@ -23,7 +23,7 @@ import internalNginx from "./nginx.js";
 import internalPki from "./pki.js";
 
 const omissions = () => {
-	return ["is_deleted", "owner.is_deleted", "meta.dns_provider_credentials"];
+	return ["is_deleted", "owner.is_deleted", "meta.dns_provider_credentials", "meta.dnsProviderCredentials"];
 };
 
 const certificateOperations = new Set();
@@ -1019,6 +1019,7 @@ const internalCertificate = {
 	cleanMeta: (meta, remove) => {
 		const clean = { ...meta };
 		delete clean.dns_provider_credentials;
+		delete clean.dnsProviderCredentials;
 		internalCertificate.allowedSslFiles.map((key) => {
 			if (typeof clean[key] !== "undefined" && clean[key]) {
 				if (remove) {
@@ -1029,6 +1030,13 @@ const internalCertificate = {
 			}
 			return true;
 		});
+		// Older GitOps exports may use the camelCase spelling of a private key.
+		for (const key of ["certificateKey"]) {
+			if (typeof clean[key] !== "undefined" && clean[key]) {
+				if (remove) delete clean[key];
+				else clean[key] = true;
+			}
+		}
 		return clean;
 	},
 

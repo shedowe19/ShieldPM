@@ -19,6 +19,7 @@ import { isDestructiveTestMode } from "../lib/config.js";
 import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
 import userIdFromMe from "../lib/express/user-id-from-me.js";
+import { AVATAR_UPLOAD_LIMITS, assertUploadedFileCount } from "../lib/upload-limits.js";
 import apiValidator from "../lib/validator/api.js";
 import validator from "../lib/validator/index.js";
 import { debug, express as logger } from "../logger.js";
@@ -35,12 +36,20 @@ const loginAsRateLimiter = rateLimit({
 });
 
 const avatarUpload = fileUpload({
-	limits: {
-		fileSize: 2 * 1024 * 1024,
-	},
+	limits: AVATAR_UPLOAD_LIMITS,
 	abortOnLimit: true,
 	useTempFiles: false,
 });
+
+/** Authorize before express-fileupload buffers the request body. */
+const authorizeAvatar = async (req, res, next) => {
+	try {
+		await res.locals.access.can("users:update", req.params.user_id);
+		next();
+	} catch (error) {
+		next(error);
+	}
+};
 
 const router = express.Router({
 	caseSensitive: true,
@@ -249,10 +258,11 @@ router
 	})
 	.all(jwtdecode())
 	.all(userIdFromMe)
-	.post(avatarUpload, async (req, res) => {
+	.post(authorizeAvatar, avatarUpload, async (req, res) => {
 		if (!req.files || Object.keys(req.files).length === 0) {
 			throw new errs.ValidationError("No files were uploaded.");
 		}
+		assertUploadedFileCount(req.files, 1, "Avatar upload");
 
 		const result = await internalUser.uploadAvatar(res.locals.access, {
 			id: req.params.user_id,

@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { type AnalyticsSummary, getAnalyticsSeries, getAnalyticsSummary, type TimeSeriesPoint } from "src/api/backend";
 import { getPollingInterval, isPollingAllowed } from "src/hooks/pollingPolicy";
+import { downsampleSeries } from "./analytics-series";
 
 type ChartSeriesPoint = TimeSeriesPoint & { timeDisplay: string };
 
@@ -55,7 +56,7 @@ export const useAnalyticsData = (selectedHostId: string, range: string) => {
 				setSummary(summaryData);
 				setError(null);
 				setSeries(
-					seriesData.map((point) => ({
+					downsampleSeries(seriesData, range).map((point) => ({
 						...point,
 						timeDisplay: formatSeriesTime(point.timestamp, range),
 					})),
@@ -75,7 +76,7 @@ export const useAnalyticsData = (selectedHostId: string, range: string) => {
 		const scheduleNextFetch = (failureCount: number) => {
 			clearScheduledFetch();
 			const interval = getPollingInterval({
-				baseIntervalMs: ["7d", "30d"].includes(range) ? 60_000 : 10_000,
+				baseIntervalMs: ["7d", "30d"].includes(range) ? 60_000 : 30_000,
 				failureCount,
 				isDocumentVisible: document.visibilityState === "visible",
 				isOnline: navigator.onLine,

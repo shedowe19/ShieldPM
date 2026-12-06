@@ -224,7 +224,7 @@ export function Sidebar() {
 	return (
 		<AiChatLauncher>
 			{/* Mobile Trigger */}
-			<div className="lg:hidden p-4 border-b flex items-center gap-4 bg-background">
+			<nav className="lg:hidden p-4 border-b flex items-center gap-4 bg-background">
 				<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
 					<SheetTrigger asChild>
 						<Button variant="ghost" size="icon">
@@ -257,17 +257,17 @@ export function Sidebar() {
 				</Sheet>
 				<div className="flex-1">
 					<Link to="/" className="flex items-center gap-2 font-semibold">
-						<img src="/images/logo-no-text.svg" alt="ShieldPM" className="h-6 w-6" />
+						<img src="/images/logo-no-text.svg" alt="" className="h-6 w-6" />
 						<span className="text-lg">ShieldPM</span>
 					</Link>
 				</div>
-			</div>
+			</nav>
 
 			{/* Desktop Sidebar */}
-			<div className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[240px] bg-slate-950 text-slate-100 border-r border-slate-800 z-40">
+			<aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[240px] bg-slate-950 text-slate-100 border-r border-slate-800 z-40">
 				<div className="p-6">
 					<Link to="/" className="flex items-center gap-2 font-semibold">
-						<img src="/images/logo-no-text.svg" alt="ShieldPM" className="h-8 w-8" />
+						<img src="/images/logo-no-text.svg" alt="" className="h-8 w-8" />
 						<span className="text-xl">ShieldPM</span>
 					</Link>
 				</div>
@@ -281,7 +281,7 @@ export function Sidebar() {
 						</div>
 					</nav>
 				</ScrollArea>
-			</div>
+			</aside>
 		</AiChatLauncher>
 	);
 }

@@ -32,6 +32,15 @@ Der AI-Agent ermöglicht natürlichsprachliche Interaktion mit ShieldPM — sowo
 
 Der AI-Agent kann Aktionen im System ausführen (Tool-Calling). Die verfügbaren Tools sind in `tools.js` definiert (z. B. Hosts erstellen, Zertifikate erneuern, IP-Ranges aktualisieren, Status abfragen).
 
+### Schemavertrag
+
+Jeder Tool-Call wird vor dem Serviceaufruf gegen das veröffentlichte JSON-Schema validiert; unbekannte
+Felder sind abgelehnt (`additionalProperties: false`). Die Proxy-Host-Tools `create_proxy_host` und
+`update_proxy_host` deklarieren `adv_limit_req_unit` als `["string", "null"]` mit
+`enum: ["s", "m", null]`. Ein Injection-Payload wird deshalb bereits vom Executor mit einem
+`ValidationError` abgelehnt, bevor `internalProxyHost` aufgerufen wird. Der Host-Service prüft denselben
+Vertrag erneut, sodass auch GitOps- und Revisionspfade nur `s`, `m` oder `null` speichern können.
+
 ### Globale Systemaktionen
 
 Die globalen Tools `test_nginx_config`, `force_nginx_reload` und `renew_ip_ranges` werden nur bei erfolgreicher
@@ -102,6 +111,7 @@ fehlgeschlagenen Chunk-Import und die weiterhin verfügbare Anwendung ab.
 - `@google/generative-ai` — Gemini-SDK
 - HTTP-Client für Ollama und OpenAI-kompatible APIs
 - `internal/setting.js` — speichert Provider-Konfiguration (Provider, Model, API-Key, Base-URL)
+- `internal/ai.js` — `GET /api/ai/config` liefert im Feld `api_key` nur die Maske `********` und `api_key_configured`; der entschlüsselte Schlüssel bleibt serverseitig für Provider-Aufrufe. `setConfig` gibt die maskierte Projektion zurück, und ein Modell-Refresh mit der Maske löst den gespeicherten Schlüssel intern auf.
 - `internal/chat.js`, `lib/access.js` und `lib/config.js` — kurzlebiges Zugriffsobjekt für berechtigte Telegram-Nachrichten
 - `internal/audit-log.js` — Protokollierung durch einzelne Fachservices, sofern die jeweilige Aktion einen Audit-Eintrag schreibt. Die Audit-Tabelle hat keine eigene KI-Kennzeichnung; `access.is_ai` wird dort derzeit nicht gespeichert.
 - Aufgerufen von `routes/ai.js` und `internal/chat.js` (ChatOps)

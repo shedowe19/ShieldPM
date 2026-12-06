@@ -58,7 +58,11 @@ Dokumentation des Test-Setups und der Test-Strategien.
   bricht bei nicht explizit hinterlegten Endpunkten ab; WebSocket-Verbindungen werden unmittelbar geschlossen. Die
   zustandsbehafteten Fixture-Daten sind synthetisch (`*.e2e.test`) und sichern Anmeldung mit Fokus, den Not-Found-Fallback,
   Skip-Link und Hauptinhalt-Fokus, den Top-Proxy-Host-Link zum 24-Stunden-Analytics-Zeitraum, den Dashboard-Notiz-
-  Speichervertrag sowie einen Axe-Scan ohne Farbkontrastregel ab.
+  Speichervertrag sowie einen Axe-Dokumentlauf mit aktivem Farbkontrast ab.
+- `frontend/e2e/a11y-gate.spec.ts` ist der WCAG-2.2-AA-Release-Gate. Er scannt `document` (inklusive Portale, Dialoge,
+  Toasts, Sidebar und Header) mit `color-contrast` auf Login, Setup, Dashboard und im Proxy-Host-Dialog samt aller Tabs,
+  prüft Light/Dark/Mobile, verknüpfte Formfehler und reduzierte Bewegung und blockiert `serious`/`critical`. Der Gate läuft
+  ohne Retries; lokal `yarn test:e2e:a11y`.
 - Die bei einem Playwright-Lauf erzeugten Artefakte unter `frontend/test-results/` sind lokal und werden nicht versioniert;
   damit bleibt der Worktree auch nach einem fehlgeschlagenen Browser-Smoke frei von Testausgaben.
 
@@ -201,6 +205,20 @@ begrenzen deshalb ihre Vorbereitung auf den tatsächlichen Prüfgegenstand:
 Die regulären Testzeitlimits und die Produktionsimplementierungen bleiben unverändert. Die übrigen Relay-Tests
 prüfen weiterhin das Anlegen und dauerhafte Schreiben von Upload-Sitzungen.
 
+### PGlite-Hooks und Backend-Parallelität
+
+Die Backend-Suite startet PGlite in-process und führt je Testdatei echte Migrationen aus. Ohne explizite Grenzen
+galten Vitests Defaults von 10 Sekunden für Hooks und 5 Sekunden für Tests; unter der Datei-Parallelität des
+Quality-Jobs rissen `access-list-activation`, `host-revisions` und `sixth-nginx-current-state` diese Grenzen.
+`backend/vitest.config.js` setzt deshalb `hookTimeout: 30_000`, `testTimeout: 15_000` und `maxWorkers: 4`.
+Die drei genannten PGlite-`beforeAll`-Hooks tragen zusätzlich ein explizites 30-Sekunden-Limit. Der
+CI-Befehl `yarn test --run --coverage` bleibt unverändert; die Konfiguration begrenzt die Parallelität auch
+auf größeren Entwicklungsrechnern. Coverage-Schwellen, Skip-Listen und Testauswahl wurden nicht angepasst.
+
+Abnahme ist der dreimalige Lauf desselben Befehls: 3/3 grün am 2026-12-06, jeweils 3.010 bestandene und
+58 übersprungene Tests. Höhere Grenzen sind ausdrücklich kein Retry-Ersatz; wiederholte Überschreitungen
+erfordern eine Ursachenanalyse.
+
 ## Sicherheitsnachprüfung vom 27. Oktober 2026
 
 Die [Paketnachprüfung](../architektur/externe-abhaengigkeiten.md#sicherheitsnachprüfung-vom-27-oktober-2026)
@@ -263,9 +281,17 @@ bleiben unverändert; ihre Audits melden ebenfalls null Befunde.
 Biome wird für Linting und Formatting eingesetzt:
 
 ```bash
-npx biome check .           # Prüfen
-npx biome check --write .   # Auto-Fix
+npx biome check --error-on-warnings .   # CI-Gate, vollständiger Baum
+npx biome check --write .               # Auto-Fix
 ```
+
+Die CI prüft beide Pakete vollständig und blockiert auch Warnungen. Die
+Konfigurationen unter `backend/biome.json` und `frontend/biome.json` nutzen
+Schema 2.6.8 und `preset: recommended`. Coverage-Schwellen stehen in
+`backend/vitest.config.js` und `frontend/vite.config.ts`; sie kombinieren
+globale Mindestwerte mit Verzeichnis- und Seiten-Globs. Die Dashboard-Seite
+und ihre Widgets haben eigene Tests für Laden, Fehler, Leerzustand und
+Löschaktionen.
 
 ### TScanner-Regressionen
 

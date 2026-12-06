@@ -35,6 +35,11 @@ const ciphertextPattern = /^(?:[a-f0-9]{2})*$/;
 const tagPattern = /^[a-f0-9]{32}$/;
 const keyIdPattern = /^[a-f0-9]{16}$/;
 
+/**
+ * @param {unknown} raw
+ * @param {string} source
+ * @returns {Buffer}
+ */
 const parseKey = (raw, source) => {
 	const value = typeof raw === "string" ? raw.trim().toLowerCase() : "";
 	if (!keyPattern.test(value)) {
@@ -43,6 +48,10 @@ const parseKey = (raw, source) => {
 	return Buffer.from(value, "hex");
 };
 
+/**
+ * @param {Buffer} key
+ * @returns {string}
+ */
 const keyIdFor = (key) => crypto.createHash("sha256").update(key).digest("hex").slice(0, keyIdLength);
 
 const activeKey = parseKey(getEncryptionKey(), "The ShieldPM encryption key");
@@ -58,6 +67,13 @@ for (const key of [activeKey, ...previousKeys]) {
 	keyRing.set(keyIdFor(key), key);
 }
 
+/**
+ * @param {Buffer} key
+ * @param {string} ivHex
+ * @param {string} encryptedHex
+ * @param {string} tagHex
+ * @returns {string}
+ */
 const decryptWithKey = (key, ivHex, encryptedHex, tagHex) => {
 	const decipher = crypto.createDecipheriv(algorithm, key, Buffer.from(ivHex, "hex"), { authTagLength: 16 });
 	decipher.setAuthTag(Buffer.from(tagHex, "hex"));
@@ -66,9 +82,17 @@ const decryptWithKey = (key, ivHex, encryptedHex, tagHex) => {
 	return decrypted;
 };
 
+/**
+ * @param {string[]} parts
+ * @returns {boolean}
+ */
 const isLegacyEnvelope = (parts) =>
 	parts.length === 3 && ivPattern.test(parts[0]) && ciphertextPattern.test(parts[1]) && tagPattern.test(parts[2]);
 
+/**
+ * @param {unknown} text
+ * @returns {string}
+ */
 export const encrypt = (text) => {
 	if (typeof text !== "string") {
 		throw new Error("Invalid plaintext format");
@@ -81,6 +105,10 @@ export const encrypt = (text) => {
 	return `${envelopeVersion}:${activeKeyId}:${iv.toString("hex")}:${encrypted}:${authTag}`;
 };
 
+/**
+ * @param {unknown} text
+ * @returns {string}
+ */
 export const decrypt = (text) => {
 	if (typeof text !== "string") {
 		throw new Error("Invalid encrypted text format");
@@ -105,6 +133,7 @@ export const decrypt = (text) => {
 	}
 
 	if (isLegacyEnvelope(parts)) {
+		/** @type {unknown} */
 		let lastError = null;
 		for (const key of keyRing.values()) {
 			try {
@@ -122,6 +151,8 @@ export const decrypt = (text) => {
 /**
  * Returns whether a string is a ShieldPM ciphertext envelope, without trying
  * to decrypt it. Used by the rotation command and by lazy re-encryption.
+ * @param {unknown} text
+ * @returns {text is string}
  */
 export const isEncrypted = (text) => {
 	if (typeof text !== "string") return false;
@@ -141,6 +172,8 @@ export const isEncrypted = (text) => {
  * True when a value is readable but not encrypted with the active key.
  * Plaintext is deliberately reported as false: the rotation command only
  * touches values that already use the encryption envelope.
+ * @param {unknown} text
+ * @returns {boolean}
  */
 export const needsRotation = (text) => {
 	if (!isEncrypted(text)) return false;
@@ -149,4 +182,5 @@ export const needsRotation = (text) => {
 	return true;
 };
 
+/** @returns {string} */
 export const getActiveKeyId = () => activeKeyId;

@@ -45,6 +45,24 @@ Access-Lists können an Proxy-Hosts gebunden werden, um den Zugriff einzuschrän
 - Die ausgelagerte Formularvalidierung behält die bisherige Prüfungsreihenfolge und die bestehenden Fehlermeldungen für
   leere Listen, unvollständige SSO- und mTLS-Konfigurationen sowie doppelte Benutzernamen bei.
 
+## Listenübersicht und Pagination
+
+`GET /api/nginx/access-lists` liefert ohne `page`/`limit` weiterhin das bisherige
+Array. Sobald einer der Parameter gesetzt ist, antwortet der Endpunkt mit
+`{ items, pagination: { limit, page, totalItems, totalPages } }`. `limit`
+defaultet auf 50, ist auf 100 begrenzt, und die Sortierung ist stabil nach Name
+und ID. `query` sucht serverseitig im Namen; Sichtbarkeit und Suche gelten auch
+für `totalItems`.
+
+Jede Listenzeile enthält `proxy_host_count`, `auth_count` und `client_count`.
+Die Zähler kommen aus korrelierten Subqueries und benötigen keine
+`items`-/`clients`-Expansion; die Indizes aus
+`20261206092000_add_access_list_id_indexes` tragen sie. Die Access-Tabelle und
+der Access-Selector nutzen die Zähler; die Tabelle lädt nur noch `owner` und
+zeigt Seiteninformationen. Regressionen: `access-list-pagination.spec.js`,
+`access-lists-route-pagination.spec.js`, `access-list-pagination-contract.spec.js`,
+`access-list-id-indexes.spec.js` und `TableWrapper.pagination.test.tsx`.
+
 ## Abhängigkeiten
 
 - `internal/nginx.js` — Config-Generierung
@@ -63,6 +81,7 @@ Siehe zentrale Sammelseite [Offene Fragen](../offene-fragen.md).
 - Benutzernamen müssen eindeutig sein und dürfen weder Doppelpunkte, Zeilenumbrüche noch Nullbytes enthalten. Clientregeln akzeptieren ausschließlich `allow` oder `deny` mit IPv4, IPv6, gültigem CIDR-Präfix oder `all`.
 - IPv4-mapped-IPv6-Regeln werden beim Rendern in IPv4-Regeln übersetzt, damit sie dieselben Clients treffen wie ihre IPv4-Entsprechung. Bei CIDRs ab `/96` wird das Präfix um 96 verringert. Dies berücksichtigt auch vorhandene Listen; native IPv4-/IPv6-Adressen und `all` bleiben unverändert. Mapped-Präfixe unter `/96` werden abgelehnt, weil sie zusätzlich andere IPv6-Netze umfassen und nicht als einzelne IPv4-Regel darstellbar sind.
 - Audit-Metadaten enthalten keine OAuth2-Client-Secrets, OAuth2-Cookie-Secrets oder OIDC-Client-Secrets. Die eigentliche Konfiguration behält diese Werte. Passwort-Hinweise haben eine feste Länge und verraten weder Anfangszeichen noch Passwortlänge.
+- In der Datenbank liegen die drei SSO-Secrets (inklusive camelCase-Aliase) als `v2`-Ciphertext im `meta`-JSON; nicht-geheime Metadaten bleiben lesbar. Öffentliche Antworten maskieren sie unverändert. Bestehender Klartext wird beim nächsten Schreiben oder per Backfill-Lauf verschlüsselt ([ADR](../../decisions/2026-12-06-verschluesselung-json-secrets.md)).
 
 Regressionstest: `backend/test/internal/access-list.spec.js` prüft reale Service-Aufrufe einschließlich Schreibreihenfolge, Rollback, mTLS, Geheimnisbereinigung und Eingabevalidierung.
 

@@ -72,23 +72,23 @@ describe("structured traffic policy", () => {
 		expect(rendered).not.toContain("dofile");
 		expect(legacy).toEqual(before);
 	});
-	it("preserves unrelated metadata and seeds the prior WAF choice once", () => {
+	it("preserves unrelated metadata and seeds the prior WAF choice once", async () => {
 		const previous = host({
 			caching_enabled: true,
 			meta: { unknown: { keep: 42 }, ip_firewall: { enabled: true } },
 		});
 		const update = { meta: { cache_policy: { enabled: false } } };
-		validateHostTrafficPolicy(update, previous);
+		await validateHostTrafficPolicy(null, update, previous);
 		expect(update.meta).toMatchObject({
 			unknown: { keep: 42 },
 			ip_firewall: { enabled: true },
 			waf_ruleset: "crs",
 		});
 		const later = { caching_enabled: false, meta: { note: "new" } };
-		validateHostTrafficPolicy(later, { ...previous, meta: update.meta });
+		await validateHostTrafficPolicy(null, later, { ...previous, meta: update.meta });
 		expect(later.meta.waf_ruleset).toBe("crs");
 		const fresh = { forward_scheme: "http", meta: { extra: true } };
-		validateHostTrafficPolicy(fresh);
+		await validateHostTrafficPolicy(null, fresh);
 		expect(fresh.meta.waf_ruleset).toBe("crs");
 	});
 	it.each(["localhost;include x;", "user@host", "https://example.test", "127.0.0.1/path", "a\nb"])(
@@ -99,10 +99,22 @@ describe("structured traffic policy", () => {
 			).toThrow();
 		},
 	);
-	it("keeps unrelated keys in stored legacy JSON metadata during a partial policy update", () => {
+	it("keeps unrelated keys in stored legacy JSON metadata during a partial policy update", async () => {
 		const update = { meta: { cache_policy: { enabled: false } } };
-		validateHostTrafficPolicy(update, host({ meta: JSON.stringify({ retained: { nested: 7 }, tags: ["prod"] }) }));
+		await validateHostTrafficPolicy(
+			null,
+			update,
+			host({ meta: JSON.stringify({ retained: { nested: 7 }, tags: ["prod"] }) }),
+		);
 		expect(update.meta).toMatchObject({ retained: { nested: 7 }, tags: ["prod"] });
+	});
+	it("enforces the request-rate unit on GitOps and revision paths", async () => {
+		await expect(
+			validateHostTrafficPolicy(null, { adv_limit_req_unit: '"; os.execute("id"); --' }, host()),
+		).rejects.toThrow(/adv_limit_req_unit/);
+		for (const unit of ["s", "m", null]) {
+			await expect(validateHostTrafficPolicy(null, { adv_limit_req_unit: unit }, host())).resolves.toBeDefined();
+		}
 	});
 	it("renders unsaved pool/cache previews without writing files or requiring a database ID", async () => {
 		const source = host({ id: 0, meta: { upstream_pool: pool(), cache_policy: { enabled: true } } });

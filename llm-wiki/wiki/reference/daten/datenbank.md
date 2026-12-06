@@ -32,6 +32,40 @@ Datei: `backend/db.js`
 
 Die Datenbank wird beim Anwendungsstart initialisiert. Migrationen laufen automatisch.
 
+## SQLite-Verbindungsparameter
+
+Datei: `backend/lib/sqlite-pragmas.js`
+
+Jede better-sqlite3-Verbindung setzt `journal_mode=WAL`, `synchronous=NORMAL`
+und `wal_autocheckpoint=1000`. Der Pool bleibt bewusst bei einer Verbindung
+(`min=1`, `max=1`): better-sqlite3 arbeitet synchron, weitere Verbindungen
+erzeugen nur Schreibkonflikte. `busy_timeout=5000` bleibt der Treiber-Default
+und wird nicht verändert. Die Parameter werden auch auf eine aus einem Backup
+wiederhergestellte `default.json` angewandt.
+
+Schlägt WAL auf einem nicht dafür geeigneten Dateisystem fehl, startet die
+Anwendung mit dem bisherigen Rollback-Journal und `synchronous=FULL` weiter und
+protokolliert eine Warnung. `synchronous=NORMAL` verliert bei einem Stromausfall
+theoretisch die letzten Transaktionen; für die lokale `/data`-Ablage ist das der
+dokumentierte Kompromiss.
+
+Backups und Restore verwenden die SQLite-Online-Backup-API. Damit sind
+committete Frames aus `database.sqlite-wal` im Snapshot enthalten; die rohen
+Begleitdateien `-wal`/`-shm` werden weder archiviert noch als Instanzdateien
+mitgezählt. `backend/test/lib/instance-backup.spec.js` prüft einen Roundtrip mit
+ungelesenen WAL-Frames.
+
+## Audit-Retention
+
+`backend/internal/audit-log.js` speichert `created_on` auf SQLite als lokalen
+String `YYYY-MM-DD HH:mm:ss`. Die stündliche Retention vergleicht deshalb gegen
+einen in JavaScript berechneten lokalen String-Cutoff statt gegen
+`julianday(created_on)`: Nur so nutzt `idx_audit_log_created_on` eine
+Bereichssuche statt eines vollen Index-Scans. Gelöscht wird in 5.000er-Batches
+mit einem `setImmediate`-Yield zwischen den Batches, damit eine große
+Jahresbereinigung den synchronen SQLite-Event-Loop nicht am Stück blockiert.
+MySQL/PostgreSQL behalten ihre Intervall-Prädikate und dieselbe Batch-Schleife.
+
 ## Setup
 
 Datei: `backend/setup.js`

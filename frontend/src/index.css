@@ -19,7 +19,8 @@
         --secondary-foreground: 222.2 47.4% 11.2%;
 
         --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
+        /* 44% keeps text at >= 4.5:1 on both --muted and --background. */
+        --muted-foreground: 215.4 16.3% 44%;
 
         --accent: 210 40% 96.1%;
         --accent-foreground: 222.2 47.4% 11.2%;
@@ -28,6 +29,15 @@
         --destructive-foreground: 210 40% 98%;
         /* Text-only destructive colour with at least 4.5:1 on the light surface. */
         --destructive-text: 0 74% 42%;
+
+        /* Semantic status colours. Fill tokens reach 4.5:1 with their foreground;
+         * text tokens reach 4.5:1 on --background. */
+        --success: 142.1 71.4% 29.2%;
+        --success-foreground: 0 0% 100%;
+        --success-text: 142.1 71.4% 29.2%;
+        --warning: 26 90.5% 37.1%;
+        --warning-foreground: 0 0% 100%;
+        --warning-text: 26 90.5% 37.1%;
 
         --border: 214.3 31.8% 91.4%;
         --input: 214.3 31.8% 91.4%;
@@ -62,6 +72,13 @@
         --destructive-foreground: 210 40% 98%;
         /* Light red for destructive text on the dark surface (>= 4.5:1). */
         --destructive-text: 0 94% 82%;
+
+        --success: 142.1 71.4% 29.2%;
+        --success-foreground: 0 0% 100%;
+        --success-text: 141.9 79.1% 73.3%;
+        --warning: 26 90.5% 37.1%;
+        --warning-foreground: 0 0% 100%;
+        --warning-text: 45.9 96.7% 64.5%;
 
         --border: 217.2 32.6% 17.5%;
         --input: 217.2 32.6% 17.5%;
@@ -122,6 +139,26 @@
 @layer utilities {
     .animate-breathing {
         animation: breathing 3s ease-in-out infinite;
+    }
+}
+
+/*
+ * WCAG 2.2 SC 2.3.3: people who ask for reduced motion must not get endless
+ * pulses, page entrances or long transitions. The universal rule also covers
+ * inline animation styles and third-party enter/exit animations.
+ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .animate-breathing {
+        animation: none !important;
     }
 }
 

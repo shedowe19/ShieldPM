@@ -131,25 +131,29 @@ describe("lint-and-format workflow", () => {
 		);
 	});
 
-	it("reports high and critical dependency findings without blocking existing baseline debt", () => {
-		expect(workflow).toMatch(/audit --level high/);
-		expect(workflow).toMatch(
-			/Audit backend dependencies \(advisory: high and critical\)"\n\s+continue-on-error: true/,
-		);
-		expect(workflow).toMatch(
-			/Audit frontend dependencies \(advisory: high and critical\)"\n\s+continue-on-error: true/,
-		);
+	it("blocks high and critical dependency findings without failing on lower severities", () => {
+		expect(workflow).toContain("scripts/ci/audit-dependencies.mjs");
+		expect(workflow).toContain('audit --json > "$RUNNER_TEMP/backend-audit.json"');
+		expect(workflow).toContain('audit --json > "$RUNNER_TEMP/frontend-audit.json"');
+		expect(workflow).toContain('scripts/ci/audit-dependencies.mjs" backend');
+		expect(workflow).toContain('scripts/ci/audit-dependencies.mjs" frontend');
+		expect(workflow).not.toContain("continue-on-error: true");
 		expect(workflow).toContain("git diff --check");
 	});
 
-	it("runs Biome within each package configuration root", () => {
-		expect(workflow).toContain('cd "$GITHUB_WORKSPACE/backend"');
-		expect(workflow).toContain('cd "$GITHUB_WORKSPACE/frontend"');
+	it("runs Biome over both complete source trees as a blocking gate", () => {
+		expect(workflow).toMatch(
+			/Check complete backend source tree with Biome\n\s+working-directory: backend\n\s+run: \.\/node_modules\/\.bin\/biome check --error-on-warnings \./,
+		);
+		expect(workflow).toMatch(
+			/Check complete frontend source tree with Biome\n\s+working-directory: frontend\n\s+run: \.\/node_modules\/\.bin\/biome check --error-on-warnings \./,
+		);
+		expect(workflow).not.toContain("git diff --name-only");
 		expect(workflow).not.toContain("./backend/node_modules/.bin/biome check");
 	});
 
-	it("does not send ignored package manifests to Biome", () => {
-		expect(workflow).toContain("\\.(cjs|js|ts|tsx)$");
+	it("does not send package manifests to Biome", () => {
+		expect(workflow).not.toContain("biome check --error-on-warnings *.json");
 		expect(workflow).not.toContain("\\.(cjs|js|ts|tsx|json)$");
 	});
 

@@ -37,6 +37,11 @@ vi.mock("../../internal/nginx.js", () => ({
 vi.mock("../../internal/oauth2-proxy.js", () => ({ default: { start: vi.fn(), restart: vi.fn(), stop: vi.fn() } }));
 
 import accessList from "../../internal/access-list.js";
+import {
+	ACCESS_LIST_META_SECRET_FIELDS,
+	DDNS_PROVIDER_CONFIG_SECRET_FIELDS,
+	decryptJsonSecretFields,
+} from "../../lib/encrypted-json.js";
 import jwt from "../../lib/express/jwt.js";
 import CloudflaredTunnel from "../../models/cloudflared_tunnel.js";
 import DdnsProvider from "../../models/ddns_provider.js";
@@ -47,6 +52,10 @@ import ddnsRouter from "../../routes/nginx/ddns_providers.js";
 import { getCompiledSchema } from "../../schema/index.js";
 
 const secret = "synthetic-secret-do-not-return";
+const storedDdnsConfig = (row) =>
+	decryptJsonSecretFields(JSON.parse(row.config), DDNS_PROVIDER_CONFIG_SECRET_FIELDS, "ddns_provider.config");
+const storedAccessMeta = (row) =>
+	decryptJsonSecretFields(JSON.parse(row.meta), ACCESS_LIST_META_SECRET_FIELDS, "access_list.meta");
 const accessMeta = {
 	auth_type: "oauth2_proxy",
 	oauth2_client_id: "public-client-id",
@@ -226,7 +235,8 @@ describe("public service credential boundaries with RSA authentication and SQLit
 		expect(result.body.config).toEqual({ zone_id: "new-zone" });
 		expect(result.body.has_credentials).toBe(true);
 		const saved = await state.db("ddns_provider").where("id", 2).first();
-		expect(JSON.parse(saved.config)).toEqual({ token: secret, zone_id: "new-zone" });
+		expect(saved.config).not.toContain(secret);
+		expect(storedDdnsConfig(saved)).toEqual({ token: secret, zone_id: "new-zone" });
 		const response = await fetch(`${origin}/api/nginx/ddns-providers/2/test`, {
 			method: "POST",
 			headers: { Authorization: `Bearer ${tokens.manager}` },
@@ -249,7 +259,9 @@ describe("public service credential boundaries with RSA authentication and SQLit
 		const result = await request("manager", "ddns-providers", "/2", { name: "Renamed", config: { url: "" } });
 		expect(result.body).toMatchObject({ config: {}, has_credentials: true });
 		expect(JSON.stringify(result.body)).not.toContain(secret);
-		expect(JSON.parse((await state.db("ddns_provider").where("id", 2).first()).config).url).toContain(secret);
+		const saved = await state.db("ddns_provider").where("id", 2).first();
+		expect(saved.config).not.toContain(secret);
+		expect(storedDdnsConfig(saved).url).toContain(secret);
 	});
 
 	it("does not transfer a saved token when changing DDNS providers", async () => {
@@ -300,13 +312,16 @@ describe("public service credential boundaries with RSA authentication and SQLit
 			oauth2_cookie_secret: true,
 			oidc_client_secret: true,
 		});
-		const saved = JSON.parse((await state.db("access_list").where("id", 2).first()).meta);
-		expect(saved).toMatchObject({
+		const saved = (await state.db("access_list").where("id", 2).first()).meta;
+		expect(saved).not.toContain(secret);
+		expect(saved).not.toContain("replacement");
+		const stored = decryptJsonSecretFields(JSON.parse(saved), ACCESS_LIST_META_SECRET_FIELDS, "access_list.meta");
+		expect(stored).toMatchObject({
 			oauth2_client_secret: secret,
 			oauth2_cookie_secret: "replacement",
 			oidc_client_secret: secret,
 		});
-		expect(accessList.build).toHaveBeenCalledWith(expect.objectContaining({ meta: saved }), { immutable: true });
+		expect(accessList.build).toHaveBeenCalledWith(expect.objectContaining({ meta: stored }), { immutable: true });
 	});
 
 	it("does not restore Access List secrets rotated after the initial snapshot", async () => {
@@ -330,7 +345,9 @@ describe("public service credential boundaries with RSA authentication and SQLit
 			meta: { auth_type: "oauth2_proxy", oauth2_client_id: "public-client-id" },
 		});
 		expect(result.status).toBe(200);
-		expect(JSON.parse((await state.db("access_list").where("id", 2).first()).meta)).toMatchObject({
+		const saved = await state.db("access_list").where("id", 2).first();
+		expect(saved.meta).not.toContain("rotated-client");
+		expect(storedAccessMeta(saved)).toMatchObject({
 			oauth2_client_secret: "rotated-client",
 			oauth2_cookie_secret: "rotated-cookie",
 		});
@@ -388,7 +405,9 @@ describe("public service credential boundaries with RSA authentication and SQLit
 			.update({ config: JSON.stringify({ token: "rotated-token", zone_id: "old-zone" }) });
 		release();
 		expect((await editing).status).toBe(200);
-		expect(JSON.parse((await state.db("ddns_provider").where("id", 2).first()).config)).toEqual({
+		const saved = await state.db("ddns_provider").where("id", 2).first();
+		expect(saved.config).not.toContain("rotated-token");
+		expect(storedDdnsConfig(saved)).toEqual({
 			token: "rotated-token",
 			zone_id: "new-zone",
 		});

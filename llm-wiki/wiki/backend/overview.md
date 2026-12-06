@@ -26,7 +26,7 @@ backend/
 ├── lib/access/         Berechtigungsschemas je Aktion
 ├── schema/             JSON Schema + OpenAPI
 ├── templates/          Liquid-Vorlagen
-├── migrations/         91 Knex-Migrationen
+├── migrations/         101 Knex-Migrationen
 └── test/               Vitest-Tests (Unit, Integration, Migrationen, CI-Verträge)
 ```
 
@@ -83,7 +83,7 @@ throw new errs.PermissionError("Not allowed");
 
 - `public: true` gibt die Meldung an den Client weiter, sonst `Internal Error`
   (`backend/app.js:335-339`).
-- `message_i18n` wird, wenn vorhanden, mit ausgeliefert.
+- `message_i18n` wird, wenn vorhanden, mit ausgeliefert. Das Frontend akzeptiert zusätzlich die camelCase-Schreibweise und normalisiert beide zu `ApiError`.
 - Interna gehören in `previous`/Logs, nicht in die Antwort.
 
 ## Datenzugriff

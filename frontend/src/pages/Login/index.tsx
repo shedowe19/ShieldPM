@@ -102,10 +102,10 @@ export default function Login() {
 	};
 
 	return (
-		<div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 dark:from-black dark:via-gray-900 dark:to-gray-950 p-4">
+		<main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 dark:from-black dark:via-gray-900 dark:to-gray-950 p-4">
 			<div className="absolute top-4 right-4 flex gap-2">
 				<LocalePicker />
-				<ThemeSwitcher />
+				<ThemeSwitcher className="text-slate-200 hover:bg-white/10 hover:text-white" />
 			</div>
 
 			<div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -113,9 +113,9 @@ export default function Login() {
 					<img className="h-16 w-auto mb-4 drop-shadow-2xl" src="/images/logo-256.png" alt="ShieldPM" />
 				</div>
 
-				<Card className="border-0 shadow-2xl bg-card/80 backdrop-blur-sm dark:bg-card/50 ring-1 ring-white/10 dark:ring-white/5">
+				<Card className="border-0 shadow-2xl bg-card/95 backdrop-blur-sm dark:bg-card/50 ring-1 ring-white/10 dark:ring-white/5">
 					<CardHeader className="space-y-1">
-						<CardTitle className="text-3xl font-bold text-center tracking-tight">
+						<CardTitle as="h1" className="text-3xl font-bold text-center tracking-tight">
 							<T id="login.title" />
 						</CardTitle>
 						<CardDescription className="text-center">
@@ -137,7 +137,9 @@ export default function Login() {
 										<AlertTitle>
 											<T id="error.title" />
 										</AlertTitle>
-										<AlertDescription>{formErr}</AlertDescription>
+										<AlertDescription>
+											<T id={formErr} />
+										</AlertDescription>
 									</Alert>
 								)}
 
@@ -149,7 +151,7 @@ export default function Login() {
 									onSubmit={onSubmit}
 								>
 									{({ isSubmitting, errors, touched }) => (
-										<Form className="space-y-4">
+										<Form className="space-y-4" noValidate>
 											<div className="space-y-2">
 												<Field name="email" validate={validateEmail()}>
 													{({ field }: FieldProps) => (
@@ -163,13 +165,23 @@ export default function Login() {
 																ref={emailRef}
 																type="email"
 																required
+																aria-invalid={Boolean(errors.email && touched.email)}
+																aria-describedby={
+																	errors.email && touched.email
+																		? "email-error"
+																		: undefined
+																}
 																placeholder={intl.formatMessage({
 																	id: "form.placeholder.email",
 																})}
 																className={`bg-background/50 py-6 ${errors.email && touched.email ? "border-destructive" : ""}`}
 															/>
 															{errors.email && touched.email && (
-																<p className="text-sm text-destructive">
+																<p
+																	id="email-error"
+																	role="alert"
+																	className="text-sm text-destructive"
+																>
 																	{errors.email}
 																</p>
 															)}
@@ -191,11 +203,23 @@ export default function Login() {
 																autoComplete="current-password"
 																required
 																maxLength={255}
+																aria-invalid={Boolean(
+																	errors.password && touched.password,
+																)}
+																aria-describedby={
+																	errors.password && touched.password
+																		? "password-error"
+																		: undefined
+																}
 																placeholder="••••••••"
 																className={`bg-background/50 py-6 ${errors.password && touched.password ? "border-destructive" : ""}`}
 															/>
 															{errors.password && touched.password && (
-																<p className="text-sm text-destructive">
+																<p
+																	id="password-error"
+																	role="alert"
+																	className="text-sm text-destructive"
+																>
 																	{errors.password}
 																</p>
 															)}
@@ -222,8 +246,8 @@ export default function Login() {
 						)}
 					</CardContent>
 				</Card>
-				<div className="text-center text-xs text-muted-foreground/50 mt-8 font-mono">{getVersion()}</div>
+				<div className="text-center text-xs text-slate-400 mt-8 font-mono">{getVersion()}</div>
 			</div>
-		</div>
+		</main>
 	);
 }

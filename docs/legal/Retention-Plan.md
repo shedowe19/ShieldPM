@@ -18,7 +18,7 @@
 | Audit-Log | `audit_log` | **365 Tage** (`AUDIT_RETENTION_DAYS`) | |
 | Nginx-Access-/Error-Logs | `/data/nginx`, `/data/logs` | Rotation, **max. 100 MB** je `json_access.log`; Aufbewahrung nach Rotation | |
 | Container-Logs | Docker | **10 MB × 3** je Container | |
-| Instanzbackups | `/data/instance-backups` | **max. 50 Archive / 64 GiB**; keine automatische Löschung | Betreiber löscht nach Backup-Plan |
+| Instanzbackups | `/data/instance-backups` | **max. 50 Archive / 64 GiB** (`BACKUP_MAX_BYTES`, 1 GiB–1 TiB); keine automatische Löschung | Betreiber löscht nach Backup-Plan |
 | Auth-Sitzungen | `auth_sessions` | konfigurierbare Refresh-Laufzeit; abgelaufene Sitzungen werden bereinigt | |
 | Gelöschte Benutzer | `user`, Audit | Benutzer werden weich gelöscht; Audit bleibt für die Audit-Frist | |
 | Support-/Ticketdaten | extern | gemäß Supportvertrag | |

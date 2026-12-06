@@ -35,7 +35,7 @@ function fillSetup(password: string) {
 	);
 	fireEvent.change(screen.getByLabelText("user.full-name"), { target: { value: "Admin User" } });
 	fireEvent.change(screen.getByLabelText("email-address"), { target: { value: "admin@example.test" } });
-	fireEvent.change(screen.getByLabelText("Setup token"), { target: { value: "setup-token" } });
+	fireEvent.change(screen.getByLabelText("setup.token.label"), { target: { value: "setup-token" } });
 	fireEvent.change(screen.getByLabelText("user.new-password"), { target: { value: password } });
 	fireEvent.click(screen.getByRole("button", { name: "save" }));
 	return view;
@@ -58,6 +58,14 @@ describe("Setup", () => {
 		fireEvent.change(screen.getByLabelText("user.new-password"), { target: { value: "valid-password" } });
 		fireEvent.click(screen.getByRole("button", { name: "save" }));
 		expect(await screen.findByText("error.required")).toBeInTheDocument();
+		const token = screen.getByLabelText("setup.token.label");
+		expect(token).toHaveAttribute("aria-invalid", "true");
+		expect(token).toHaveAttribute("aria-describedby", "setup-token-hint setup-token-error");
+		expect(document.getElementById("setup-token-error")).toHaveAttribute("role", "alert");
+		expect(token).toBeRequired();
+		expect(screen.getByLabelText("user.full-name")).toBeRequired();
+		expect(screen.getByLabelText("email-address")).toBeRequired();
+		expect(screen.getByLabelText("user.new-password")).toBeRequired();
 		expect(mocks.createUser).not.toHaveBeenCalled();
 	});
 	it("accepts a password at the API character limit", async () => {

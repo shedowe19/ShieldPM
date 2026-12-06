@@ -172,7 +172,7 @@ export default function Table({
 											)}
 											<DropdownMenuSeparator />
 											<DropdownMenuItem
-												className="text-red-600 focus:text-red-500"
+												className="text-destructive focus:text-destructive"
 												onClick={() => onDeleteUser?.(info.row.original.id)}
 											>
 												<IconTrash className="mr-2 h-4 w-4" />

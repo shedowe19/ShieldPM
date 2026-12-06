@@ -11,6 +11,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts/ci/dockerlint.sh"
+WORKFLOW = REPO / ".github/workflows/dockerlint.yml"
 
 
 class DockerlintTests(unittest.TestCase):
@@ -65,6 +66,22 @@ if mode == 'zero-status-rule':
         for call in calls:
             self.assertEqual(call[1:], ["--ignore", "DL3003", "--ignore", "DL3007",
                                         "--ignore", "DL3013", "--ignore", "DL3008"])
+
+    def test_installed_dependencies_are_not_scanned(self):
+        self.dockerfile()
+        self.dockerfile("frontend/node_modules/package/Dockerfile", mode="rule")
+        self.dockerfile("backend/node_modules/package/nested.Dockerfile", mode="rule")
+        result, calls = self.run_gate()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([call[0] for call in calls], ["./Dockerfile"])
+
+    def test_workflow_installs_a_versioned_checksum_verified_hadolint(self):
+        workflow = WORKFLOW.read_text()
+        self.assertIn('HADOLINT_VERSION: "2.15.1"', workflow)
+        self.assertIn("HADOLINT_SHA256:", workflow)
+        self.assertIn("sha256sum -c -", workflow)
+        self.assertIn("hadolint-linux-x86_64", workflow)
+        self.assertNotIn("releases/latest/download", workflow)
 
     def test_linter_crash_fails_even_without_a_rule_code_and_keeps_stderr(self):
         self.dockerfile(mode="crash")

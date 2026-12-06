@@ -303,6 +303,33 @@ router
 	});
 
 /**
+ * Reset the pinned SSH host key of a terminal proxy host.
+ *
+ * /api/nginx/proxy-hosts/123/terminal/host-key/reset
+ */
+router
+	.route("/:host_id/terminal/host-key/reset")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+
+	/**
+	 * POST /api/nginx/proxy-hosts/123/terminal/host-key/reset
+	 */
+	.post(async (req, res) => {
+		await apiValidator(
+			getValidationSchema("/nginx/proxy-hosts/{hostID}/terminal/host-key/reset", "post"),
+			req.body ?? {},
+		);
+		res.status(200).send(
+			await internalProxyHost.resetTerminalHostKey(res.locals.access, {
+				id: Number.parseInt(req.params.host_id, 10),
+			}),
+		);
+	});
+
+/**
  * Disable proxy-host
  *
  * /api/nginx/proxy-hosts/123/disable

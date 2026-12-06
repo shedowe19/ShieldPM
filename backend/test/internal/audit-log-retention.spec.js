@@ -10,7 +10,12 @@ vi.mock("../../lib/config.js", () => ({ isSqlite: () => true, isPostgres: () => 
 
 import auditLog, { auditRetentionDays, DEFAULT_AUDIT_RETENTION_DAYS } from "../../internal/audit-log.js";
 
-const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString();
+// Production rows use SQLite's local "YYYY-MM-DD HH:mm:ss" format, not ISO.
+const daysAgo = (days) => {
+	const value = new Date(Date.now() - days * 86_400_000);
+	const pad = (part) => String(part).padStart(2, "0");
+	return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`;
+};
 
 beforeAll(async () => {
 	await state.database.schema.createTable("audit_log", (table) => {

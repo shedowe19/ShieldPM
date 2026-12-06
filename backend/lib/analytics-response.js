@@ -28,12 +28,23 @@ const serializeAnalyticsSummary = (summary) => ({
 	topUserAgents: countItems((item) => ({ userAgent: item.user_agent || "" }), summary.top_user_agents),
 });
 
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+
+const bucketTimestamp = (timestamp, resolution) => {
+	if (resolution === "minute") return timestamp;
+	if (resolution === "5min") {
+		const ms = Date.parse(timestamp);
+		if (!Number.isFinite(ms)) return timestamp;
+		return new Date(Math.floor(ms / FIVE_MINUTES_MS) * FIVE_MINUTES_MS).toISOString();
+	}
+	const bucketUnit = resolution === "hour" ? "hour" : "day";
+	return dayjs(timestamp).startOf(bucketUnit).toISOString();
+};
+
 const serializeAnalyticsSeries = (rows, resolution = "minute") => {
 	const buckets = new Map();
 	for (const row of rows) {
-		const bucketUnit = resolution === "hour" ? "hour" : resolution === "day" ? "day" : "minute";
-		const timestamp =
-			bucketUnit === "minute" ? row.timestamp : dayjs(row.timestamp).startOf(bucketUnit).toISOString();
+		const timestamp = bucketTimestamp(row.timestamp, resolution);
 		const current = buckets.get(timestamp) || { bytes: 0, count: 0, s2xx: 0, s3xx: 0, s4xx: 0, s5xx: 0, timestamp };
 		current.bytes += number(row.bytes_sent);
 		current.count += number(row.request_count);

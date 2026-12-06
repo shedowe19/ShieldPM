@@ -40,6 +40,12 @@ Configure Rate Limiting on a per-host basis:
 | **Per**   | Time unit: seconds or minutes (the generated Nginx template stores `s` or `m`) | Minute  |
 | **Burst** | Extra requests to queue (softens spikes)                                       | `20`    |
 
+The API, AI tool calls, GitOps imports and host revisions accept only `s`, `m`
+or `null` for the stored unit. Other values are rejected with HTTP 400 (or an
+equivalent validation error) instead of reaching the Lua template. The
+templates also serialize the unit and the numeric rate/burst values as Lua data,
+so an old or out-of-band row cannot inject Lua code.
+
 ### How Burst Works
 
 | Without Burst (Burst = 0)                                 | With Burst (Burst = 20)                                                  |

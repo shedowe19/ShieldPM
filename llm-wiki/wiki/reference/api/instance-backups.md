@@ -71,7 +71,7 @@ Datenbank während des laufenden Betriebs.
 ## Archivupload und Download
 
 `POST /upload` erwartet `multipart/form-data` mit genau einer Datei unter dem Namen `archive`.
-Maximalgröße ist 8.589.934.592 Bytes, also 8 GiB. Der Upload wird über eine private temporäre Datei
+Maximalgröße ist standardmäßig 68.719.476.736 Bytes, also 64 GiB, und über `BACKUP_MAX_BYTES` auf 1 GiB–1 TiB konfigurierbar. Der Upload wird über eine private temporäre Datei
 verarbeitet. Jede Anfrage erhält ein eigenes privates Unterverzeichnis. Erfolg, ungültige Felder, mehrere
 Dateien, Größenüberschreitung, Parserfehler und Verbindungsabbruch räumen ausschließlich dieses Verzeichnis
 auf; der Operationsslot wird erst danach freigegeben. Aktive Multipart-Writer werden beim Abbruch beendet.

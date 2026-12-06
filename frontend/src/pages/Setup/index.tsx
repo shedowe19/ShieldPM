@@ -73,7 +73,7 @@ export default function Setup() {
 					navigate("/", { replace: true });
 				}
 			} else {
-				setErrorMsg("cannot_create_user");
+				setErrorMsg("error.cannot-create-user");
 			}
 		} catch (err) {
 			if (err instanceof Error) setErrorMsg(err.message);
@@ -82,7 +82,7 @@ export default function Setup() {
 	};
 
 	return (
-		<div className="flex min-h-screen flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-background">
+		<main className="flex min-h-screen flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-background">
 			<div className="absolute top-4 right-4 flex gap-2">
 				<LocalePicker />
 				<ThemeSwitcher />
@@ -99,7 +99,7 @@ export default function Setup() {
 
 				<Card>
 					<CardHeader className="text-center">
-						<CardTitle className="text-2xl">
+						<CardTitle as="h1" className="text-2xl">
 							<T id="setup.title" />
 						</CardTitle>
 						<CardDescription>
@@ -110,8 +110,12 @@ export default function Setup() {
 						{errorMsg && (
 							<Alert variant="destructive" className="mb-6">
 								<AlertCircle className="h-4 w-4" />
-								<AlertTitle>Error</AlertTitle>
-								<AlertDescription>{errorMsg}</AlertDescription>
+								<AlertTitle>
+									<T id="error.title" />
+								</AlertTitle>
+								<AlertDescription>
+									<T id={errorMsg} />
+								</AlertDescription>
 							</Alert>
 						)}
 
@@ -133,7 +137,7 @@ export default function Setup() {
 								errors: FormikErrors<Payload>;
 								touched: FormikTouched<Payload>;
 							}) => (
-								<Form className="space-y-4">
+								<Form className="space-y-4" noValidate>
 									<div className="space-y-2">
 										<Label htmlFor="name">
 											<T id="user.full-name" />
@@ -143,13 +147,20 @@ export default function Setup() {
 												<Input
 													{...field}
 													id="name"
+													required
+													aria-invalid={Boolean(errors.name && touched.name)}
+													aria-describedby={
+														errors.name && touched.name ? "name-error" : undefined
+													}
 													placeholder={intl.formatMessage({ id: "user.full-name" })}
 													className={errors.name && touched.name ? "border-destructive" : ""}
 												/>
 											)}
 										</Field>
 										{errors.name && touched.name && (
-											<p className="text-sm text-destructive">{errors.name}</p>
+											<p id="name-error" role="alert" className="text-sm text-destructive">
+												{errors.name}
+											</p>
 										)}
 									</div>
 
@@ -163,6 +174,11 @@ export default function Setup() {
 													{...field}
 													id="email"
 													type="email"
+													required
+													aria-invalid={Boolean(errors.email && touched.email)}
+													aria-describedby={
+														errors.email && touched.email ? "email-error" : undefined
+													}
 													placeholder={intl.formatMessage({ id: "email-address" })}
 													className={
 														errors.email && touched.email ? "border-destructive" : ""
@@ -171,20 +187,31 @@ export default function Setup() {
 											)}
 										</Field>
 										{errors.email && touched.email && (
-											<p className="text-sm text-destructive">{errors.email}</p>
+											<p id="email-error" role="alert" className="text-sm text-destructive">
+												{errors.email}
+											</p>
 										)}
 									</div>
 
 									<div className="space-y-2">
-										<Label htmlFor="setupToken">Setup token</Label>
+										<Label htmlFor="setupToken">
+											<T id="setup.token.label" />
+										</Label>
 										<Field name="setupToken" validate={validateString(1, 512)}>
 											{({ field }: FieldProps) => (
 												<Input
 													{...field}
 													id="setupToken"
 													type="password"
+													required
 													autoComplete="off"
-													placeholder="Token from DATA_PATH/setup-token"
+													aria-invalid={Boolean(errors.setupToken && touched.setupToken)}
+													aria-describedby={
+														errors.setupToken && touched.setupToken
+															? "setup-token-hint setup-token-error"
+															: "setup-token-hint"
+													}
+													placeholder={intl.formatMessage({ id: "setup.token.placeholder" })}
 													className={
 														errors.setupToken && touched.setupToken
 															? "border-destructive"
@@ -193,12 +220,13 @@ export default function Setup() {
 												/>
 											)}
 										</Field>
-										<p className="text-xs text-muted-foreground">
-											Printed to the startup log, stored at /data/setup-token, or set with
-											SETUP_TOKEN.
+										<p id="setup-token-hint" className="text-xs text-muted-foreground">
+											<T id="setup.token.hint" />
 										</p>
 										{errors.setupToken && touched.setupToken && (
-											<p className="text-sm text-destructive">{errors.setupToken}</p>
+											<p id="setup-token-error" role="alert" className="text-sm text-destructive">
+												{errors.setupToken}
+											</p>
 										)}
 									</div>
 
@@ -212,7 +240,14 @@ export default function Setup() {
 													{...field}
 													id="password"
 													type="password"
+													required
 													autoComplete="new-password"
+													aria-invalid={Boolean(errors.password && touched.password)}
+													aria-describedby={
+														errors.password && touched.password
+															? "new-password-error"
+															: undefined
+													}
 													placeholder={intl.formatMessage({ id: "user.new-password" })}
 													className={
 														errors.password && touched.password ? "border-destructive" : ""
@@ -221,7 +256,13 @@ export default function Setup() {
 											)}
 										</Field>
 										{errors.password && touched.password && (
-											<p className="text-sm text-destructive">{errors.password}</p>
+											<p
+												id="new-password-error"
+												role="alert"
+												className="text-sm text-destructive"
+											>
+												{errors.password}
+											</p>
 										)}
 									</div>
 
@@ -235,6 +276,6 @@ export default function Setup() {
 					</CardContent>
 				</Card>
 			</div>
-		</div>
+		</main>
 	);
 }

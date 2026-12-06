@@ -7,6 +7,7 @@ import { validateProxyHostFields } from "../lib/host-input.js";
 import { sanitizeHostMeta, sanitizeProxyHost } from "../lib/host-response.js";
 import { rethrowAfterHostRollback } from "../lib/host-rollback.js";
 import { notifyProxyHostDomainsChanged } from "../lib/proxy-host-domain-events.js";
+import { AUDIT_ACTION } from "../lib/security-events.js";
 import utils from "../lib/utils.js";
 import AccessList from "../models/access_list.js";
 import proxyHostModel from "../models/proxy_host.js";
@@ -151,7 +152,7 @@ const internalProxyHost = {
 		await validateProxyHostFields(access, thisData, { certificate_id: requestedCertificate });
 		await internalHost.validateReferences(access, thisData);
 		await validateHostFirewall(access, thisData);
-		await prepareProxyHostPolicies(thisData, {}, requestedMeta);
+		await prepareProxyHostPolicies(access, thisData, {}, requestedMeta);
 		internalHost.validateDomainNames(thisData.domain_names);
 
 		// At this point the domains should have been checked
@@ -424,7 +425,7 @@ const internalProxyHost = {
 										current.owner_user_id !== access.token.getUserId(1))
 								)
 									throw new errs.ItemNotFoundError(thisData.id);
-								await prepareProxyHostPolicies(thisData, current, requestedMeta);
+								await prepareProxyHostPolicies(access, thisData, current, requestedMeta);
 								return proxyHostModel.query(trx).upsertGraphAndFetch(/** @type {any} */ (thisData));
 							},
 						),
@@ -515,6 +516,34 @@ const internalProxyHost = {
 			return _.omit(thisRow, thisData.omit);
 		}
 		return thisRow;
+	},
+
+	/**
+	 * Clear the pinned SSH host key so the next authorized connection can pin a
+	 * rotated key (TOFU again). The column is deliberately outside the host
+	 * schema; this endpoint is the only supported write path.
+	 *
+	 * @param {import("../lib/types.js").Access} access
+	 * @param {{id: number}} data
+	 * @returns {Promise<{id: number, terminal_host_key: null}>}
+	 */
+	resetTerminalHostKey: async (access, data) => {
+		const id = Number(data?.id);
+		if (!Number.isSafeInteger(id) || id <= 0) throw new errs.ValidationError("Invalid proxy host ID");
+		await access.can("proxy_hosts:update", id);
+		const row = await internalProxyHost.get(access, { id });
+		if (row.forward_scheme !== "terminal") {
+			throw new errs.ValidationError("Only terminal proxy hosts have a pinned SSH host key");
+		}
+		await proxyHostModel.query().findById(id).patch({ terminal_host_key: null });
+		await internalAuditLog.add(access, {
+			action: AUDIT_ACTION.TERMINAL_HOST_KEY_RESET,
+			object_type: "proxy-host",
+			object_id: id,
+			outcome: "success",
+			meta: { host_name: row.domain_names?.[0] || null },
+		});
+		return { id, terminal_host_key: null };
 	},
 
 	/**

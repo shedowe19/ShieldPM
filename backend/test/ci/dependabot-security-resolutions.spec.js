@@ -50,13 +50,13 @@ const assertPatched = (manifest, packageName, minimumVersion) => {
 describe("Dependabot security resolutions", () => {
 	it("keeps every resolved package above the current GitHub advisory fixed versions", () => {
 		assertPatched("backend/yarn.lock", "axios", "1.20.0");
-		assertPatched("backend/yarn.lock", "basic-ftp", "6.2.2");
+		assertPatched("backend/yarn.lock", "basic-ftp", "6.2.4");
 		assertPatched("backend/yarn.lock", "brace-expansion", "5.0.12");
 		assertPatched("backend/yarn.lock", "fast-uri", "3.1.9");
 		assertPatched("backend/yarn.lock", "follow-redirects", "1.16.1");
 		assertPatched("backend/yarn.lock", "@grpc/grpc-js", "1.14.5");
 		assertPatched("backend/yarn.lock", "ip-address", "10.7.4");
-		assertPatched("backend/yarn.lock", "minimatch", "11.0.1");
+		assertPatched("backend/yarn.lock", "minimatch", "11.0.10");
 		assertPatched("backend/yarn.lock", "qs", "6.16.0");
 		assertPatched("backend/yarn.lock", "proxy-addr", "2.0.8");
 		assertPatched("backend/yarn.lock", "source-map-js", "1.2.2");
@@ -65,5 +65,6 @@ describe("Dependabot security resolutions", () => {
 		assertPatched("frontend/yarn.lock", "d3-color", "3.1.0");
 		assertPatched("frontend/yarn.lock", "source-map-js", "1.2.2");
 		assertPatched("frontend/yarn.lock", "seroval", "1.6.3");
+		assertPatched("frontend/yarn.lock", "ws", "8.23.1");
 	});
 });

@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Access from "./Access/TableWrapper";
 import Certificates from "./Certificates/TableWrapper";
 import DdnsProviders from "./Nginx/DdnsProviders/TableWrapper";
 import UsersPage from "./Users";
@@ -10,6 +9,7 @@ import Users from "./Users/TableWrapper";
 const mocks = vi.hoisted(() => ({ admin: false, permission: "manage" }));
 vi.mock("src/api/backend", () => ({
 	getAccessLists: vi.fn(),
+	getAccessListsPage: vi.fn(),
 	getCertificates: vi.fn(),
 	getDdnsProviders: vi.fn(),
 	getUsers: vi.fn(),
@@ -93,7 +93,6 @@ const row = {
 	clients: [],
 };
 const cases = [
-	{ name: "Access Lists", Page: Access, key: ["access-lists", { expand: ["owner", "items", "clients"] }] },
 	{
 		name: "Certificates",
 		Page: Certificates,

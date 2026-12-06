@@ -1,7 +1,7 @@
 # Sicherheit
 
 Status: active
-Last verified: 2026-11-23
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -12,24 +12,24 @@ und was extern bleibt.
 
 ## Schutzschichten der Anwendung
 
-| Mechanismus        | Umsetzung                                                                            | Ort                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Sicherheits-Header | `helmet` mit eigener CSP                                                             | `backend/app.js:144-164`                                                                               |
-| Rate-Limit         | 500 Anfragen/15 min je IP                                                            | `backend/app.js:116-131`                                                                               |
-| CSRF               | Double-Submit-Cookie                                                                 | `backend/app.js:166-246`                                                                               |
-| JWT-Auth           | Bearer oder Cookie `shieldpm_jwt`                                                    | `backend/lib/express/jwt.js`                                                                           |
-| Sitzungen          | serverseitig widerrufbar                                                             | `internal/auth-session-service.js`, `internal/sessions.js`                                             |
-| Passwörter         | gehasht über `bcryptjs` (Model/Reset)                                                | `backend/models/auth.js`, `backend/password-reset.js`; `lib/auth-password.js` prüft nur die Richtlinie |
-| 2FA                | TOTP, Passkey (WebAuthn), Duo, Backup-Codes                                          | `internal/2fa-service.js`, `routes/2fa.js`                                                             |
-| OIDC               | `openid-client`                                                                      | `routes/oidc.js`                                                                                       |
-| Berechtigungen     | JSON-Schemas je Aktion                                                               | `lib/access/`                                                                                          |
-| Verschlüsselung    | sensible Felder                                                                      | `lib/encryption.js`                                                                                    |
-| Demo-Schutz        | sperrt ausgewählte Admin-Bereiche, prüft Host-Payloads (kein globaler Schreibschutz) | `lib/express/demo.js`                                                                                  |
-| Host-Eingaben      | zentrale Validierung aller Nginx-/Lua-Felder vor jedem Schreibpfad                   | `backend/lib/host-input.js`                                                                            |
-| Admin-Gates        | `path`-Modus, `advanced_config`, interne/private Upstreams, unix-Sockets, interne CA | `lib/host-input.js`, `routes/nginx/certificates.js`                                                    |
-| Setup              | Einmal-Token (`SETUP_TOKEN` oder `/data/setup-token`, 0600)                          | `backend/setup.js`, `routes/users.js`                                                                  |
-| Audit-Kontext      | IP, User-Agent, Session-, Request-ID, Outcome, Actor je Request                      | `lib/request-context.js`, `internal/audit-log.js`                                                      |
-| Secret-Redaktion   | Logger, Settings-API, GitOps-Export und Host-Antworten maskieren Geheimnisse         | `backend/logger.js`, `internal/setting.js`, `internal/gitops.js`, `lib/host-response.js`               |
+| Mechanismus        | Umsetzung                                                                                                           | Ort                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Sicherheits-Header | `helmet` mit eigener CSP                                                                                            | `backend/app.js:144-164`                                                                               |
+| Rate-Limit         | Reads 5.000, Writes 400 Anfragen/15 min je IP; Login-Limiter separat (30/15 min)                                    | `backend/lib/express/api-rate-limit.js`, `backend/routes/tokens.js`                                    |
+| CSRF               | Double-Submit-Cookie                                                                                                | `backend/app.js:166-246`                                                                               |
+| JWT-Auth           | Bearer oder Cookie `shieldpm_jwt`                                                                                   | `backend/lib/express/jwt.js`                                                                           |
+| Sitzungen          | serverseitig widerrufbar                                                                                            | `internal/auth-session-service.js`, `internal/sessions.js`                                             |
+| Passwörter         | gehasht über `bcryptjs` (Model/Reset)                                                                               | `backend/models/auth.js`, `backend/password-reset.js`; `lib/auth-password.js` prüft nur die Richtlinie |
+| 2FA                | TOTP, Passkey (WebAuthn), Duo, Backup-Codes                                                                         | `internal/2fa-service.js`, `routes/2fa.js`                                                             |
+| OIDC               | `openid-client`                                                                                                     | `routes/oidc.js`                                                                                       |
+| Berechtigungen     | JSON-Schemas je Aktion                                                                                              | `lib/access/`                                                                                          |
+| Verschlüsselung    | sensible Felder, auch einzelne Felder in JSON-/Meta-Spalten                                                         | `lib/encryption.js`, `lib/encrypted-json.js`                                                           |
+| Demo-Schutz        | sperrt ausgewählte Admin-Bereiche, prüft Host-Payloads (kein globaler Schreibschutz)                                | `lib/express/demo.js`                                                                                  |
+| Host-Eingaben      | zentrale Validierung inklusive strikter Maintenance-Datetimes, Multipart-Limits und delegierter DNS-/Pinning-Grenze | `backend/lib/host-input.js`, `backend/lib/upload-limits.js`, `backend/lib/host-owner.js`               |
+| Admin-Gates        | `path`-Modus, `advanced_config`, interne/private Upstreams, Pool-Ziele und Streams, unix-Sockets, interne CA        | `lib/host-input.js`, `lib/host-traffic-policy.js`, `routes/nginx/certificates.js`                      |
+| Setup              | Einmal-Token (`SETUP_TOKEN` oder `/data/setup-token`, 0600)                                                         | `backend/setup.js`, `routes/users.js`                                                                  |
+| Audit-Kontext      | IP, User-Agent, Session-, Request-ID, Outcome, Actor je Request                                                     | `lib/request-context.js`, `internal/audit-log.js`                                                      |
+| Secret-Redaktion   | Logger, Settings-API, GitOps-Export und Host-Antworten maskieren Geheimnisse                                        | `backend/logger.js`, `internal/setting.js`, `internal/gitops.js`, `lib/host-response.js`               |
 
 ## Schutz auf Nginx-Ebene
 
@@ -65,6 +65,64 @@ Anwendungslogik.
   TLS-Passthrough. Bestehende Verbindungen werden nicht getrennt.
 - **Backup-Dateien:** Instanzbackups sind verschlüsselt; der Schlüssel gehört
   nicht ins gleiche Backup-Ziel.
+
+## Supply Chain und Secret-Ausgaben (Paket 10, lokal, nicht gepusht)
+
+- **Abhängigkeiten:** `minimatch` ist auf `11.0.10` gepinnt, `happy-dom/ws` auf
+  `8.23.1`; die veraltete `basic-ftp`-Resolution entfällt, sodass `get-uri` die
+  direkte `6.2.6` erhält. Der Quality-Job blockiert High/Critical über
+  `scripts/ci/audit-dependencies.mjs`; Moderate/Low bleiben sichtbar.
+- **Downloads:** Anubis 1.27.0 und OAuth2-Proxy 7.15.3 tragen SHA-256-Pins je
+  Architektur in `rootfs/usr/local/bin/third-party-binaries.sh`. Dockerfile und
+  `scripts/install.sh` prüfen vor dem Entpacken; unbekannte Architektur bricht
+  ab. Caddy 2.11.4 ist per Multiarch-Digest gepinnt. Upstream veröffentlicht für
+  OAuth2 Prüfsummendateien; Anubis liefert `.asc`-Signaturen ohne dokumentierten
+  öffentlichen Schlüssel, daher ist der lokal geprüfte SHA-256 der verbindliche
+  Pin.
+- **AI-Key:** `GET /api/ai/config` liefert im Feld `api_key` nur die Maske `********` und
+  `api_key_configured`; der entschlüsselte Provider-Key bleibt serverseitig.
+  `AI-Config`-Tests prüfen, dass der gespeicherte Wert weder in der Antwort noch
+  in einer Fehlermeldung erscheint.
+- **Git-URLs:** `git-status` und Audit-Metadaten redigieren Userinfo und
+  Query-Token über `redactRepositoryUrl`; neue URLs mit eingebetteten
+  Credentials werden abgewiesen und auf `git_credentials` verwiesen.
+
+## Hotfix 2026-12 (lokal, nicht gepusht)
+
+Der Security-Hotfix liegt auf zwei von `develop` abzweigenden Branches. Branch A schließt
+`SEC-01` (strikte Maintenance-Datetimes plus Nginx-/HTML-Escaping), `SEC-03` (Zugriffskontext für
+Upstream-Pool-Ziele und Status-Probes) und `SEC-07` (Multipart-Limits für Zertifikate und Avatare,
+Berechtigung vor dem Parsen). Branch B schließt `SEC-02`: Legacy-IPv4-Formen, DNS-Auflösung aller
+Antworten für Delegierte, Render-Pinning der ersten öffentlichen Adresse, Startup-Repin und
+Quarantäne samt Audit bei einer internen Antwort. Die Review-Branches sind weder gemergt noch
+deployed; der Integrationsbranch `fix/security-hotfix-integration` belegt die Kombination.
+Restrisiken und Abweichungen stehen im Übergabedokument `SECURITY-HOTFIX.md` außerhalb des
+Repositories.
+
+## Security-Hardening 2 (lokal, nicht gepusht)
+
+Paket 3 baut auf dem Security-Integrationsbranch auf. Branch
+`fix/security-terminal-hostkey` schließt SEC-05: `terminal_host` läuft durch
+dieselbe Private-/DNS-Grenze wie andere Upstreams (Admin-Ausnahme) und wird beim
+Verbindungsaufbau erneut geprüft. Der SSH-Server-Key wird per TOFU als
+SHA-256-Fingerprint in `proxy_host.terminal_host_key` gepinnt; ein Mismatch
+blockiert, wird als `terminal.host_key_mismatch` auditiert und über den
+dokumentierten Reset-Endpunkt bewusst freigegeben. Details:
+[Terminal (SSH)](../reference/module/terminal.md) und
+[ADR](../decisions/2026-12-06-terminal-hostkey-pinning.md).
+
+Branch `fix/security-ai-schema` schließt SEC-04: Das AI-Tool-Schema für
+`create_proxy_host`/`update_proxy_host` deklariert `adv_limit_req_unit` als
+`["string", "null"]` mit `enum: ["s", "m", null]`. Derselbe Vertrag wird
+serverseitig in `validateProxyHostFields` und für GitOps-/Revisionspfade in
+`validateHostTrafficPolicy` geprüft. Das Anubis-Template serialisiert die
+Einheit mit dem `luaString`-Filter; ein Injection-Payload bleibt damit ein
+Lua-String-Literal. Details:
+[ADR](../decisions/2026-12-06-ai-rate-limit-contract.md). Die Ausnutzung war
+bedingt (aktives AI, Anubis, bestätigter Tool-Call, Rate-Limit > 0).
+
+Der lokale Branch `fix/security-hardening2-integration` vereinigt beide
+Änderungen; er ist nicht gepusht und nicht nach `develop` gemergt.
 
 ## Sicherheitsdetektion
 
@@ -119,6 +177,12 @@ Umgesetzt und nicht mehr offen:
   Pending-Token aus, die Login-Seite fragt den zweiten Faktor ab.
 - TOTP-Seeds, Duo-Client-Secrets und OIDC-Client-Secrets liegen verschlüsselt
   in der Datenbank.
+- DDNS-Token und benutzerdefinierte Update-URLs, Access-List-OAuth2/OIDC-Secrets
+  sowie Zertifikats-DNS-Zugangsdaten und private Custom-Keys liegen in ihren
+  JSON-Spalten als `v2`-Ciphertext. Nicht-geheime Felder bleiben lesbar; alte
+  Klartextzeilen werden beim nächsten Schreiben oder per Backfill-CLI migriert.
+  ([ADR](../decisions/2026-12-06-verschluesselung-json-secrets.md),
+  [Secrets](../reference/konfiguration/secrets-und-sicherheit.md))
 - GitHub-Rulesets für `develop` und `v*`-Tags, Secret Scanning samt Push
   Protection und Dependabot Security Updates.
 - Lokaler Live-Restore-Drill und interner Pentest am 2026-11-23; Belege unter

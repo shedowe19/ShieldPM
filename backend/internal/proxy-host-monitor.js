@@ -4,7 +4,7 @@ import https from "node:https";
 import net from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import errs from "../lib/error.js";
-import { normalizeUpstreamPool } from "../lib/host-traffic-policy.js";
+import { normalizeUpstreamPool, validateUpstreamPoolPolicy } from "../lib/host-traffic-policy.js";
 import {
 	clearPoolObservations,
 	poolObservationKey,
@@ -798,6 +798,12 @@ const internalProxyHostMonitor = {
 	async check(access, hostId) {
 		const host = await getHost(access, hostId, "update");
 		if (!host.enabled) throw new errs.ValidationError("Enable the proxy host before running a check");
+		// A manual check performs the same TCP probes as the status endpoint.
+		const pool = normalizeUpstreamPool(host.meta?.upstream_pool, host);
+		if (pool?.enabled)
+			await validateUpstreamPoolPolicy(pool, {
+				allowPrivate: typeof access?.isAdmin === "function" && (await access.isAdmin()),
+			});
 		const config = await ProxyHostMonitor.query().findOne({ host_id: hostId });
 		if (!config?.enabled) throw new errs.ValidationError("Enable monitoring before running a check");
 		if (active.has(hostId)) throw new errs.ValidationError("A check is already running");

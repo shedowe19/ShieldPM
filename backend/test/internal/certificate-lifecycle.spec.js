@@ -285,12 +285,19 @@ describe("certificate lifecycle regressions", () => {
 		const meta = {
 			certificate: "PEM",
 			certificate_key: "PRIVATE",
+			certificateKey: "ALIAS_PRIVATE",
 			dns_provider_credentials: "DNS_SECRET",
+			dnsProviderCredentials: "ALIAS_DNS_SECRET",
 			dns_challenge: true,
 		};
 		mocks.query.mockReturnValue(queryFor({ id: 2, meta }));
 		const result = await internalCertificate.get(access(), { id: 2, omit: ["nice_name"] });
-		expect(result.meta).toEqual({ certificate: true, certificate_key: true, dns_challenge: true });
+		expect(result.meta).toEqual({
+			certificate: true,
+			certificate_key: true,
+			certificateKey: true,
+			dns_challenge: true,
+		});
 		expect(meta.certificate_key).toBe("PRIVATE");
 	});
 

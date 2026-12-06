@@ -42,7 +42,7 @@ const operations = [
 		meta: { ...firewallListMeta, sourceType: "manual", sourceUrl: "", lastUpdatedOn: null },
 		de: "Firewall-Liste erstellt",
 		en: "Created Firewall List",
-		color: "text-green-500",
+		color: "text-success-text",
 	},
 	{
 		operation: "update",
@@ -50,7 +50,7 @@ const operations = [
 		meta: { ...firewallListMeta, name: "Renamed VPN List" },
 		de: "Firewall-Liste aktualisiert",
 		en: "Updated Firewall List",
-		color: "text-blue-500",
+		color: "text-blue-600",
 	},
 	{
 		operation: "delete",
@@ -66,7 +66,7 @@ const operations = [
 		meta: { ...firewallListMeta, entryCount: 84, lastUpdatedOn: "2026-10-04T12:20:00.000Z" },
 		de: "Firewall-Liste aktualisiert",
 		en: "Updated Firewall List",
-		color: "text-blue-500",
+		color: "text-blue-600",
 	},
 ];
 
@@ -438,7 +438,7 @@ describe.each(["de", "en"] as const)("Other backend audit actions in %s", (local
 
 		expect(screen.getByText(event[locale])).toBeInTheDocument();
 		expect(getBadgeByText(event.value)).toHaveClass("bg-secondary");
-		expect(container.querySelector("svg")).toHaveClass("text-blue-500");
+		expect(container.querySelector("svg")).toHaveClass("text-blue-600");
 	});
 
 	it("localizes the fallback for a note without content", async () => {

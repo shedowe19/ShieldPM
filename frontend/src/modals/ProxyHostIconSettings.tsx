@@ -11,9 +11,9 @@ import type { ProxyHostFormValues } from "./ProxyHostModalFormValues";
 const ProxyHostIconSettings = () => (
 	<Card className="my-3 border-dashed border-blue-500/50">
 		<CardContent className="p-4">
-			<h4 className="pb-2 text-lg font-semibold text-blue-400">
+			<h3 className="pb-2 text-lg font-semibold text-blue-800 dark:text-blue-300">
 				<T id="proxy-host.icon-settings" />
-			</h4>
+			</h3>
 			<div className="grid grid-cols-12 gap-4">
 				<div className="col-span-12 md:col-span-4">
 					<Field name="iconType">

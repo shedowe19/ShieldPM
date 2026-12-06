@@ -148,7 +148,7 @@ export function WireguardConfigModal({ open, onOpenChange, peerId, peerName }: W
 									disabled={!config}
 								>
 									{copied ? (
-										<IconCheck className="h-4 w-4 text-green-500" />
+										<IconCheck className="h-4 w-4 text-success-text" />
 									) : (
 										<IconCopy className="h-4 w-4" />
 									)}

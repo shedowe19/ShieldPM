@@ -25,4 +25,22 @@ describe("domain selector accessible association", () => {
 		input.focus();
 		expect(input).toHaveFocus();
 	});
+
+	it("marks the domain selector required and links its error text", () => {
+		render(
+			<Formik
+				initialValues={{ domainNames: [] as string[] }}
+				initialErrors={{ domainNames: "error.required" }}
+				initialTouched={{ domainNames: true }}
+				onSubmit={() => {}}
+			>
+				<DomainNamesField />
+			</Formik>,
+		);
+		const input = screen.getByRole("combobox", { name: "Domainnamen" });
+		expect(input).toHaveAttribute("aria-required", "true");
+		expect(input).toHaveAttribute("aria-invalid", "true");
+		expect(input).toHaveAttribute("aria-errormessage", "domainNames-error");
+		expect(document.getElementById("domainNames-error")).toHaveAttribute("role", "alert");
+	});
 });

@@ -101,7 +101,7 @@ export function TorOnionServices() {
 		return (
 			<Card className="mt-4 border-t-4 border-red-500/50">
 				<CardHeader>
-					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-red-500">
+					<CardTitle className="text-2xl font-bold flex items-center gap-2 text-destructive">
 						<Lock className="h-6 w-6" />
 						<T id="tor.demo_mode_title" />
 					</CardTitle>

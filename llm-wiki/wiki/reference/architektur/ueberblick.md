@@ -64,7 +64,7 @@ ShieldPM ist eine klassische 3-Schichten-Webanwendung mit einer Nginx-Konfigurat
 | shadcn/ui (Radix)    | aktuell | UI-Komponenten          |
 | react-router-dom     | v7.18   | Routing                 |
 | Framer Motion        | v14.7   | Animationen             |
-| i18next              | v26.5   | Internationalisierung   |
+| react-intl           | v12.2   | Internationalisierung   |
 
 ### Infrastruktur
 

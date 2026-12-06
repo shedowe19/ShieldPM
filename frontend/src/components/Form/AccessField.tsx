@@ -39,7 +39,7 @@ export function AccessField({
 	label = AUDIT_LOG_OBJECT_TYPE.ACCESS_LIST,
 	id = "accessListId",
 }: Props) {
-	const { isLoading, isError, error, data } = useAccessLists(["owner", "items", "clients"]);
+	const { isLoading, isError, error, data } = useAccessLists(["owner"]);
 	const { setFieldValue } = useFormikContext();
 
 	const handleChange = (newValue: unknown, _actionMeta: ActionMeta<AccessOption>) => {
@@ -54,12 +54,12 @@ export function AccessField({
 			subLabel: intl.formatMessage(
 				{ id: "access-list.subtitle" },
 				{
-					users: item?.items?.length,
-					rules: item?.clients?.length,
+					users: item?.authCount ?? item?.items?.length,
+					rules: item?.clientCount ?? item?.clients?.length,
 					date: item?.createdOn ? formatDateTime(item?.createdOn) : "N/A",
 				},
 			),
-			icon: <IconLock size={14} className="text-green-500" />,
+			icon: <IconLock size={14} className="text-success-text" />,
 		})) || [];
 
 	// Public option
@@ -67,7 +67,7 @@ export function AccessField({
 		value: 0,
 		label: intl.formatMessage({ id: "access-list.public" }),
 		subLabel: intl.formatMessage({ id: "access-list.public.subtitle" }),
-		icon: <IconLockOpen2 size={14} className="text-red-500" />,
+		icon: <IconLockOpen2 size={14} className="text-destructive" />,
 	});
 
 	return (

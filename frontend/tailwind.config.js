@@ -3,7 +3,7 @@ import tailwindcssAnimate from "tailwindcss-animate";
 /** @type {import('tailwindcss').Config} */
 export default {
 	darkMode: ["class"],
-	content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+	content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}", "!./src/**/*.test.{ts,tsx}", "!./src/**/*.spec.{ts,tsx}"],
 	theme: {
 		extend: {
 			borderRadius: {
@@ -42,6 +42,16 @@ export default {
 					DEFAULT: "hsl(var(--destructive))",
 					foreground: "hsl(var(--destructive-foreground))",
 				},
+				success: {
+					DEFAULT: "hsl(var(--success))",
+					foreground: "hsl(var(--success-foreground))",
+				},
+				warning: {
+					DEFAULT: "hsl(var(--warning))",
+					foreground: "hsl(var(--warning-foreground))",
+				},
+				"success-text": "hsl(var(--success-text))",
+				"warning-text": "hsl(var(--warning-text))",
 				border: "hsl(var(--border))",
 				input: "hsl(var(--input))",
 				ring: "hsl(var(--ring))",

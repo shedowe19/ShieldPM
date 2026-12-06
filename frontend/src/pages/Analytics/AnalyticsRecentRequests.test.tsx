@@ -31,7 +31,7 @@ describe("AnalyticsRecentRequests", () => {
 			expect(screen.getByRole("columnheader", { name: header })).toBeInTheDocument();
 		}
 		expect(screen.getByText("GET")).toBeInTheDocument();
-		expect(screen.getByText("404")).toHaveClass("text-yellow-500");
+		expect(screen.getByText("404")).toHaveClass("text-warning-text");
 		expect(screen.getByText("/health")).toBeInTheDocument();
 		expect(screen.getByRole("cell", { name: "Hidden IP (DE)" })).toBeInTheDocument();
 		expect(screen.queryByText("198.51.100.42")).not.toBeInTheDocument();

@@ -17,7 +17,7 @@ Während ShieldPM selbst per OIDC Login-fähig ist (siehe [Benutzer & Auth](./be
 
 ## Verhalten
 
-- ShieldPM startet/konfiguriert oauth2-proxy als verwalteten Subprozess pro verwendeter Access-List. Das Docker-Image enthält das Binary; der native Installer bietet dessen Installation optional an.
+- ShieldPM startet/konfiguriert oauth2-proxy als verwalteten Subprozess pro verwendeter Access-List. Das Docker-Image enthält das Binary; der native Installer bietet dessen Installation optional an. Version 7.15.3 und die SHA-256-Digests für `amd64`/`arm64` stehen zentral in `rootfs/usr/local/bin/third-party-binaries.sh`; Dockerfile und Installer prüfen sie vor dem Entpacken.
 - Pro Proxy-Host kann SSO aktiviert werden; Nginx prüft Cookies und weist anonyme Anfragen zur Login-Seite des Providers.
 - Nach erfolgreicher Anmeldung liefert oauth2-proxy `X-Auth-Request-Email` und `X-Auth-Request-User` an den Nginx-Auth-Subrequest. Nginx übernimmt diese Werte und sendet an die Backend-Anwendung `X-Email` und `X-User` (zusätzlich `X-Groups`, `X-Preferred-Username` und `X-Access-Token`, sofern vorhanden).
 - Die TOML-Konfiguration maskiert Zeichenketten und schreibt Listen als jeweils einen Array-Wert. Absolute Login-Weiterleitungen werden ausschließlich für Domains der zugeordneten, aktivierten Proxy-Hosts zugelassen; E-Mail-Domains sind davon unabhängig. Ohne solche Hosts ist die Weiterleitungsliste leer, statt den nicht ausgewerteten Nginx-Ausdruck `$host` zu enthalten.

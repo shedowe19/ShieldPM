@@ -68,6 +68,7 @@ async function appStart() {
 
 		await internalCertificate.initTimer();
 		internalMaintenance.initTimer();
+		await internalNginx.repinDelegatedUpstreams();
 		await internalNginx.withConfigurationLock(() => internalNginx.reload());
 		internalFirewallList.initTimer();
 		internalCloudflared.init();

@@ -3,6 +3,11 @@
 
 import { Model } from "objection";
 import db from "../db.js";
+import {
+	CERTIFICATE_META_SECRET_FIELDS,
+	decryptJsonSecretFields,
+	encryptJsonSecretFields,
+} from "../lib/encrypted-json.js";
 import errs from "../lib/error.js";
 import { convertBoolFieldsToInt, convertIntFieldsToBool } from "../lib/helpers.js";
 import deadHostModel from "./dead_host.js";
@@ -115,11 +120,14 @@ class Certificate extends Model {
 
 	$parseDatabaseJson(json) {
 		const thisJson = super.$parseDatabaseJson(json);
-		return convertIntFieldsToBool(thisJson, boolFields);
+		const boolJson = convertIntFieldsToBool(thisJson, boolFields);
+		boolJson.meta = decryptJsonSecretFields(boolJson.meta, CERTIFICATE_META_SECRET_FIELDS, "certificate.meta");
+		return boolJson;
 	}
 
 	$formatDatabaseJson(json) {
 		const thisJson = convertBoolFieldsToInt(json, boolFields);
+		thisJson.meta = encryptJsonSecretFields(thisJson.meta, CERTIFICATE_META_SECRET_FIELDS, "certificate.meta");
 		if (["mysql", "mysql2"].includes(this.$knex()?.client?.config?.client)) {
 			for (const field of dateFields) {
 				if (typeof thisJson[field] !== "undefined") thisJson[field] = mysqlDateTime(thisJson[field], field);

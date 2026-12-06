@@ -76,7 +76,7 @@ describe.each(["sqlite", "postgres"])("access-list activation with %s", (engine)
 			t.text("meta");
 			t.string("modified_on");
 		});
-	});
+	}, 30_000);
 	beforeEach(async () => {
 		directory = await fs.mkdtemp(path.join(os.tmpdir(), "shieldpm-access-activation-"));
 		auth = path.join(directory, "access");

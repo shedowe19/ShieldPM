@@ -75,6 +75,15 @@ The project uses **Vitest** for unit and integration testing. Run these commands
 (cd frontend && yarn test --run)
 ```
 
+Linting and coverage gates run over the complete source trees:
+
+```bash
+(cd backend && yarn lint)                    # Biome, warnings are errors
+(cd frontend && yarn lint)
+(cd backend && yarn test --run --coverage)   # global plus per-directory thresholds
+(cd frontend && yarn test --run --coverage)  # includes src/pages and src/modals
+```
+
 ### TScanner-Projektregeln
 
 TScanner ergänzt neun eingebaute Regeln, vier lokale AST-Prüfungen, Editor-Unterstützung und eine eigenständige
@@ -99,10 +108,12 @@ die lokale Editor-Einrichtung.
 To build the full image locally:
 
 ```bash
-docker build -t shieldpm:local .
+docker build \
+  --build-arg SHIELDPM_NGINX_IMAGE=ghcr.io/shedowe19/shieldpm-nginx@sha256:<digest> \
+  -t shieldpm:local .
 ```
 
-This multi-stage build will compile the frontend, install backend dependencies, and assemble the final Debian Trixie-based image.
+`SHIELDPM_NGINX_IMAGE` is required: the final stage starts from the Nginx base image from the separate `shieldpm-nginx` repository. Supply an immutable digest (as CI and release builds do); this multi-stage build compiles the frontend, installs backend dependencies, and assembles the final Debian Trixie-based image.
 
 The public English Wiki pages live in `docs/wiki/` and are synchronized to the GitHub Wiki by `.github/workflows/wiki-sync.yml` on eligible pushes. The internal German notes live in `llm-wiki/`: the entry point and current state under `llm-wiki/wiki/`, the deep-dive reference under `llm-wiki/wiki/reference/`.
 

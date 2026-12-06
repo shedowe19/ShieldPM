@@ -67,7 +67,7 @@ describe.each(["sqlite", "postgres"])("queued Nginx jobs use current persisted h
 				table.integer("access_list_id");
 				table.text("username");
 			});
-	});
+	}, 30_000);
 	beforeEach(async () => {
 		directory = await fs.promises.mkdtemp(path.join(os.tmpdir(), "shieldpm-current-nginx-"));
 		vi.stubEnv("DISABLE_NGINX_BEAUTIFIER", "true");

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
 	invalidateQueries: vi.fn(),
 	deleteNote: vi.fn(),
 	showError: vi.fn(),
+	refetch: vi.fn(),
 	showObjectSuccess: vi.fn(),
 	useDashboardNotes: vi.fn(),
 	permission: "manage",
@@ -30,7 +31,7 @@ vi.mock("src/api/backend", () => ({ deleteDashboardNote: mocks.deleteNote }));
 vi.mock("src/hooks/useDashboardNotes", () => ({ useDashboardNotes: mocks.useDashboardNotes }));
 vi.mock("src/locale", () => ({
 	intl: { formatMessage: ({ id }: { id: string }) => id },
-	T: ({ id }: { id: string }) => <>{id}</>,
+	T: ({ id }: { id: string }) => <>{id === "action.retry" ? "Retry" : id}</>,
 }));
 vi.mock("src/notifications", () => ({ showObjectSuccess: mocks.showObjectSuccess, showError: mocks.showError }));
 vi.mock("./lazy", () => ({ showDashboardNoteModal: vi.fn() }));
@@ -60,6 +61,7 @@ describe("DashboardNotesWidget", () => {
 				{ id: 2, color: "blue", content: "Release checklist" },
 			],
 			isLoading: false,
+			refetch: mocks.refetch,
 		});
 	});
 
@@ -121,12 +123,61 @@ describe("DashboardNotesWidget", () => {
 		expect(screen.queryByText("dashboard.notes.title")).not.toBeInTheDocument();
 	});
 
-	it("reports a failed query without showing a false empty state", async () => {
-		mocks.useDashboardNotes.mockReturnValue({ error: new Error("Notes unavailable"), isLoading: false });
+	it("reports a failed query with retry without showing a false empty state", async () => {
+		mocks.useDashboardNotes.mockReturnValue({
+			error: new Error("Notes unavailable"),
+			isLoading: false,
+			refetch: mocks.refetch,
+		});
 		const { DashboardNotesWidget } = await import("./DashboardNotesWidget");
 		render(<DashboardNotesWidget />);
 		expect(screen.getByRole("alert")).toHaveTextContent("Notes unavailable");
 		expect(screen.queryByText("dashboard.notes.empty")).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+		expect(mocks.refetch).toHaveBeenCalledOnce();
+	});
+
+	it("shows neither notes nor a false empty state while loading", async () => {
+		mocks.useDashboardNotes.mockReturnValue({ data: undefined, isLoading: true, refetch: mocks.refetch });
+		const { DashboardNotesWidget } = await import("./DashboardNotesWidget");
+		render(<DashboardNotesWidget />);
+		expect(screen.queryByText("dashboard.notes.empty")).not.toBeInTheDocument();
+		expect(screen.queryByText("Keep this note")).not.toBeInTheDocument();
+	});
+
+	it("shows the empty state with an add action", async () => {
+		mocks.useDashboardNotes.mockReturnValue({ data: [], isLoading: false, refetch: mocks.refetch });
+		const { DashboardNotesWidget } = await import("./DashboardNotesWidget");
+		render(<DashboardNotesWidget />);
+		expect(screen.getByText("dashboard.notes.empty")).toBeInTheDocument();
+		expect(screen.getAllByRole("button", { name: "dashboard.notes.add" })).toHaveLength(2);
+	});
+
+	it("deletes a confirmed note and invalidates the notes query", async () => {
+		const { DashboardNotesWidget } = await import("./DashboardNotesWidget");
+		vi.stubGlobal(
+			"confirm",
+			vi.fn(() => true),
+		);
+		mocks.deleteNote.mockResolvedValue(undefined);
+		render(<DashboardNotesWidget />);
+		fireEvent.click(screen.getByRole("button", { name: "action.delete Keep this note" }));
+		await waitFor(() => expect(mocks.deleteNote).toHaveBeenCalledWith(1));
+		expect(mocks.showObjectSuccess).toHaveBeenCalledWith("note", "deleted");
+		expect(mocks.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["dashboard-notes"] });
+		vi.unstubAllGlobals();
+	});
+
+	it("keeps a note when the confirmation is cancelled", async () => {
+		const { DashboardNotesWidget } = await import("./DashboardNotesWidget");
+		vi.stubGlobal(
+			"confirm",
+			vi.fn(() => false),
+		);
+		render(<DashboardNotesWidget />);
+		fireEvent.click(screen.getByRole("button", { name: "action.delete Keep this note" }));
+		expect(mocks.deleteNote).not.toHaveBeenCalled();
+		vi.unstubAllGlobals();
 	});
 
 	it("reports a failed deletion without a false success or invalidation", async () => {

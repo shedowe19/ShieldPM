@@ -21,7 +21,7 @@ Requires Docker Engine and Docker Compose.
    ```yaml
    services:
      shieldpm:
-       image: "ghcr.io/shedowe19/shieldpm:develop"
+       image: "ghcr.io/shedowe19/shieldpm:${SHIELDPM_IMAGE_TAG:-develop}"
        restart: unless-stopped
        ports:
          - "80:80"

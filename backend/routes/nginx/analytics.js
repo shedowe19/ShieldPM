@@ -32,12 +32,9 @@ router.get("/:hostId", jwtdecode(), async (req, res, next) => {
 			end: until,
 			start: since.toISOString(),
 		});
-		const data = plan.hourly
-			? await loadAnalyticsSeries(AnalyticCount.knex(), plan, { hostId })
-			: await AnalyticCount.query()
-					.where("proxy_host_id", hostId)
-					.andWhere("timestamp", ">=", since.toISOString())
-					.orderBy("timestamp", "asc");
+		// Both paths group in SQL; serializeAnalyticsSeries then downsamples
+		// 24h minute rows into 5-minute chart buckets.
+		const data = await loadAnalyticsSeries(AnalyticCount.knex(), plan, { hostId });
 
 		res.json(serializeAnalyticsSeries(data, resolution));
 	} catch (err) {

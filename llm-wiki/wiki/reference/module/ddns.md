@@ -42,7 +42,12 @@ Diagnosen bleiben gegebenenfalls intern in `previous` erhalten.
 
 ### GitOps-Geheimnisse
 
-`internal/gitops.js` exportiert DDNS-Einträge einschließlich `config` nach `ddns-providers/*.yaml`. Bei Cloudflare und DuckDNS enthält dieses Objekt API-Token im Klartext; eine benutzerdefinierte URL kann ebenfalls Zugangsdaten enthalten. Die private Repository-Freigabe und der Schutz von Backups sind erforderlich. `sanitizeForExport()` entfernt nur ausdrücklich angegebene Felder und verschlüsselt diese Werte nicht.
+`internal/gitops.js` exportiert DDNS-Einträge nach `ddns-providers/*.yaml`, aber
+nicht deren Zugangsdaten: Cloudflare liefert nur `zone_id`, alle anderen Provider
+ein leeres `config`-Objekt. In der Datenbank sind `config.token` und `config.url`
+verschlüsselt; der GitOps-Import schreibt neue Werte wieder durch die
+Modellverschlüsselung. Ein Repository-Backup bleibt trotzdem zu schützen, weil
+es die übrige Konfiguration enthält ([ADR](../../decisions/2026-12-06-verschluesselung-json-secrets.md)).
 
 ### Kodierung von Provider-Parametern
 

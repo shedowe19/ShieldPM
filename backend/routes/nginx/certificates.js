@@ -9,6 +9,7 @@ import internalPki from "../../internal/pki.js";
 import errs from "../../lib/error.js";
 import jwtdecode from "../../lib/express/jwt-decode.js";
 import { AUDIT_ACTION } from "../../lib/security-events.js";
+import { assertUploadedFileCount, CERTIFICATE_UPLOAD_LIMITS } from "../../lib/upload-limits.js";
 import { CERTBOT_EXEC_TIMEOUT_MS } from "../../lib/utils.js";
 import apiValidator from "../../lib/validator/api.js";
 import validator from "../../lib/validator/index.js";
@@ -16,9 +17,7 @@ import { express as logger } from "../../logger.js";
 import { getValidationSchema } from "../../schema/index.js";
 
 const certificateUpload = fileUpload({
-	limits: {
-		fileSize: 10 * 1024 * 1024,
-	},
+	limits: CERTIFICATE_UPLOAD_LIMITS,
 	abortOnLimit: true,
 	useTempFiles: false,
 });
@@ -37,6 +36,21 @@ const certificateId = (value) => {
 	if (!Number.isSafeInteger(id)) throw new errs.ValidationError("id must be a safe integer");
 	return id;
 };
+
+/** Authorize before express-fileupload buffers the request body. */
+const authorizeCertificate = (permission) => async (req, res, next) => {
+	try {
+		if (permission === "certificates:update") {
+			await res.locals.access.can(permission, certificateId(req.params.certificate_id));
+		} else {
+			await res.locals.access.can(permission);
+		}
+		next();
+	} catch (error) {
+		next(error);
+	}
+};
+
 // Rate limiter for certificate downloads: max 10 downloads per 15 minutes per IP
 const downloadLimiter = rateLimit({
 	windowMs: 15 * 60 * 1000, // 15 minutes
@@ -269,11 +283,12 @@ router
 	 *
 	 * Validate certificates
 	 */
-	.post(certificateUpload, async (req, res) => {
+	.post(authorizeCertificate("certificates:create"), certificateUpload, async (req, res) => {
 		if (!req.files) {
 			res.status(400).send({ error: "No files were uploaded" });
 			return;
 		}
+		assertUploadedFileCount(req.files, 3, "Certificate validation");
 
 		const result = await internalCertificate.validate({
 			files: req.files,
@@ -359,11 +374,12 @@ router
 	 *
 	 * Upload certificates
 	 */
-	.post(certificateUpload, async (req, res) => {
+	.post(authorizeCertificate("certificates:update"), certificateUpload, async (req, res) => {
 		if (!req.files) {
 			res.status(400).send({ error: "No files were uploaded" });
 			return;
 		}
+		assertUploadedFileCount(req.files, 3, "Certificate upload");
 
 		const result = await internalCertificate.upload(res.locals.access, {
 			id: certificateId(req.params.certificate_id),

@@ -4,7 +4,7 @@ import { changeLocale } from "src/locale";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-	useAccessLists: vi.fn(),
+	useAccessListsPage: vi.fn(),
 }));
 
 vi.mock("src/api/backend", () => ({
@@ -17,7 +17,7 @@ vi.mock("src/components", () => ({
 }));
 
 vi.mock("src/hooks", () => ({
-	useAccessLists: mocks.useAccessLists,
+	useAccessListsPage: mocks.useAccessListsPage,
 }));
 
 vi.mock("src/notifications", () => ({
@@ -34,8 +34,8 @@ vi.mock("./Table", () => ({ default: () => null }));
 
 describe("Access TableWrapper", () => {
 	beforeEach(async () => {
-		mocks.useAccessLists.mockReturnValue({
-			data: [],
+		mocks.useAccessListsPage.mockReturnValue({
+			data: { items: [], pagination: { limit: 50, page: 1, totalItems: 0, totalPages: 0 } },
 			isError: false,
 			isFetching: false,
 			isLoading: false,

@@ -80,6 +80,8 @@ export interface AccessList {
 	satisfyAny: boolean;
 	passAuth: boolean;
 	proxyHostCount?: number;
+	authCount?: number;
+	clientCount?: number;
 	// Expansions:
 	owner?: User;
 	items?: AccessListItem[];
@@ -235,6 +237,8 @@ export interface ProxyHost {
 	terminalAuthType?: TerminalAuthType;
 	terminalPassword?: string;
 	terminalPrivateKey?: string;
+	/** Read-only TOFU pin; reset through the terminal host-key endpoint. */
+	terminalHostKey?: string | null;
 	// Expansions:
 	owner?: User;
 	accessList?: AccessList;
@@ -337,6 +341,7 @@ export interface AiConfig {
 	enabled: boolean;
 	provider: AiProvider;
 	apiKey?: string;
+	apiKeyConfigured?: boolean;
 	baseUrl?: string;
 	model?: string;
 	numCtx?: number;

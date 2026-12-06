@@ -212,6 +212,34 @@ Selecting **terminal** as the scheme enables a web-based SSH terminal:
 - Navigate to the configured domain (e.g., `https://term.example.com`) to open the terminal
 - Credentials are **encrypted at rest** using AES-256-GCM
 
+### SSH host key pinning
+
+ShieldPM uses trust-on-first-use (TOFU) for the SSH server key:
+
+- On the first successful connection, ShieldPM stores the SHA-256 fingerprint in
+  `terminal_host_key` and shows it in `GET /api/nginx/proxy-hosts/{id}`.
+- Every later connection must present the same key. A changed key blocks the
+  connection, writes `terminal.host_key_mismatch` to the audit log and shows an
+  error in the terminal.
+- If the SSH server key was rotated intentionally, an authorized user with
+  `proxy_hosts:update` permission for the host clears the pin and reconnects:
+
+  ```http
+  POST /api/nginx/proxy-hosts/{id}/terminal/host-key/reset
+  ```
+
+  The reset writes `terminal.host_key_reset`; the next connection pins the new
+  key. Existing terminal hosts without a pin perform TOFU on their next
+  connection, and the new pin is persisted before the session opens.
+
+### Target policy
+
+`terminal_host` follows the same private-address policy as other upstreams:
+non-administrators may only point it at public, non-loopback, non-link-local,
+non-metadata targets. Administrators may use private targets. The policy is
+checked when the host is created or changed and again when the terminal
+connects, so hosts stored before the policy existed cannot bypass it.
+
 ---
 
 ## 🛠️ Custom Nginx Configuration

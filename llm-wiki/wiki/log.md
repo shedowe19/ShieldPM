@@ -2,6 +2,621 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] finalisierung | QUAL-03, roadmap/final und Gesamtverifikation
+
+- Command: Finalisierungsauftrag Roadmap, Worktree `repo-final`, Branch
+  `roadmap/final` aus `fix/quality-incremental` @ `0df20a65`.
+- Type: quality
+- Areas affected: Migration-Timestamps, Quality-Workflow, Wiki,
+  Gesamtverifikation.
+- Files changed: `backend/test/ci/migration-timestamps.spec.js`,
+  `backend/test/ci/fixtures/legacy-migration-timestamps.json`,
+  `.github/workflows/lint-and-format.yml`, Wiki-Seiten.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Migrationen](./data/migrations.md),
+  [Tests](./testing/overview.md), [Changelog](./changelog.md),
+  [ADR](./decisions/2026-12-06-migrations-zeitstempel-allowlist.md),
+  [ADR-Index](./decisions/README.md), [Index](./index.md), diese Seite.
+- New TODOs: T-048 (Finalbranch reviewen); T-047 erledigt.
+- New bugs: keine neuen.
+- New decisions: Historische doppelte Migration-Zeitstempel werden
+  eingefroren, nicht umbenannt; der Guard blockiert neue Duplikate.
+- Verification: Knex-Umbenennungsprobe bricht mit „directory is corrupt“;
+  Guard mit Zusatzdatei rot, ohne Zusatzdatei 5/5 grün. Backend 352
+  Dateien / 3.173 bestanden / 59 übersprungen; exakter CI-Befehl mit Coverage
+  3/3 grün (79,73 Statements, 74,55 Branches, 80,69 Functions, 81,26 Lines);
+  Frontend 230/1.098, Typecheck, Build und Budget PASS
+  (119.898/1.209.152/16.837 B); E2E 14/14, A11y 5/5, Biome 680/685,
+  Python 191, Dockerlint, Audit 0/0, Locale, Version und Wiki PASS.
+  Nicht gepusht, keine PR, kein Merge nach `develop`.
+
+## [2026-12-06] quality | QUAL-01/02: Strict-Subset und Analytics-Summary
+
+- Command: Umsetzungsauftrag QUAL-01/02, Worktree `repo-qual`, Branch
+  `fix/quality-incremental` aus `roadmap/integration` @ `3c9bd077`.
+- Type: quality
+- Areas affected: Backend-Typecheck, JSDoc-Typen der Eingabe-/Krypto-/Upload-
+  Module, CI-Quality-Gate, Analytics-Summary, Wiki.
+- Files changed: `backend/tsconfig.strict.json`,
+  `backend/types/vendor-modules.d.ts`, `backend/test/ci/strict-type-subset.spec.js`,
+  `backend/package.json`, `.github/workflows/lint-and-format.yml`,
+  `backend/lib/{config,encrypted-json,encryption,error,host-input,host-response,host-traffic-policy,retired-host-metadata,upload-limits}.js`,
+  `backend/logger.js`, `backend/internal/analytics.js`,
+  `backend/internal/analytics-summary.js`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Tests](./testing/overview.md),
+  [Analytics](./reference/module/analytics.md), [Changelog](./changelog.md),
+  [ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md),
+  diese Seite.
+- New TODOs: T-039 (Review des Qualitäts-Inkrements).
+- New bugs: keine neuen.
+- New decisions: Strict-Prüfung wächst als explizite Dateiliste; God-Module
+  werden in getrennten Paketen geschnitten; Analytics-Summary ist der erste
+  Schnitt.
+- Verification: voller Strict-Scope 3.450 Fehler (mit `routes/`/`migrations/`
+  4.883), Strict-Subset 223 → 0, globale `tsc --noEmit` und
+  `tsc -p tsconfig.strict.json` Exit 0; Backend 351 Dateien / 3.168 bestanden
+  / 59 übersprungen in 38,68 s; fokussierte Analytics-Tests 16/16; Biome 679
+  Dateien; `git diff --check` und Wiki-Check PASS. Nicht gepusht, keine PR,
+  kein Merge nach `develop`.
+
+## [2026-12-06] integration | Roadmap-Abschluss: Pakete 1–10, API-Limiter und CI-Stabilität
+
+- Command: Integrationsauftrag Roadmap-Abschluss, Worktree
+  `repo-integration`, Branch `roadmap/integration` aus
+  `fix/security-supplychain` @ `7f8b85a9`.
+- Type: integration
+- Areas affected: globaler API-Limiter, Analytics-Polling und Downsampling,
+  JSON-Ausgabe, Backend-Testkonfiguration, Wiki.
+- Files changed: `backend/app.js`, `backend/lib/express/api-rate-limit.js`,
+  `backend/test/routes/api-rate-limit.spec.js`,
+  `backend/test/app-json-spaces.spec.js`, `backend/vitest.config.js`, drei
+  PGlite-Hook-Timeouts, `frontend/src/pages/Analytics/*` und die
+  Wiki-/ADR-Seiten der beiden Branches.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Tests](./testing/overview.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-038 (Review und Freigabe der Integration).
+- New bugs: keine neuen.
+- New decisions: Die Stabilitätsbranches werden per `--no-ff` in den
+  kumulativen Branch integriert; Konflikte werden additiv und ohne
+  funktionale Änderung aufgelöst.
+- Merge-Commits: `96de7375` (`fix/api-limiter-polling` @ `67821690`) und
+  `1e72a86e` (`fix/ci-test-stability` @ `875bc435`).
+- Conflicts: Textuelle Konflikte nur in Wiki-Seiten (`changelog.md`,
+  `current-project-state.md`, `decisions/README.md`, `index.md`, `log.md`,
+  `security/overview.md`, `tasks.md`, `testing/overview.md`); `backend/app.js`,
+  `backend/vitest.config.js` und die Analytics-Dateien merged Git automatisch,
+  sie wurden auf Inhaltsverlust geprüft.
+- Verification: Backend `--maxWorkers=4` 3.164 bestanden / 59 übersprungen in
+  39,72 s; exakter CI-Befehl `CI=true yarn test --run --coverage` dreimal grün
+  (48,57 s, 48,53 s, 48,30 s), Coverage 79,72/74,58/80,65/81,25; Frontend 230
+  Dateien / 1.098 Tests, Coverage 75,18/70,12/65,29/76,40; Typecheck, Build,
+  Budget 119.898/1.209.152/16.837 B, E2E 14/14, A11y 5/5, Biome 676/685
+  Dateien, Python 191 Tests, Dockerlint, Audit 0 Advisories, Locale, Version
+  und Wiki-Check grün. 720-Request-Simulation ohne 429 und Login erreichbar.
+  Nicht gepusht, kein Merge nach `develop`, keine PR.
+
+## [2026-12-06] security/performance | Paket 10: SEC-08/09/10, P-11/P-12
+
+- Command: Umsetzungsauftrag Paket 10, Branch `fix/security-supplychain` auf
+  `fix/ci-hardening` @ `b0021439`; Worktree `repo-sec10`.
+- Type: security
+- Areas affected: Backend- und Frontend-Abhängigkeiten, Dependency-Audit im
+  Quality-Workflow, Docker-/Caddy-Basis und native Binaries, Compose-Tags,
+  AI-Settings-API, Git-Deploy-Status/Audit, Router-Animation, Bundle-Budget,
+  internes Wiki.
+- Files changed: `backend/package.json`, `backend/yarn.lock`,
+  `frontend/package.json`, `frontend/yarn.lock`, `backend/internal/ai.js`,
+  `backend/internal/git-deploy.js`, `backend/lib/host-input.js`,
+  `backend/test/internal/{ai-config-read-errors,git-deploy-sync}.spec.js`,
+  `backend/test/lib/host-input.spec.js`,
+  `backend/test/ci/{lint-and-format-workflow,npm-package-constraints,update-shieldpm-node-runtime}.spec.js`,
+  `frontend/src/{Router.tsx,Router.navigation.test.tsx}`,
+  `frontend/src/components/AnimatedPage.tsx`, `frontend/src/pages/Settings/Ai.tsx`
+  - Test, `frontend/src/api/backend/models.ts`, `frontend/tailwind.config.js`,
+    `frontend/performance-budget.json`,
+    `frontend/scripts/ci/check-bundle-budget.cjs`,
+    `frontend/src/framer-motion-features.test.ts`, `Dockerfile`,
+    `caddy/Dockerfile`, `rootfs/usr/local/bin/third-party-binaries.sh`,
+    `scripts/install.sh`, `scripts/ci/audit-dependencies.mjs`,
+    `scripts/tests/test_{audit_gate,third_party_binaries}.py`,
+    `.github/workflows/lint-and-format.yml`, `compose.yaml`,
+    `compose.easy.yaml`, `docker-compose.demo.yaml`, Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [Entscheidungen](./decisions/README.md), [Sicherheit](./security/overview.md),
+  [Frontend](./frontend/overview.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Deployment (Tiefe)](./reference/entwicklung/deployment.md),
+  [AI-Agent (Tiefe)](./reference/module/ai-agent.md),
+  [Git-Deploy (Tiefe)](./reference/module/git-deploy.md),
+  [Frontend-Internas](./reference/ui/frontend-internas.md).
+- New wiki pages: [ADR Supply-Chain und Secret-Hygiene](./decisions/2026-12-06-supply-chain-secret-hygiene.md).
+- New TODOs: keine; T-045 dokumentiert das Paket. T-021 bleibt für die
+  verbleibenden Tag-/Caddy-fmt-/Shell-EOL-Punkte offen, die Supply-Chain-Anteile
+  sind mit T-045 belegt.
+- New bugs: keine über die Audit-Befunde SEC-08/09/10 und P-11/P-12 hinaus.
+- New decisions: High/Critical blockiert, Moderate/Low bleibt sichtbar;
+  Artefakte werden zentral per Version+SHA-256 gepinnt; AI-Keys und Git-PATs
+  verlassen die API nicht mehr; Navigation mountet ohne Exit-Wartezeit; das
+  Budget wird anhand einer Neuvermessung angepasst.
+- Open questions: Anubis veröffentlicht nur `.asc`-Signaturen ohne
+  dokumentierten öffentlichen Schlüssel; der SHA-256-Pin ist verbindlich, eine
+  zusätzliche Signaturprüfung bleibt offen.
+- Next steps: Review des Branches; kein Push/Merge in diesem Paket.
+- Verification: Backend 337 Dateien/3.161 Tests, Frontend 230/1.098, Typecheck,
+  Build, Bundle-Budget 119.897/1.209.131/16.837 B, Biome beide Bäume,
+  Shellcheck, Dockerlint, Python 191 Tests, Wiki PASS. Lockfiles mit
+  `yarn install --ignore-scripts` in temporären Kopien erzeugt; Audit dort
+  0 Advisories.
+
+## [2026-12-06] ci/quality | Paket 9: QUAL-04/05, CI-01..03, TEST-01
+
+- Command: Umsetzungsauftrag Paket 9, Branch `fix/ci-hardening` auf
+  `fix/i18n-ux-docs` @ `947e5f83`.
+- Type: ci
+- Areas affected: Frontend-/Backend-Abhängigkeiten, Biome-Konfiguration,
+  Dashboard-Tests, Vitest-Coverage, GitHub-Actions-Workflows für Quality,
+  Docker, CodeQL und Dockerlint, internes Wiki.
+- Files changed: `frontend/package.json`, `frontend/yarn.lock`,
+  `frontend/vite.config.ts`, `frontend/biome.json`, drei Testdateien mit
+  Komponenten-Factories, `AiChat.tsx`, `AnalyticsKpis.tsx`,
+  `pages/Dashboard/{index,index.test,DashboardNotesWidget.test}`,
+  `backend/package.json`, `backend/yarn.lock`, `backend/db.js`,
+  `backend/migrate.js`, `backend/internal/certificate.js`,
+  `backend/biome.json`, `backend/vitest.config.js`,
+  `.github/workflows/{lint-and-format,docker,docker-latest,dockerlint,codeql}.yml`,
+  `scripts/ci/{dockerlint.sh,check-app-version.mjs}`,
+  `scripts/tests/test_dockerlint.py`, `backend/test/ci/{application-version,codeql-workflow}.spec.js`,
+  Workflow-Vertragstests, Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [Entscheidungen](./decisions/README.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [Tests](./testing/overview.md), [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md).
+- New wiki pages: [ADR CI-/Qualitäts-Gates](./decisions/2026-12-06-ci-quality-hardening.md).
+- New TODOs: T-021 und T-027 bleiben für Nginx-Basis/Tags/caddy-fmt/Shell-EOL
+  bzw. `.yarnrc.yml`/Notices offen; T-044 dokumentiert den erledigten Teil.
+- New bugs: keine neuen Produktfehler; die drei Biome-Fehler und der
+  wirkungslose Versions-Stempel waren die Audit-Befunde.
+- New decisions: Biome blockiert den vollständigen Baum, Versionen kommen nur
+  aus `.version`/den Manifesten, CodeQL analysiert drei Sprachen, Hadolint ist
+  gepinnt, Coverage nutzt globale plus Verzeichnis-Schwellen.
+- Open questions: OCI-Label `org.opencontainers.image.version` ist nicht
+  eingeführt; die Anwendungsversion bleibt über `/api` und die Manifeste
+  sichtbar.
+- Next steps: Review des Branches; kein Push/Merge in diesem Paket.
+- Verification: Biome 674/684 Dateien Exit 0 mit `--error-on-warnings`;
+  Backend 337 Dateien/3.157 Tests, Frontend 229/1.096, Python 184; Coverage
+  81,24/74,57/80,62/79,70 bzw. 76,36/70,09/65,24/75,15; Typecheck, Build,
+  Bundle-Budget, Locale-Check, Actionlint 1.7.12 und Dockerlint grün;
+  `node scripts/ci/check-app-version.mjs` meldet `4.5.2`.
+
+## [2026-12-06] i18n/ux/docs | Paket 8: I18N-01/02, UX-01, DOC-01..05, OPS-01
+
+- Command: Umsetzungsauftrag Paket 8, Branch `fix/i18n-ux-docs` auf
+  `fix/a11y-gate` @ `7d2fe708`.
+- Type: fix
+- Areas affected: API-Fehlerclient, Login/2FA/Setup, Locale-Check und
+  Locale-Dateien, Dashboard-Zähler und Widgets, README, SECURITY.md,
+  öffentliche Wiki-Doku, Demo-Compose, internes Wiki.
+- Files changed: `frontend/src/api/backend/base.ts` + Test,
+  `pages/Login/{index,TwoFAStep}.tsx` + neuer Locale-Test,
+  `pages/Setup/index.tsx` + Test, `src/locale/lang/{en,de}.json`,
+  `check-locales.cjs`, `src/locale/{README.md,IntlProvider.test.ts}`,
+  `src/locale/lang/coverage.test.ts` (neu),
+  `pages/Dashboard/{index,CertificateExpiryWidget,TopHostsWidget,DashboardNotesWidget}.tsx`
+  - Tests, `hooks/useDashboardNotes.ts`, `README.md`, `SECURITY.md`,
+    `docker-compose.demo.yaml`, `docs/wiki/{Backup-Restore,Configuration,Development}.md`,
+    `docs/legal/Retention-Plan.md`, `GEMINI.md`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Frontend](./frontend/overview.md),
+  [API-Überblick](./api/overview.md), [Backend](./backend/overview.md),
+  [Request-Lebenszyklus](./architecture/request-lifecycle.md),
+  [Konfiguration](./infrastructure/configuration.md),
+  [i18n (Tiefe)](./reference/ui/i18n.md),
+  [Screens (Tiefe)](./reference/ui/screens.md),
+  [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Instanzbackups (Modul)](./reference/module/instance-backups.md),
+  [Instanzbackups (API)](./reference/api/instance-backups.md).
+- New wiki pages: [ADR i18n/Dashboard](./decisions/2026-12-06-i18n-fallback-dashboard-states.md).
+- New TODOs: keine; T-043 als erledigt belegt. T-024 (restliche Doku-Warnungen)
+  und T-025 (native Reststrings in bg/es/it) bleiben offen.
+- New bugs: keine über die Audit-Befunde I18N-01/02, UX-01 und DOC-/OPS-Drift
+  hinaus.
+- New decisions: [Lokalisierte API-Fehler, Locale-Fallback und
+  Dashboard-Zustände](./decisions/2026-12-06-i18n-fallback-dashboard-states.md).
+- Open questions: native Übersetzung der neuen Setup-Schlüssel für die zehn
+  Fallback-Locales; keine Maschinenübersetzung.
+- Next steps: Review des Branches `fix/i18n-ux-docs`; T-024/T-025 getrennt
+  weiterführen; kein Merge/Push in diesem Paket.
+- Verification: Commits `ab49013a` (I18N-01), `87c4b2dd` (I18N-02),
+  `548c0a6e` (UX-01), `71f5c1f1` (Doku/Ops) und der abschließende
+  GEMINI-Build-Kommandofix; Frontend-Suite 229 Dateien /
+  1088 Tests, Typecheck, Build, Bundle-Budget (CSS 16.852/17.000 Bytes),
+  E2E 14/14, `docker compose config` für Demo und Haupt-Compose,
+  `node frontend/check-locales.cjs` (Exit 0) und `git diff --check` grün;
+  Wiki-Check siehe Abschluss dieses Commits.
+
+## [2026-12-06] a11y | Paket 7 WCAG-2.2-AA-Release-Gate (A11Y-01..06)
+
+- Command: Umsetzungsauftrag Paket 7, Branch `fix/a11y-gate` auf
+  `fix/build-accesslist-migrations` @ `eea24abe`.
+- Type: a11y
+- Areas affected: Design-Tokens/Theme, Badge/Button/Tabs/Toast/Card,
+  Login/Setup/Dashboard, Proxy-Host-Dialog und dessen Formularfelder,
+  Framer-Motion-Seitenübergänge, Playwright-Harness.
+- Files changed: `frontend/src/index.css`, `tailwind.config.js`,
+  `components/ui/{badge,button,card,toast}.tsx`, `pages/Login`,
+  `pages/Setup`, `pages/Dashboard`, `modals/ProxyHost*`,
+  `e2e/a11y-gate.spec.ts` (neu), `e2e/support/{axe,mock-api}.ts` (neu),
+  diverse Statusfarben in Tabellen/Widgets, Tests und Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Frontend](./frontend/overview.md),
+  [Tests](./testing/overview.md), [Theme & Styling](./reference/ui/theme.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md).
+- New wiki pages: [ADR WCAG-2.2-AA-Release-Gate](./decisions/2026-12-06-wcag-a11y-release-gate.md).
+- New TODOs: Screenreader-/Browser-Matrix und 200-%-Zoom als Restrisiko im
+  `A11Y-GATE.md` und ADR vermerkt.
+- New bugs: keine bestätigten nach dem Fix; der Vorher-Lauf belegte die
+  Audit-Werte exakt.
+- New decisions: semantische Status-Tokens, vollständiger Dokument-Axe-Gate,
+  `aria-errormessage` für React Select, `useReducedMotion` zusätzlich zur
+  CSS-Regel (siehe ADR).
+- Open questions: keine blockierenden.
+- Next steps: Review des gestackten Branches; kein Push/Merge.
+- Verification: A11y-Gate 3/3 grün (15,38 s/15,47 s/14,47 s; 14 Scans,
+  0 serious/critical, 1× minor `empty-table-header`), volle E2E-Suite 14/14,
+  Frontend-Suite 1074/1074, Typecheck, Build, Bundle-Budget PASS, Wiki-Check
+  PASS; Vorher/Nachher-Axe in `A11Y-GATE.md`.
+
+## [2026-12-06] performance | Paket 6 Build/Access-List/Migrationen (P-08, P-04, P-13)
+
+- Command: Umsetzungsauftrag Paket 6, Branch `fix/build-accesslist-migrations`
+  auf `fix/analytics-sqlite` @ `56ce4b9a`.
+- Type: performance
+- Areas affected: Dockerfile/.dockerignore, Access-List-API und -Frontend,
+  Knex-Migrationen für Passwort-Hashes, Domain-Claims und `access_list_id`-
+  Indizes.
+- Files changed: `Dockerfile`, `.dockerignore`,
+  `backend/internal/access-list.js`, `backend/routes/nginx/access_lists.js`,
+  `backend/lib/bcrypt-batch.js` (neu), `backend/lib/bcrypt-hash-worker.js` (neu),
+  `backend/migrations/20260116000000_hash_access_list_passwords.js`,
+  `backend/migrations/20261017190200_add_host_domain_claims.js`,
+  `backend/migrations/20261206092000_add_access_list_id_indexes.js` (neu),
+  OpenAPI-Schemas, Frontend-API/Hook/Tabelle/Selector und Tests.
+- Wiki pages updated: [Access-Lists](./reference/module/access-lists.md),
+  [Migrationen](./data/migrations.md), [Build und Release](./infrastructure/build-and-release.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages: [ADR Build-/Access-List-/Migrations-Performance](./decisions/2026-12-06-build-accesslist-migrations-performance.md).
+- New TODOs: keine.
+- New bugs: keine bestätigten; P-13-Claim-Verdacht war bei 10.000 Domains kein
+  Minutenblocker, wurde aber idempotent und gechunkt.
+- New decisions: Pagination opt-in und bcrypt-Worker-Pool (siehe ADR).
+- Open questions: keine.
+- Next steps: Review des gestackten Branches; kein Push/Merge.
+- Verification: siehe `BUILD-ACCESSLIST-MIGRATIONS.md`; volle Backend-Suite,
+  Frontend-Suite, Typecheck, Build und Wiki-Check werden dort belegt.
+
+## [2026-12-06] fix | SEC-02/05-Integrationskorrekturen vor Paket-5-Abnahme
+
+- Command: Abnahme-Nacharbeit auf `fix/analytics-sqlite`; keine neuen Branches.
+- Type: fix
+- Areas affected: deutsches Terminal-Audit-Label, SEC-02-Upstream-Grenzen-
+  Audit, Frontend-Audit-Aktionsenum, Regressionstest.
+- Files changed: `frontend/src/locale/lang/de.json`,
+  `frontend/src/locale/lang/en.json`, `frontend/src/types/enums.ts`,
+  `backend/internal/nginx.js`,
+  `backend/test/internal/upstream-rebinding.spec.js`.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md).
+- New wiki pages: keine.
+- New TODOs: keine.
+- New bugs: keine; die vier auf `fd93c537` reproduzierbaren Vertragsfehler
+  sind geschlossen.
+- New decisions: keine.
+- Open questions: keine.
+- Next steps: Review des kumulativen Branches; kein Push/Merge.
+- Verification: volle Frontend-Suite 224 Dateien / 1061 Tests, Frontend-
+  Typecheck, volle Backend-Suite 3128/58, Wiki-Check PASS.
+
+## [2026-12-06] performance | Analytics-/SQLite-Paket 5 (P-02, P-03, P-05, P-06, P-09, P-10)
+
+- Command: Umsetzungsauftrag Paket 5, Branch `fix/analytics-sqlite` auf
+  `fix/security-secrets-at-rest` @ `fd93c537`.
+- Type: performance
+- Areas affected: Analytics-Summary und -Serien, Chart-Downsampling, SQLite-
+  Verbindung, `host_domain`-Index, Audit-Retention, globale Analytics-API.
+- Files changed: `backend/internal/analytics.js`,
+  `backend/internal/audit-log.js`, `backend/lib/analytics-range.js`,
+  `backend/lib/analytics-response.js`, `backend/lib/sqlite-pragmas.js` (neu),
+  `backend/routes/analytics.js`, `backend/routes/nginx/analytics.js`,
+  `backend/db.js`, Migration
+  `20261206091000_add_host_domain_proxy_host_index.js` (neu),
+  `frontend/src/pages/Analytics/analytics-series.ts` (neu),
+  `frontend/src/pages/Analytics/useAnalyticsData.ts`, Tests und Wiki.
+- Wiki pages updated: [Analytics](./reference/module/analytics.md),
+  [Datenbank](./reference/daten/datenbank.md),
+  [Migrationen](./reference/daten/migrationen.md),
+  [Migrationen (Synthese)](./data/migrations.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR Analytics-/SQLite-Performance](./decisions/2026-12-06-analytics-sqlite-performance.md).
+- New TODOs: keine.
+- New bugs: keine durch Paket 5; der vorbestehende Frontend-Fehler in
+  `audit-log-object-types.test.ts` bleibt außerhalb des Pakets.
+- New decisions: 120-s-Detailcache statt Dimensions-Rollup; 5-Minuten-Buckets
+  für 24 h; WAL/NORMAL bei Pool 1/1; String-Cutoff und 5.000er-Batches für die
+  Audit-Retention; SQL-Gruppierung plus 31-Tage-Limit für die globale Serie.
+- Open questions: ob ein späterer Dimensions-Rollup bei deutlich größeren
+  Installationen nötig wird.
+- Next steps: Review des gestackten Branches; Merge erst nach dem
+  Security-Stack; Überschneidung mit dem Frontend-Analytics-Polling der
+  Stabilitätsbranches prüfen.
+- Verification: volle Backend-Suite 3127 passed / 58 skipped mit
+  `--maxWorkers=4`; Frontend 223 Dateien / 987 Tests grün ohne die auf der Basis
+  bereits fehlschlagende `audit-log-object-types.test.ts`; Backend- und
+  Frontend-Typecheck, Frontend-Produktionsbuild und Wiki-Check PASS;
+  Messungen in `ANALYTICS-SQLITE.md` im Arbeitsverzeichnis.
+
+## [2026-12-06] security | SEC-06: Feldweise Verschlüsselung sensibler JSON-/Meta-Werte
+
+- Command: Umsetzungsauftrag Paket 4, Branch
+  `fix/security-secrets-at-rest` auf
+  `fix/security-hardening2-integration` @ `572c7bbd`.
+- Type: security
+- Areas affected: DDNS-Provider-Konfiguration, Access-List-SSO-Metadaten,
+  Zertifikats-Metadaten, Objection-Modelle, Re-Encrypt-/Backfill-CLI,
+  öffentliche und interne Doku.
+- Files changed: `backend/lib/encrypted-json.js` (neu),
+  `backend/models/ddns_provider.js`, `backend/models/access_list.js`,
+  `backend/models/certificate.js`, `backend/lib/service-credentials.js`,
+  `backend/internal/certificate.js`,
+  `backend/scripts/rotate-encryption-key.js`, `docs/wiki/Security.md`,
+  `llm-wiki/wiki/**`.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Secrets & Sicherheit](./reference/konfiguration/secrets-und-sicherheit.md),
+  [DDNS](./reference/module/ddns.md),
+  [DDNS-Provider](./reference/module/ddns-provider.md),
+  [Access-Lists](./reference/module/access-lists.md),
+  [Zertifikate](./reference/module/zertifikate.md),
+  [Projektzustand](./current-project-state.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR JSON-/Meta-Verschlüsselung](./decisions/2026-12-06-verschluesselung-json-secrets.md).
+- New TODOs: optionaler Start-Check für verbleibenden Klartext; weitere
+  Meta-Felder nur mit Beleg aufnehmen.
+- New bugs: keine bestätigten.
+- New decisions: feldweise `v2`-Envelope statt Spaltenverschlüsselung;
+  Klartext nur lesend für Bestandsdaten; Backfill ohne Previous-Key; Rotation
+  erfasst die neuen Pfade; Fail-closed bei ungültigem Ciphertext.
+- Open questions: ob ein automatischer Start-Backfill für sehr große
+  Zertifikatsbestände sinnvoll ist.
+- Next steps: Review des gestackten Branches; Merge erst nach dem
+  Security-Integrationsbranch.
+- Verification: `encrypted-json.spec.js` (7 Tests),
+  `encrypted-json-postgres.spec.js` (1 Test auf einer echten eingebetteten
+  PostgreSQL-Engine), `secrets-at-rest-models.spec.js` (6 Tests),
+  `encryption-rotation-script.spec.js` (5 Tests inklusive Key-Rotation und
+  Fail-closed), `service-credentials.spec.js` (17 Tests); volle Backend-Suite
+  3111 passed / 58 skipped mit `--maxWorkers=4`; Backend-Typecheck sauber;
+  Wiki-Check PASS.
+
+## [2026-12-06] security | SEC-05 + SEC-04 integriert und kombiniert geprüft
+
+- Command: Nacharbeit Paket 3, Integrationsbranch
+  `fix/security-hardening2-integration` direkt von
+  `fix/security-hotfix-integration` @ `e7c631cc`; Merge von
+  `fix/security-terminal-hostkey` (`99d2236f`) und `fix/security-ai-schema`
+  (`a63d2af0`) mit `--no-ff`.
+- Type: security
+- Areas affected: kombinierte Host-Validierung, Terminal-Host-Key-Pinning,
+  AI-/Rate-Limit-Vertrag, Wiki und öffentliche Doku.
+- Files changed: `backend/lib/host-input.js` (Terminal-Ziel-Validierung und
+  `adv_limit_req_unit` automatisch zusammengeführt und geprüft),
+  `backend/test/schema/fourth-published-contracts.spec.js` (beide
+  Vertragstests additiv behalten), Wiki-Seiten `changelog`,
+  `current-project-state`, `decisions/README`, `index`, `log`,
+  `security/overview`, `tasks` (additiv).
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Projektzustand](./current-project-state.md).
+- New wiki pages: keine.
+- New TODOs: keine.
+- New bugs: keine bestätigten.
+- New decisions: keine neuen; beide ADRs bleiben `accepted`.
+- Open questions: keine neuen.
+- Next steps: Review des Integrationsbranches; Merge nach `develop` erst nach
+  dem Security-Integrationsbranch.
+- Verification: fokussierte Kombination 122 Tests grün; volle Backend-Suite
+  3094 passed / 58 skipped (3152 Tests, 319 Dateien passed, 11 skipped) mit
+  `--maxWorkers=4`; Backend- und Frontend-Typecheck sauber;
+  `EventFormatter.test.tsx` 101 passed; Wiki-Check PASS.
+
+## [2026-12-06] security | SEC-05: Terminal-SSH-Host-Key-Pinning und Ziel-Policy
+
+- Command: Umsetzungsauftrag Paket 3, Branch
+  `fix/security-terminal-hostkey` auf `fix/security-hotfix-integration`
+  @ `e7c631cc`.
+- Type: security
+- Areas affected: Terminal-SSH-Verbindung, Proxy-Host-Validierung,
+  Datenbankschema, Audit-Log, OpenAPI, öffentliche Proxy-Host-Doku.
+- Files changed: `backend/internal/terminal.js`,
+  `backend/internal/proxy-host.js`, `backend/lib/host-input.js`,
+  `backend/lib/terminal-host-key.js`, `backend/lib/security-events.js`,
+  `backend/models/proxy_host.js`,
+  `backend/migrations/20261206090000_add_terminal_host_key.js`,
+  `backend/routes/nginx/proxy_hosts.js`, `backend/schema/**`,
+  `frontend/src/types/enums.ts`, `frontend/src/api/backend/models.ts`,
+  `frontend/src/locale/lang/en.json`, `docs/wiki/Proxy-Hosts.md`,
+  `docs/wiki/Security.md`.
+- Wiki pages updated: [Terminal](./reference/module/terminal.md),
+  [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR Host-Key-Pinning](./decisions/2026-12-06-terminal-hostkey-pinning.md).
+- New TODOs: optionaler UI-Reset-Knopf, Pin-Export für Disaster Recovery,
+  Multi-Address-Failover-Test.
+- New bugs: keine bestätigten.
+- New decisions: TOFU-Pin in eigener, nur service-geschriebener Spalte;
+  expliziter Reset statt Auto-Repin; `terminal_host` an beiden Grenzen
+  validiert.
+- Open questions: Umgang mit mehreren A/AAAA-Antworten und Key-Failover.
+- Next steps: Review und Merge erst nach dem Security-Integrationsbranch.
+- Verification: `terminal-hostkey.spec.js` (5 Tests mit echtem ssh2-Server und
+  zwei Host-Keys), `terminal-host-key.spec.js`, `host-input.spec.js`,
+  `proxy-host.spec.js`, `fourth-published-contracts.spec.js`,
+  `terminal-host-key`-Migrationstest; gezielter Lauf 48 Tests grün.
+
+## [2026-12-06] security | SEC-04: AI-/Rate-Limit-Vertrag und Lua-Härtung
+
+- Command: Umsetzungsauftrag Paket 3, Branch `fix/security-ai-schema` auf
+  `fix/security-hotfix-integration` @ `e7c631cc`.
+- Type: security
+- Areas affected: AI-Tool-Schema, Host-Validierung, GitOps-/Revisionspfade,
+  Anubis-Nginx-Template, öffentliche Doku.
+- Files changed: `backend/internal/ai/tools.js`, `backend/lib/host-input.js`,
+  `backend/lib/host-traffic-policy.js`, `backend/templates/proxy_host.conf`,
+  `docs/wiki/{AI-Agent,Request-Rate-Limiting}.md`.
+- Wiki pages updated: [AI-Agent](./reference/module/ai-agent.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR AI-/Rate-Limit-Vertrag](./decisions/2026-12-06-ai-rate-limit-contract.md).
+- New TODOs: AI-Schema aus API-Komponenten generieren; Rate/Burst auch im
+  HTTP-Schema strenger begrenzen.
+- New bugs: keine bestätigten.
+- New decisions: Ein Enum an API-, AI-, GitOps- und Revisionsgrenze; Lua-Ausgabe
+  über `luaString` und `plus: 0`.
+- Open questions: Bedingte Ausnutzung nur mit AI + Anubis + bestätigtem
+  Tool-Call; genereller Schema-Generator bleibt offen.
+- Next steps: Review und Merge erst nach dem Security-Integrationsbranch.
+- Verification: Gezielter Lauf `ai-tool-security.spec.js`,
+  `host-input.spec.js`, `host-template-injection.spec.js`,
+  `host-traffic-policy.spec.js`, `fourth-published-contracts.spec.js` grün;
+  voller Backend-Lauf und Wiki-Check siehe Abschlussbericht.
+
+## [2026-12-06] security | Security-Hotfix A für SEC-01, SEC-03 und SEC-07
+
+- Command: Umsetzungsauftrag „Security-Hotfix-Paket, Branch A“ auf Basis
+  `develop` @ `9c781a92`.
+- Type: security
+- Areas affected: Proxy-Host-Maintenance, Nginx-/HTML-Templateausgabe,
+  Upstream-Pools, Pool-Status, manueller Monitor-Check, Zertifikats- und
+  Avatar-Multipart-Uploads, API-Berechtigungen, GitOps-/Revisionsvalidierung.
+- Files changed: `backend/lib/host-input.js`, `backend/lib/utils.js`,
+  `backend/lib/host-traffic-policy.js`, `backend/lib/trusted-host-policies.js`,
+  `backend/lib/upload-limits.js`, `backend/internal/proxy-host*.js`,
+  `backend/internal/host-traffic-policy.js`, `backend/internal/gitops.js`,
+  `backend/internal/host-revisions.js`, `backend/routes/nginx/certificates.js`,
+  `backend/routes/users.js`, Templates und Schema.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Upstream-Pools](./reference/module/upstream-pools.md),
+  [Zertifikate](./reference/module/zertifikate.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-035 (Review, Merge, Deployment).
+- New bugs: keine neuen; SEC-01/03/07 aus dem unabhängigen Audit behoben.
+- New decisions: Maintenance akzeptiert nur SQL-/ISO-Datetime; Multipart
+  erlaubt einen Parser-Slot über dem Business-Limit, damit die Route eine
+  Überschreitung ablehnen kann.
+- Verification: fokussierte Tests grün; Backend-Suite
+  `yarn test --run --maxWorkers=4` mit 3.051 bestandenen und 58 übersprungenen
+  Tests; `nginx -t` im temporären `nginx:alpine`-Container für das gerenderte
+  Host-Template mit Audit-Payload und einem injizierten ungültigen Direktiven-
+  Namen erfolgreich. Nicht gepusht.
+
+## [2026-12-06] security | Security-Hotfix B für SEC-02
+
+- Command: Umsetzungsauftrag „Security-Hotfix-Paket, Branch B“ auf Basis
+  `develop` @ `9c781a92`.
+- Type: security
+- Areas affected: `forward_host`, Custom-Locations, Streams, DNS-Auflösung,
+  Private-/Reserved-Grenze, IPv6-Verhalten, Admin-Ausnahme.
+- Files changed: `backend/lib/host-input.js`,
+  `backend/test/lib/upstream-ssrf.spec.js`,
+  `backend/test/lib/host-input.spec.js`.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Stream](./reference/module/stream.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-035 (Review, Merge, Deployment).
+- New bugs: SEC-02 aus dem unabhängigen Audit behoben.
+- New decisions: [Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md).
+- New bugs: DNS-Rebinding nach dem Speichern wurde im Nachgang als realer Bypass
+  erkannt und durch Render-Pinning plus Startup-Repin geschlossen.
+- Verification: `upstream-rebinding.spec.js` 7/7, `upstream-ssrf.spec.js` 17/17
+  und `host-input.spec.js` 8/8 grün; Backend-Suite `yarn test --run
+--maxWorkers=4` mit 3.034 bestandenen und 58 übersprungenen Tests. Nicht
+  gepusht.
+
+## [2026-12-06] fix | API-Limiter getrennt und Analytics-Polling gedrosselt
+
+- Command: Umsetzungsauftrag „Paket 2: API-Selbstsperre und CI-Stabilität“,
+  Branch 1.
+- Type: fix
+- Areas affected: globaler API-Limiter, Analytics-Polling, JSON-Ausgabe.
+- Files changed: `backend/app.js`, `backend/lib/express/api-rate-limit.js`,
+  `backend/test/routes/api-rate-limit.spec.js`,
+  `backend/test/app-json-spaces.spec.js`,
+  `frontend/src/pages/Analytics/useAnalyticsLiveMetrics.ts`,
+  `frontend/src/pages/Analytics/useAnalyticsData.ts` und die zugehörigen Tests.
+- Wiki pages updated: [Request-Lebenszyklus](./architecture/request-lifecycle.md),
+  [Sicherheit](./security/overview.md),
+  [Secrets & Sicherheit](./reference/konfiguration/secrets-und-sicherheit.md),
+  [Express-Middleware](./reference/architektur/express-middleware.md),
+  [Analytics](./reference/module/analytics.md),
+  [Frontend-Internas](./reference/ui/frontend-internas.md),
+  [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-036 (Review und Merge des Branches).
+- New bugs: keine neuen; die Befunde P-01 und P-07 sind mit
+  Regressionstests am Code behoben.
+- New decisions: Reads und Writes haben getrennte Limiter; Analytics pollt
+  5 s/30 s; JSON bleibt nur außerhalb der Produktion eingerückt.
+- Verification: Backend-Suite `yarn test --run --coverage --maxWorkers=4` mit
+  3.013 bestandenen und 58 übersprungenen Tests in 53,19 s; Frontend-Suite mit
+  1.054 bestandenen Tests in 18,10 s; Backend- und Frontend-Typecheck grün;
+  Biome für die geänderten Dateien grün; Wiki-Prüfung PASS. Nicht gepusht.
+
+## [2026-12-06] fix | Backend-CI mit Timeouts und vier Workern stabilisiert
+
+- Command: Umsetzungsauftrag „Paket 2: API-Selbstsperre und CI-Stabilität“,
+  Branch 2.
+- Type: fix
+- Areas affected: Backend-Testkonfiguration, PGlite-Hooks, CI-Quality-Gate.
+- Files changed: `backend/vitest.config.js`,
+  `backend/test/internal/access-list-activation.spec.js`,
+  `backend/test/internal/host-revisions.spec.js`,
+  `backend/test/internal/sixth-nginx-current-state.spec.js`.
+- Wiki pages updated: [Tests](./testing/overview.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [ADR](./decisions/2026-12-06-ci-test-stability.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-037 (Review und Merge des Branches).
+- New bugs: keine neuen; die beobachteten Hook-/Test-Timeouts unter Last sind
+  durch realistische Grenzen und eine feste Parallelität adressiert.
+- New decisions: 30 Sekunden Hook-, 15 Sekunden Test-Timeout und vier Worker;
+  keine Coverage-Schwellen, Skips oder Retries wurden verändert.
+- Verification: Der exakte CI-Befehl `CI=true yarn test --run --coverage` lief
+  dreimal hintereinander grün: 56,5 s, 56,1 s und 57,1 s Wandzeit, jeweils
+  3.010 bestandene und 58 übersprungene Tests in 322 Dateien; Coverage
+  unverändert bei 79,18 % Statements und 80,69 % Lines. Dieselbe Dreifachserie
+  unter `taskset -c 0-3` (vier vCPU) bestand mit 57,7 s, 57,9 s und 57,6 s.
+  Fokussierter Lauf der fünf zuvor betroffenen Dateien: 72 bestanden,
+  8 übersprungen. Nicht gepusht.
+
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
 - Command: "check das mal bitte" zum Certbot-Fehler auf der nativen Installation.
@@ -107,7 +722,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 - Files changed: `lib/security-events.js`, `internal/security-detection.js`,
   `models/security_incident.js`, Migration `security_detection`, Audit-Aufrufe
   in `routes/{tokens,oidc,2fa,incidents}.js`, `internal/{auth-session-service,
-  certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
+certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
   `routes/nginx/{certificates,cloudflared,wireguard}.js`.
 - Wiki pages updated: [Sicherheit](./security/overview.md),
   [Audit-Log](./reference/verwaltung/audit-log.md), [Aufgaben](./tasks.md),
@@ -127,6 +742,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   `node validate-schema.js` "Schema is valid". Bestehende plattformbedingte
   Windows-Fehler in `csrf-session-transitions` (Duo-Cookie) und vier
   GitOps-Pfadtests sind unveraendert und nicht durch diesen Branch verursacht.
+
 ## [2026-11-23] security | T-030 umgesetzt: Signatur, SBOM, Rotation, Step-up
 
 - Command: "Hast du alle Fehler behoben? habe ja alle gesagt".

@@ -71,7 +71,6 @@ const langList = require("./src/locale/lang/lang-list.json");
 // store a list of all validation errors
 const allErrors = [];
 const allWarnings = [];
-const allKeys = [];
 
 const checkLangList = (fullCode) => {
 	const key = "locale-" + fullCode;
@@ -82,23 +81,32 @@ const checkLangList = (fullCode) => {
 	}
 };
 
+// English is the base locale. German is maintained to full parity as the
+// second core locale; every other locale may fall back to English for keys it
+// has not translated yet. A locale must be declared in FALLBACK_LOCALES before
+// its missing keys are accepted, so a new locale cannot silently ship gaps.
+const CORE_LOCALES = new Set(["en", "de"]);
+const FALLBACK_LOCALES = new Set(["bg", "es", "it", "ja", "ko", "nl", "pl", "ru", "sk", "vi", "zh"]);
+
+const fallbackKeys = new Map();
+
+const reportMissing = (locale, key) => {
+	const message = "`" + locale[0] + "` does not contain item: `" + key + "`";
+	if (CORE_LOCALES.has(locale[0])) {
+		allErrors.push("ERROR: " + message);
+		return;
+	}
+	const keys = fallbackKeys.get(locale[0]) || new Set();
+	keys.add(key);
+	fallbackKeys.set(locale[0], keys);
+};
+
 const compareLocale = (locale) => {
 	const projectLocaleKeys = Object.keys(allLocalesInProject);
 	// Check that locale contains the items used in the codebase
 	projectLocaleKeys.map((key) => {
 		if (typeof locale.data[key] === "undefined") {
-			allErrors.push(
-				"ERROR: `" + locale[0] + "` does not contain item: `" + key + "`",
-			);
-		}
-		return null;
-	});
-	// Check that locale contains all error.* items
-	BACKEND_ERRORS.forEach((key) => {
-		if (typeof locale.data[key] === "undefined") {
-			allErrors.push(
-				"ERROR: `" + locale[0] + "` does not contain item: `" + key + "`",
-			);
+			reportMissing(locale, key);
 		}
 		return null;
 	});
@@ -122,23 +130,20 @@ const compareLocale = (locale) => {
 				);
 			}
 		}
-
-		// Add this key to allKeys
-		if (allKeys.indexOf(key) === -1) {
-			allKeys.push(key);
-		}
 		return null;
 	});
 };
 
-// Checks for any keys missing from this locale, that
-// have been defined in any other locales
-const checkForMissing = (locale) => {
-	allKeys.forEach((key) => {
+// Core locales must contain every key of the English base locale. Other
+// locales may omit keys only when they are declared as explicit fallback
+// locales; those gaps are reported together below.
+const checkForMissing = (locale, english) => {
+	if (locale[0] === "en") {
+		return;
+	}
+	Object.keys(english.data).map((key) => {
 		if (typeof locale.data[key] === "undefined") {
-			allWarnings.push(
-				"WARN: `" + locale[0] + "` does not contain item: `" + key + "`",
-			);
+			reportMissing(locale, key);
 		}
 		return null;
 	});
@@ -151,11 +156,36 @@ allLocales.map((locale, idx) => {
 	return null;
 });
 
-// Verify all locale data
+// Verify all locale data. The English lookup does not depend on the order of
+// the locale list.
+const english = allLocales.find((locale) => locale[0] === "en");
 allLocales.map((locale) => {
+	if (!CORE_LOCALES.has(locale[0]) && !FALLBACK_LOCALES.has(locale[0])) {
+		allErrors.push(
+			"ERROR: `" +
+				locale[0] +
+				"` is neither a core locale nor declared in FALLBACK_LOCALES in check-locales.cjs",
+		);
+	}
 	compareLocale(locale);
-	checkForMissing(locale);
+	if (english) {
+		checkForMissing(locale, english);
+	}
 	return null;
+});
+
+fallbackKeys.forEach((keys, locale) => {
+	const missing = [...keys];
+	allWarnings.push(
+		"WARN: `" +
+			locale +
+			"` falls back to English for " +
+			missing.length +
+			" key" +
+			(missing.length === 1 ? "" : "s") +
+			": " +
+			missing.join(", "),
+	);
 });
 
 if (allErrors.length) {

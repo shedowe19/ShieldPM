@@ -7,7 +7,7 @@ const showSuccess = (message: string) => {
 		className: "border-l-4 border-l-green-500",
 		title: (
 			<div className="flex items-center gap-2">
-				<Check className="h-4 w-4 text-green-500" />
+				<Check className="h-4 w-4 text-success-text" />
 				<span>{intl.formatMessage({ id: "notification.success" })}</span>
 			</div>
 		),

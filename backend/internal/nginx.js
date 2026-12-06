@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
+import net from "node:net";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import dayjs from "dayjs";
@@ -16,6 +17,8 @@ import {
 import { ConfigurationLexer } from "../lib/firewall-geoip-config.js";
 import { compactFirewallForPreview, summarizeFirewallPreviewConfig } from "../lib/firewall-preview.js";
 import { buildFirewallRender } from "../lib/firewall-render.js";
+import { resolveUpstreamHost } from "../lib/host-input.js";
+import { hostOwnerIsAdmin } from "../lib/host-owner.js";
 import { sanitizeHostMeta } from "../lib/host-response.js";
 import { hasActiveRetiredHostBindings, retireHostRuntime } from "../lib/retired-host-metadata.js";
 import { getTerminalAccessToken } from "../lib/terminal-access.js";
@@ -27,6 +30,52 @@ const __dirname = dirname(__filename);
 
 import internalAnubis from "./anubis.js";
 import { prepareTrafficFiles, prepareTrafficRender } from "./host-traffic-policy.js";
+
+const RENDERABLE_UPSTREAM_SCHEMES = new Set(["http", "https", "grpc", "grpcs"]);
+
+const boundaryError = (error, label) => {
+	error.upstream_boundary = true;
+	error.upstream_label = label;
+	return error;
+};
+
+/** Resolve a delegated target to one validated public address for the rendered config. */
+const pinRenderTarget = async (target, field, scheme, allowPrivate, label) => {
+	if (allowPrivate || (scheme && !RENDERABLE_UPSTREAM_SCHEMES.has(scheme))) return;
+	const original = target?.[field];
+	if (typeof original !== "string" || !original) return;
+	if (original.startsWith("unix:")) {
+		if (!allowPrivate) throw boundaryError(new errs.ValidationError(`${label} must not use a unix socket`), label);
+		return;
+	}
+	if (original.startsWith("/") || original.includes("/") || original.includes("://")) return;
+	try {
+		const { host, addresses } = await resolveUpstreamHost(original, { allowPrivate: false, label });
+		const address = addresses?.[0];
+		if (address && address !== host) {
+			target[field] = address;
+			if ((scheme === "https" || scheme === "grpcs") && net.isIP(original) === 0) {
+				target.upstream_tls_name = host;
+			}
+		}
+	} catch (error) {
+		throw boundaryError(error, label);
+	}
+};
+
+const pinPoolTargets = async (pool, allowPrivate) => {
+	if (!pool || allowPrivate) return;
+	for (const [index, target] of pool.targets.entries()) {
+		await pinRenderTarget(target, "host", null, false, `upstream pool targets[${index}]`);
+	}
+};
+
+/** A host without owner metadata is an internal/test render, not a delegated write. */
+const allowPrivateUpstreams = async (host, options) => {
+	if (typeof options.allowPrivate === "boolean") return options.allowPrivate;
+	const admin = await hostOwnerIsAdmin(host);
+	return admin !== false;
+};
 
 /** @type {Promise<unknown>} */
 let configurationQueue = Promise.resolve();
@@ -185,6 +234,11 @@ const internalNginx = {
 			await internalNginx.generateConfig(host_type, host);
 		} catch (err) {
 			logger.error(`Generation failed: ${err.message}`);
+			if (err.upstream_boundary) {
+				// The generated file was already quarantined. Do not restore a legacy
+				// hostname-based config that could resolve differently on the next reload.
+				throw err;
+			}
 			await internalNginx.renameConfigAsError(host_type, host);
 			// Restore backup if generation fails
 			await internalNginx.restoreConfig(host_type, host);
@@ -331,8 +385,10 @@ const internalNginx = {
 	 * @param   {Object}  host
 	 * @returns {Promise}
 	 */
-	renderLocations: async (host) => {
+	renderLocations: async (host, options = {}) => {
 		const renderEngine = utils.getRenderEngine();
+		const allowPrivate =
+			typeof options.allowPrivate === "boolean" ? options.allowPrivate : await allowPrivateUpstreams(host, {});
 		const templatePath = `${__dirname}/../templates/_proxy_host_custom_location.conf`;
 
 		const renderedLocationsArray = await Promise.all(
@@ -370,6 +426,15 @@ const internalNginx = {
 				locationCopy.cache_ttl_seconds =
 					host.cache?.routes.find((route) => route.path === location.path)?.ttl_seconds ?? null;
 				locationCopy.pool = location._managed_cache_route ? host.pool : null;
+				if (!locationCopy.pool) {
+					await pinRenderTarget(
+						locationCopy,
+						"forward_host",
+						locationCopy.forward_scheme,
+						allowPrivate,
+						`locations[${locationCopy.path}].forward_host`,
+					);
+				}
 				locationCopy.env = process.env;
 				locationCopy.managed_web_root =
 					locationCopy.forward_scheme === "path" && locationCopy.forward_host.startsWith("/data/websites/");
@@ -385,7 +450,7 @@ const internalNginx = {
 	 * Render a host configuration without writing it. Preview mode summarizes CIDR tables and hides terminal tokens.
 	 * @param   {String}  host_type
 	 * @param   {Object}  host_row
-	 * @param   {{preview?: boolean}} [options]
+	 * @param   {{preview?: boolean, allowPrivate?: boolean}} [options]
 	 * @returns {Promise<string>}
 	 */
 	renderConfig: async (host_type, host_row, options = {}) => {
@@ -395,6 +460,10 @@ const internalNginx = {
 			JSON.stringify(nice_host_type === "proxy_host" ? retireHostRuntime(host_row) : host_row),
 		);
 		if (host.is_deleted || !host.enabled) host.enabled = false;
+		const allowPrivate =
+			nice_host_type === "proxy_host" || nice_host_type === "stream"
+				? await allowPrivateUpstreams(host, options)
+				: true;
 		host.access_list_files = accessListFiles({ id: host.access_list_id, meta: host.access_list?.meta });
 		let firewallSummaries;
 		if (nice_host_type === "proxy_host" && host.enabled && host.meta?.ip_firewall?.enabled === true) {
@@ -439,6 +508,19 @@ const internalNginx = {
 
 		if (nice_host_type === "proxy_host") {
 			prepareTrafficRender(host, { preview: options.preview === true });
+			if (
+				host.forward_host &&
+				host.forward_host.indexOf("/") > -1 &&
+				!host.forward_host.startsWith("/") &&
+				!host.forward_host.startsWith("unix")
+			) {
+				const split = host.forward_host.split("/");
+
+				host.forward_host = split.shift();
+				host.forward_path = `/${split.join("/")}`;
+			}
+			if (host.pool) await pinPoolTargets(host.pool, allowPrivate);
+			else await pinRenderTarget(host, "forward_host", host.forward_scheme, allowPrivate, "forward_host");
 			if (host.cache_extra_routes?.length)
 				host.locations = [
 					...(host.locations || []),
@@ -451,25 +533,16 @@ const internalNginx = {
 					})),
 				];
 		}
+		if (nice_host_type === "stream") {
+			await pinRenderTarget(host, "forwarding_host", null, allowPrivate, "forwarding_host");
+		}
 
 		if (host.locations) {
 			// Allow someone who is using / custom location path to use it, and skip the default / location
 			if (host.locations.some((location) => location.path === "/")) {
 				host.use_default_location = false;
 			}
-			host.locations = await internalNginx.renderLocations(host);
-		}
-
-		if (
-			host.forward_host &&
-			host.forward_host.indexOf("/") > -1 &&
-			!host.forward_host.startsWith("/") &&
-			!host.forward_host.startsWith("unix")
-		) {
-			const split = host.forward_host.split("/");
-
-			host.forward_host = split.shift();
-			host.forward_path = `/${split.join("/")}`;
+			host.locations = await internalNginx.renderLocations(host, { allowPrivate });
 		}
 
 		if (host.domain_names) {
@@ -522,7 +595,7 @@ const internalNginx = {
 	/**
 	 * Render through the same template path used by previews, then install the host config.
 	 * @param {string} host_type
-	 * @param {{id: number}} host_row
+	 * @param {{id: number, owner_user_id?: number}} host_row
 	 * @returns {Promise<boolean>}
 	 */
 	generateConfig: async (host_type, host_row) => {
@@ -538,6 +611,45 @@ const internalNginx = {
 			debug(logger, "Wrote config:", filename);
 		} catch (err) {
 			debug(logger, `Could not write ${filename}:`, err.message);
+			if (err.upstream_boundary) {
+				await internalNginx
+					.renameConfigAsError(host_type, host_row)
+					.catch((renameError) => logger.error(`Could not quarantine ${filename}: ${renameError.message}`));
+				try {
+					const { default: internalAuditLog } = await import("./audit-log.js");
+					const auditDetails = {
+						object_id: host_row.id,
+						user_id: host_row.owner_user_id,
+						outcome: "failure",
+						meta: {
+							reason: String(err.message).slice(0, 200),
+							field: err.upstream_label || null,
+						},
+					};
+					// Only proxy and stream renders call the upstream pinning helpers, so
+					// these are the only object types that can reach this catch. Literal
+					// branches keep the static audit-emitter contract exhaustive.
+					if (host_type === "stream") {
+						await internalAuditLog.add(null, {
+							action: "upstream_boundary_rejected",
+							object_type: "stream",
+							...auditDetails,
+						});
+					} else {
+						await internalAuditLog.add(null, {
+							action: "upstream_boundary_rejected",
+							object_type: "proxy-host",
+							...auditDetails,
+						});
+					}
+				} catch (auditError) {
+					logger.error(`Could not audit upstream boundary rejection: ${auditError.message}`);
+				}
+				const wrapped = /** @type {any} */ (new errs.ConfigurationError(err.message));
+				wrapped.upstream_boundary = true;
+				wrapped.upstream_label = err.upstream_label;
+				throw wrapped;
+			}
 			throw new errs.ConfigurationError(err.message);
 		}
 
@@ -667,6 +779,56 @@ const internalNginx = {
 	 */
 	bulkGenerateConfigs: async (model, hostType, hosts) =>
 		internalNginx.bulkGenerateConfigGroups([{ hostType, hosts, model }]),
+
+	/**
+	 * Re-render every enabled delegated proxy/stream host once at startup so
+	 * configs written before the pinning fix stop carrying raw hostnames.
+	 */
+	repinDelegatedUpstreams: async () => {
+		const [{ default: ProxyHost }, { default: Stream }] = await Promise.all([
+			import("../models/proxy_host.js"),
+			import("../models/stream.js"),
+		]);
+		/** @type {Array<[any, string, any[]]>} */
+		const candidates = [
+			[ProxyHost, "proxy_host", await ProxyHost.query().where({ is_deleted: 0, enabled: 1 })],
+			[Stream, "stream", await Stream.query().where({ is_deleted: 0, enabled: 1 })],
+		];
+		/** @type {Array<{host: object, host_type: string, model: object}>} */
+		const stages = [];
+		for (const [model, hostType, hosts] of candidates) {
+			for (const host of hosts) {
+				if ((await hostOwnerIsAdmin(host)) !== false) continue;
+				try {
+					const stage = await internalNginx.configureHost(model, hostType, host, {
+						defer_validation: true,
+						skip_reload: true,
+					});
+					stages.push(/** @type {{host: object, host_type: string, model: object}} */ (stage));
+				} catch (error) {
+					if (!error.upstream_boundary) {
+						logger.error(`Delegated upstream repin failed for ${hostType} #${host.id}: ${error.message}`);
+					}
+				}
+			}
+		}
+		if (!stages.length) return [];
+		// Validate the complete staged set once. A boundary failure already
+		// quarantined only its own config; valid hosts must not be rolled back to
+		// legacy hostname configs because another host failed.
+		await internalNginx.test();
+		const statuses = await Promise.all(
+			stages.map((stage) => internalNginx.commitStagedConfig(stage, { preserveBackup: true })),
+		);
+		await Promise.all(
+			stages.map(({ host_type, host }) =>
+				internalNginx
+					.deleteBackupConfig(host_type, host)
+					.catch((error) => logger.error(`Nginx backup cleanup failed: ${error.message}`)),
+			),
+		);
+		return statuses;
+	},
 
 	/**
 	 * Render multiple host types into one atomic validation batch.

@@ -305,7 +305,7 @@ const service = {
 				owner_user_id: current.host.owner_user_id,
 				meta: sanitizeHostMeta(target.host.meta),
 			};
-			validateTrustedHostPolicies(candidate, current.host);
+			await validateTrustedHostPolicies(access, candidate, current.host);
 			await internalHost.validateReferences(access, candidate, current.host);
 			internalHost.validateDomainNames(candidate.domain_names);
 			for (const domain of candidate.domain_names)

@@ -39,6 +39,20 @@ const mysqlEngine = "mysql2";
 const postgresEngine = "pg";
 const sqliteClientName = "better-sqlite3";
 
+/**
+ * @typedef {Object} Keys
+ * @property {string} key
+ * @property {string} pub
+ * @property {string} encryptionKey
+ */
+
+/**
+ * @typedef {Object} ConfigInstance
+ * @property {{ engine: string, host?: string, port?: string | number, user?: string, name?: string, password?: string, ssl?: false | { rejectUnauthorized: boolean, verifyIdentity: boolean }, knex?: Record<string, unknown> }} database
+ * @property {Keys} keys
+ */
+
+/** @type {ConfigInstance | null} */
 let instance = null;
 
 // 1. Load from config file first (not recommended anymore)
@@ -65,12 +79,17 @@ const configure = () => {
 				configData.database.engine = mysqlEngine;
 			}
 
-			instance = configData;
-			instance.keys = getKeys();
+			const loaded = /** @type {ConfigInstance} */ (configData);
+			loaded.keys = getKeys();
+			instance = loaded;
 			return;
 		}
 	}
 
+	/**
+	 * @param {string | undefined} v
+	 * @returns {boolean}
+	 */
 	const toBool = (v) => /^(1|true|yes|on)$/i.test((v || "").trim());
 
 	const envMysqlHost = process.env.DB_MYSQL_HOST || null;
@@ -142,6 +161,9 @@ const configure = () => {
 	};
 };
 
+/**
+ * @returns {string | null}
+ */
 const readEncryptionKeyFromEnvironment = () => {
 	const raw = process.env[encryptionKeyEnv];
 	if (raw === undefined || raw.trim() === "") return null;
@@ -153,6 +175,9 @@ const readEncryptionKeyFromEnvironment = () => {
 	return value;
 };
 
+/**
+ * @returns {Keys}
+ */
 const getKeys = () => {
 	// Get keys from file
 	logger.info("Checking for keys file:", keysFile);
@@ -195,6 +220,11 @@ const getKeys = () => {
 
 // Publish only complete, flushed files. A failed migration must not truncate
 // the existing RSA keys; a concurrent first start must not replace its winner.
+/**
+ * @param {Keys} keys
+ * @param {boolean} [createOnly]
+ * @param {string} [filename]
+ */
 const writeKeys = (keys, createOnly = false, filename = keysFile) => {
 	fs.mkdirSync(dirname(filename), { recursive: true });
 	const temporaryFile = `${filename}.${process.pid}.${crypto.randomUUID()}.tmp`;
@@ -204,7 +234,7 @@ const writeKeys = (keys, createOnly = false, filename = keysFile) => {
 			try {
 				fs.linkSync(temporaryFile, filename);
 			} catch (err) {
-				if (err.code !== "EEXIST") throw err;
+				if (/** @type {NodeJS.ErrnoException} */ (err).code !== "EEXIST") throw err;
 			}
 		} else {
 			fs.renameSync(temporaryFile, filename);
@@ -214,6 +244,10 @@ const writeKeys = (keys, createOnly = false, filename = keysFile) => {
 	}
 };
 
+/**
+ * @param {Keys} keys
+ * @returns {Keys}
+ */
 const migrateEncryptionKey = (keys) => {
 	const identity = crypto.createHash("sha256").update(keys.pub).digest("hex");
 	const candidateFile = `${keysFile}.${identity}.migration`;
@@ -226,7 +260,7 @@ const migrateEncryptionKey = (keys) => {
 	try {
 		candidate = JSON.parse(fs.readFileSync(candidateFile, "utf8"));
 	} catch (err) {
-		if (err.code !== "ENOENT") throw err;
+		if (/** @type {NodeJS.ErrnoException} */ (err).code !== "ENOENT") throw err;
 		// A successful publisher may already have removed the election file.
 	}
 	const current = JSON.parse(fs.readFileSync(keysFile, "utf8"));
@@ -238,7 +272,7 @@ const migrateEncryptionKey = (keys) => {
 	}
 	// Failed writes deliberately retain the complete candidate for a retry.
 	fs.rmSync(candidateFile, { force: true });
-	return current.encryptionKey ? current : candidate;
+	return /** @type {Keys} */ (current.encryptionKey ? current : candidate);
 };
 
 const generateKeys = () => {
@@ -269,7 +303,7 @@ const generateKeys = () => {
 	try {
 		writeKeys(keys, true);
 	} catch (err) {
-		logger.error(`Could not write JWT key pair to config file: ${keysFile}: ${err.message}`);
+		logger.error(`Could not write JWT key pair to config file: ${keysFile}: ${/** @type {Error} */ (err).message}`);
 		process.exit(1);
 	}
 	logger.info(`Wrote JWT key pair to config file: ${keysFile}`);
@@ -285,18 +319,19 @@ import _ from "lodash";
  */
 const configHas = (key) => {
 	instance === null && configure();
-	return _.has(instance, key);
+	return _.has(/** @type {ConfigInstance} */ (instance), key);
 };
 
 /**
- * Returns a config value
+ * Returns a config section. All current callers read `database`; a new section
+ * must extend this return type instead of falling back to `any`.
  *
- * @param {string}     key
- * @returns {any}
+ * @param {string} key
+ * @returns {ConfigInstance["database"]}
  */
 const configGet = (key) => {
 	instance === null && configure();
-	return _.get(instance, key);
+	return /** @type {ConfigInstance["database"]} */ (_.get(/** @type {ConfigInstance} */ (instance), key));
 };
 
 /**
@@ -318,7 +353,7 @@ const isDemoMode = () => {
  */
 const isSqlite = () => {
 	instance === null && configure();
-	return instance.database.engine === "knex-native";
+	return /** @type {ConfigInstance} */ (instance).database.engine === "knex-native";
 };
 
 /**
@@ -326,7 +361,8 @@ const isSqlite = () => {
  */
 const isMysql = () => {
 	instance === null && configure();
-	return instance.database.engine === "mysql" || instance.database.engine === "mysql2";
+	const engine = /** @type {ConfigInstance} */ (instance).database.engine;
+	return engine === "mysql" || engine === "mysql2";
 };
 
 /**
@@ -334,7 +370,7 @@ const isMysql = () => {
  */
 const isPostgres = () => {
 	instance === null && configure();
-	return instance.database.engine === "pg";
+	return /** @type {ConfigInstance} */ (instance).database.engine === "pg";
 };
 
 /**
@@ -342,7 +378,7 @@ const isPostgres = () => {
  */
 const getPrivateKey = () => {
 	instance === null && configure();
-	return instance.keys.key;
+	return /** @type {ConfigInstance} */ (instance).keys.key;
 };
 
 /**
@@ -350,7 +386,7 @@ const getPrivateKey = () => {
  */
 const getPublicKey = () => {
 	instance === null && configure();
-	return instance.keys.pub;
+	return /** @type {ConfigInstance} */ (instance).keys.pub;
 };
 
 /**
@@ -360,7 +396,7 @@ const getPublicKey = () => {
  */
 const getEncryptionKey = () => {
 	instance === null && configure();
-	return instance.keys.encryptionKey;
+	return /** @type {ConfigInstance} */ (instance).keys.encryptionKey;
 };
 
 export {

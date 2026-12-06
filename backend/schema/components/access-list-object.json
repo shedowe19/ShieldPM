@@ -63,6 +63,20 @@
 				}
 			},
 			"additionalProperties": false
+		},
+		"auth_count": {
+			"type": "integer",
+			"minimum": 0,
+			"readOnly": true,
+			"description": "Number of credential entries (Basic Auth or pass-auth users).",
+			"example": 4
+		},
+		"client_count": {
+			"type": "integer",
+			"minimum": 0,
+			"readOnly": true,
+			"description": "Number of IP allow/deny rules.",
+			"example": 12
 		}
 	}
 }

@@ -7,6 +7,32 @@ const contentTypeHeader = "Content-Type";
 
 type DynamicResponse = unknown;
 
+interface ApiErrorArgs {
+	status: number;
+	code?: number | string;
+	message: string;
+	messageId?: string;
+}
+
+/**
+ * Normalized API failure. `message` is the translation key when the backend
+ * provides one, so components that render errors through `<T id={...} />`
+ * display the active locale instead of the English fallback.
+ */
+export class ApiError extends Error {
+	readonly status: number;
+	readonly code?: number | string;
+	readonly messageId?: string;
+
+	constructor({ status, code, message, messageId }: ApiErrorArgs) {
+		super(message);
+		this.name = "ApiError";
+		this.status = status;
+		this.code = code;
+		this.messageId = messageId;
+	}
+}
+
 function convertKeys(value: unknown, convert: (key: string) => string): unknown {
 	if (Array.isArray(value)) return value.map((item) => convertKeys(item, convert));
 	if (!value || typeof value !== "object" || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
@@ -153,10 +179,24 @@ async function processResponse<T = DynamicResponse>(
 	if (!response.ok) {
 		const details = record?.error;
 		const error = details && typeof details === "object" ? (details as Record<string, unknown>) : undefined;
-		const message = [error?.messageI18n, error?.message, record?.message].find(
+		// The backend sends `message_i18n`; older clients/tests use camelCase.
+		// Read both spellings here so localization can never silently disappear.
+		const messageId = [error?.message_i18n, error?.messageI18n, record?.message_i18n, record?.messageI18n].find(
 			(value): value is string => typeof value === "string" && value.length > 0,
 		);
-		throw new Error(message || `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`);
+		const rawMessage = [error?.message, record?.message].find(
+			(value): value is string => typeof value === "string" && value.length > 0,
+		);
+		const code = error?.code;
+		throw new ApiError({
+			status: response.status,
+			code: typeof code === "number" || typeof code === "string" ? code : response.status,
+			message:
+				messageId ||
+				rawMessage ||
+				`HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`,
+			messageId,
+		});
 	}
 	return (rawResponse ? payload : convertKeys(payload, camelize)) as T;
 }

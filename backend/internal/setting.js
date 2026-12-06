@@ -105,9 +105,10 @@ const internalSetting = {
 	 * @param  {String}  data.id
 	 * @param  {import("../models/setting.js").default["value"]} [data.value]
 	 * @param  {import("../models/setting.js").default["meta"]} [data.meta]
+	 * @param  {{preserveSecrets?: boolean}} [options]
 	 * @return {Promise}
 	 */
-	update: async (access, data) => {
+	update: async (access, data, options = {}) => {
 		await access.can("settings:update", data.id);
 		const performUpdate = async () => {
 			// Read inside the Nginx lock so rollback cannot restore a stale setting.
@@ -117,11 +118,10 @@ const internalSetting = {
 					`Setting could not be updated, IDs do not match: ${row.id} !== ${data.id}`,
 				);
 			}
+			const meta = options.preserveSecrets === false ? data.meta : preserveMetaSecrets(data.meta, row.meta);
 			const patch = {
 				...(data.value !== undefined ? { value: data.value } : {}),
-				...(data.meta !== undefined
-					? { meta: encryptMetaSecrets(data.id, preserveMetaSecrets(data.meta, row.meta)) }
-					: {}),
+				...(data.meta !== undefined ? { meta: encryptMetaSecrets(data.id, meta) } : {}),
 			};
 			if (row.id !== "default-site") {
 				await settingModel.query().where({ id: data.id }).patch(patch);

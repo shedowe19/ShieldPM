@@ -79,6 +79,21 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 
 - [Entscheidungen](./decisions/README.md) — ADR-Index
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
+- [2026-12-06 Supply-Chain-Pinning und Secret-Hygiene](./decisions/2026-12-06-supply-chain-secret-hygiene.md) — Audit blockierend, Artefakt-Digests, maskierte AI-Keys, redigierte Git-URLs, Navigation ohne Exit-Blockade, Budget-Evidenz
+- [2026-12-06 CI- und Qualitäts-Gates](./decisions/2026-12-06-ci-quality-hardening.md) — Versionsquelle, Biome-Vollgate, CodeQL-Sprachen, Hadolint-Pin, Coverage-Schwellen
+- [2026-12-06 i18n-Fehler, Locale-Fallback und Dashboard-Zustände](./decisions/2026-12-06-i18n-fallback-dashboard-states.md) — `ApiError`, Kern-Locales, deklarierter Fallback, Loading/Error/Empty
+- [2026-12-06 WCAG-2.2-AA-Release-Gate](./decisions/2026-12-06-wcag-a11y-release-gate.md) — Kontrast-Tokens, Dokument-Axe-Gate, Formfehler, Reduced Motion
+- [2026-12-06 Build-, Access-List- und Migrations-Performance](./decisions/2026-12-06-build-accesslist-migrations-performance.md) — Docker-Cache, Pagination, bcrypt-Pool
+- [2026-12-06 Analytics- und SQLite-Performance](./decisions/2026-12-06-analytics-sqlite-performance.md) — Summary-Cache, 5-Minuten-Charts, WAL, Indizes
+- [2026-12-06 Maintenance- und Multipart-Grenzen](./decisions/2026-12-06-security-hotfix-a.md) — strikte Datetimes, Upload-Limits, Pool-Zugriff
+- [2026-12-06 SSH-Host-Key-Pinning](./decisions/2026-12-06-terminal-hostkey-pinning.md) — TOFU, Mismatch-Blockade, Reset-Flow und Terminal-Ziel-Policy
+- [2026-12-06 Verschlüsselung sensibler JSON-/Meta-Werte](./decisions/2026-12-06-verschluesselung-json-secrets.md) — feldweise AES-GCM-Envelope, Backfill und Rotation
+- [2026-12-06 AI- und Rate-Limit-Vertrag](./decisions/2026-12-06-ai-rate-limit-contract.md) — `adv_limit_req_unit` als Enum über API, AI, GitOps und Lua-Template
+- [2026-12-06 Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md) — Render-Pinning, Startup-Repin und Admin-Ausnahme für delegierte Ziele
+- [2026-12-06 API-Limiter und Polling](./decisions/2026-12-06-api-limiter-polling.md) — getrennte Read-/Write-Budgets, 5-s/30-s-Takt, kompaktes Produktions-JSON
+- [2026-12-06 Inkrementelle Backend-Strictness](./decisions/2026-12-06-incremental-strictness-module-boundaries.md) — Strict-Subset, 223 → 0 Fehler, Analytics-Summary extrahiert, God-Modul-Roadmap
+- [2026-12-06 Historische Migrations-Zeitstempel](./decisions/2026-12-06-migrations-zeitstempel-allowlist.md) — Allowlist, Guard und warum Umbenennen Upgrades bricht
+- [2026-12-06 CI-Teststabilität](./decisions/2026-12-06-ci-test-stability.md) — 30-/15-Sekunden-Timeouts, vier Worker, keine Maskierung
 - [2026-11-04 Wiki-Struktur](./decisions/2026-11-04-wiki-struktur.md) — warum es drei Doku-Ebenen gibt
 - [2026-10-27 Entfernung der Wasm-Laufzeit](./decisions/2026-10-27-entfernung-der-wasm-laufzeit.md) — Ausbau und Migration
 

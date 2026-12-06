@@ -11,6 +11,10 @@ const readWorkflow = (filename) =>
 const workflow = readWorkflow("docker-latest.yml");
 const standardWorkflow = readWorkflow("docker.yml");
 const imageName = "ghcr.io/shedowe19/shieldpm";
+const imageNameExpression = "$" + "{{ env.IMAGE_NAME }}";
+const runNumberExpression = "$" + "{{ github.run_number }}";
+const tagBaseExpression = "$" + "{{ needs.prepare.outputs.docker_tag_base }}";
+const archExpression = "$" + "{{ matrix.arch }}";
 const candidate = `${imageName}:latest-candidate-123-2-x86_64`;
 const refs = [`${imageName}@sha256:${"a".repeat(64)}`, `${imageName}@sha256:${"b".repeat(64)}`];
 const steps = workflow.jobs.build.steps;
@@ -54,7 +58,7 @@ if (args[0] === "image" && args[1] === "inspect") console.log(process.env.MOCK_D
 			"-eo",
 			"pipefail",
 			"-c",
-			script.replaceAll("${{ env.IMAGE_NAME }}", imageName).replaceAll("${{ github.run_number }}", "42"),
+			script.replaceAll(imageNameExpression, imageName).replaceAll(runNumberExpression, "42"),
 		],
 		{
 			cwd: directory,
@@ -83,11 +87,11 @@ describe("Latest Docker publication workflow", () => {
 		);
 		const finalBuild = steps.find((step) => step.with?.load === true);
 		expect(finalBuild?.with.push).toBe(false);
-		expect(finalBuild?.with.tags).toBe(
-			"${{ env.IMAGE_NAME }}:${{ needs.prepare.outputs.docker_tag_base }}-${{ matrix.arch }}",
-		);
+		expect(finalBuild?.with.tags).toBe(`${imageNameExpression}:${tagBaseExpression}-${archExpression}`);
 		const calculate = workflow.jobs.prepare.steps.find((step) => step.id === "calc");
-		expect(calculate.run).toContain("tag_base=latest-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}");
+		expect(calculate.run).toContain(
+			"tag_base=latest-candidate-" + "$" + "{GITHUB_RUN_ID}-$" + "{GITHUB_RUN_ATTEMPT}",
+		);
 
 		for (const script of ["geoip-update-smoke.sh", "docker-smoke.sh"]) {
 			const smoke = steps.find((step) => step.run?.includes(`bash scripts/ci/${script}`));

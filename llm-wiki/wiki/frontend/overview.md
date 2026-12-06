@@ -1,7 +1,7 @@
 # Frontend
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -40,11 +40,20 @@ frontend/src/
   direkt per `fetch`.
 - **Formulare:** Mischung aus Formik und React Hook Form + Zod; neue Formulare
   sollen React Hook Form + Zod nutzen (`.cursorrules:175`).
-- **Animation:** `framer-motion`, Seitenübergänge über `AnimatePresence`.
+- **Animation:** `framer-motion`; `AnimatedPage` blendet die neue Route sofort
+  ein. Es gibt keine `AnimatePresence mode="wait"`-Exit-Blockade mehr.
+  `AnimatedPage` und die Dashboard-Karten respektieren `useReducedMotion`; eine
+  globale `prefers-reduced-motion`-Regel beendet zusätzlich CSS-Puls und
+  Übergänge.
 
 ## UI und Styling
 
 - Tailwind CSS 4.3 mit shadcn/ui-Komponenten auf Radix-Basis.
+- Kontrast: `--success`, `--warning`, `--success-text`, `--warning-text` und
+  `--destructive-text` trennen Füll- und Textfarben; Badges nutzen die
+  `success`/`warning`-Varianten, primäre Lime-Aktionen die `brand`-Button-
+  Variante. `--muted-foreground` bleibt auch auf `--muted` bei mindestens
+  4,5:1. Details: [Theme & Styling](../reference/ui/theme.md).
 - Icons aus `@tabler/icons-react` und `lucide-react`; keine weiteren Icon-Pakete.
 - Theme-Umschalter und Farben: `frontend/src/components/ThemeSwitcher.tsx`,
   `frontend/src/index.css`.
@@ -55,16 +64,32 @@ frontend/src/
   (`frontend/src/locale/lang/`).
 - `lang-list.json` beschreibt die auswählbaren Sprachen.
 - Neue UI-Texte brauchen mindestens einen Eintrag in `en.json`
-  (`.cursorrules:190`).
-- `frontend/check-locales.cjs` und `check-locales.test.ts` prüfen Vollständigkeit.
+  (`.cursorrules:190`). `en` ist die Basis, `de` wird auf voller Parität
+  gehalten; die übrigen Sprachen dürfen explizit auf Englisch zurückfallen.
+- `frontend/check-locales.cjs` macht fehlende Schlüssel in `en`/`de` zum Fehler
+  und listet für jede andere Locale die konkret englisch bleibenden Schlüssel.
+  Jede Fallback-Locale muss in `FALLBACK_LOCALES` deklariert sein; ein
+  `check-locales.test.ts` sichert Fail-Closed-Verhalten und Glob-Übergabe.
+- API-Fehler normalisiert `src/api/backend/base.ts` zu `ApiError` und liest
+  `message_i18n` sowie `messageI18n`; `message` trägt den Übersetzungsschlüssel,
+  sodass Login, Setup und Modale ihn über `<T>` in der aktiven Sprache rendern.
 
 ## Tests
 
 - Vitest mit Testing Library, DOM-Umgebung `happy-dom`
   (`frontend/package.json:101,112,123`).
 - Playwright für Browser-Smoke-Tests unter `frontend/e2e/`.
+- A11y-Gate: `frontend/e2e/a11y-gate.spec.ts` scannt das ganze Dokument mit
+  aktivem `color-contrast` auf Login, Setup, Dashboard und im Proxy-Host-Dialog
+  (inkl. Tabs/Toast, Light/Dark/Mobile). Lokal:
+  `yarn test:e2e:a11y`.
 - Build-Prüfung: `yarn build` führt `tsc` und `vite build` aus
-  (`frontend/package.json:21`).
+  (`frontend/package.json:21`). `frontend/performance-budget.json` begrenzt den
+  größten JS-Chunk (126.000 B), alle JS-Chunks (1.250.000 B) und CSS
+  (17.500 B); Baseline 2026-12-06: 119.897/1.209.131/16.837 B.
+- `Router.navigation.test.tsx` prüft, dass die nächste Route ohne Timer und
+  ohne Exit-Animation gemountet wird; `framer-motion-features.test.ts` hält
+  `AnimatePresence` aus der Anwendungshülle.
 
 ## Risiken und Stolperfallen
 

@@ -4,18 +4,21 @@ import { backendSourcePath } from "../helpers/source-path.js";
 
 const workflow = fs.readFileSync(backendSourcePath("..", ".github", "workflows", "docker.yml"), "utf8");
 const releaseVersionExpression = "$" + "{{ needs.prepare.outputs.version }}";
+const commitExpression = "$" + "{{ github.sha }}";
 
 describe("Docker publication workflow", () => {
 	it("publishes a release only from a version tag", () => {
 		expect(workflow).toContain(
-			"if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'shedowe19' }}",
+			"if: " +
+				"$" +
+				"{{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'shedowe19' }}",
 		);
 		expect(workflow).toContain(`RELEASE_TAG: v${releaseVersionExpression}`);
 		expect(workflow).toContain('echo "publish=false" >> "$GITHUB_OUTPUT"');
 		expect(workflow).toContain('git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git"');
 		expect(workflow).toContain("if: steps.version_release.outputs.publish == 'true'");
-		expect(workflow).toContain("target_commitish: ${{ github.sha }}");
-		expect(workflow).toContain("group: shieldpm-release-v${{ needs.prepare.outputs.version }}");
+		expect(workflow).toContain(`target_commitish: ${commitExpression}`);
+		expect(workflow).toContain(`group: shieldpm-release-v${releaseVersionExpression}`);
 	});
 
 	it("smoke-tests the exact image before packaging deployment artifacts", () => {

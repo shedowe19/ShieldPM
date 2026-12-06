@@ -54,12 +54,12 @@ export const AnalyticsRecentRequests = ({ isDemo = false, summary }: Props) => (
 											className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold
 											${
 												req.status >= 200 && req.status < 300
-													? "text-green-500"
+													? "text-success-text"
 													: req.status >= 300 && req.status < 400
-														? "text-blue-500"
+														? "text-blue-600 dark:text-blue-400"
 														: req.status >= 400 && req.status < 500
-															? "text-yellow-500"
-															: "text-red-500"
+															? "text-warning-text"
+															: "text-destructive"
 											}`}
 										>
 											{req.status}

@@ -7,13 +7,12 @@ const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const readManifest = (directory) => JSON.parse(fs.readFileSync(join(repoRoot, directory, "package.json"), "utf8"));
 
 describe("npm and Yarn dependency constraints", () => {
-	it("pins only remaining vulnerable transitive paths in both manifests", () => {
+	it("pins the reviewed transitive paths in both manifests", () => {
 		expect(readManifest("backend").resolutions).toEqual({
-			"**/get-uri/basic-ftp": "6.2.2",
 			"@duosecurity/duo_universal/axios": "1.20.0",
 			"ajv/fast-uri": "3.1.9",
 			"archiver/**/brace-expansion": "5.0.12",
-			"archiver/**/minimatch": "11.0.4",
+			"archiver/**/minimatch": "11.0.10",
 			"dockerode/@grpc/grpc-js": "1.14.5",
 			"express/**/qs": "6.16.1",
 			"express/proxy-addr": "2.0.8",
@@ -22,7 +21,9 @@ describe("npm and Yarn dependency constraints", () => {
 			"vitest/vite/postcss/nanoid": "3.3.18",
 			"vite/postcss/source-map-js": "1.2.2",
 		});
-		expect(readManifest("frontend")).not.toHaveProperty("resolutions");
+		expect(readManifest("frontend").resolutions).toEqual({
+			"happy-dom/ws": "8.23.1",
+		});
 	});
 
 	it("does not use broad overrides that could hide incompatible major upgrades", () => {

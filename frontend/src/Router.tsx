@@ -1,4 +1,4 @@
-import { AnimatePresence, domAnimation, LazyMotion } from "framer-motion";
+import { domAnimation, LazyMotion } from "framer-motion";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatedPage } from "src/components/AnimatedPage";
@@ -87,190 +87,188 @@ function Content() {
 	}, [location.pathname]);
 
 	const routes = (
-		<AnimatePresence mode="wait">
-			<Routes location={location} key={location.pathname}>
-				<Route
-					path="/incidents"
-					element={
-						<AnimatedPage>
-							<HasPermission section={PROXY_HOSTS} permission={VIEW}>
-								<Incidents />
-							</HasPermission>
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/settings/backups"
-					element={
-						<AnimatedPage>
-							<HasPermission section={ADMIN} permission={VIEW}>
-								<Backups />
-							</HasPermission>
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="*"
-					element={
-						<AnimatedPage>
-							<ErrorNotFound />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/certificates"
-					element={
-						<AnimatedPage>
-							<Certificates />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/access"
-					element={
-						<AnimatedPage>
-							<Access />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/firewall"
-					element={
-						<AnimatedPage>
-							<Firewall />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/audit-log"
-					element={
-						<AnimatedPage>
-							<AuditLog />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/settings"
-					element={
-						<AnimatedPage>
-							<Settings />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/users"
-					element={
-						<AnimatedPage>
-							<Users />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/proxy"
-					element={
-						<AnimatedPage>
-							<ProxyHosts />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/redirection"
-					element={
-						<AnimatedPage>
-							<RedirectionHosts />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/404"
-					element={
-						<AnimatedPage>
-							<DeadHosts />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/stream"
-					element={
-						<AnimatedPage>
-							<Streams />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/cloudflared"
-					element={
-						<AnimatedPage>
-							<CloudflaredTunnels />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/ddns"
-					element={
-						<AnimatedPage>
-							<DdnsProviders />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/tor"
-					element={
-						<AnimatedPage>
-							<TorOnionServices />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/nginx/wireguard"
-					element={
-						<AnimatedPage>
-							<WireguardTunnels />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/"
-					element={
-						<AnimatedPage>
-							<Dashboard />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/analytics"
-					element={
-						<AnimatedPage>
-							<Analytics />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/chatops"
-					element={
-						<AnimatedPage>
-							<ChatOps />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/profile"
-					element={
-						<AnimatedPage>
-							<Profile />
-						</AnimatedPage>
-					}
-				/>
-				<Route
-					path="/duo-callback"
-					element={
-						<AnimatedPage>
-							<DuoCallback />
-						</AnimatedPage>
-					}
-				/>
-			</Routes>
-		</AnimatePresence>
+		<Routes location={location} key={location.pathname}>
+			<Route
+				path="/incidents"
+				element={
+					<AnimatedPage>
+						<HasPermission section={PROXY_HOSTS} permission={VIEW}>
+							<Incidents />
+						</HasPermission>
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/settings/backups"
+				element={
+					<AnimatedPage>
+						<HasPermission section={ADMIN} permission={VIEW}>
+							<Backups />
+						</HasPermission>
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="*"
+				element={
+					<AnimatedPage>
+						<ErrorNotFound />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/certificates"
+				element={
+					<AnimatedPage>
+						<Certificates />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/access"
+				element={
+					<AnimatedPage>
+						<Access />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/firewall"
+				element={
+					<AnimatedPage>
+						<Firewall />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/audit-log"
+				element={
+					<AnimatedPage>
+						<AuditLog />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/settings"
+				element={
+					<AnimatedPage>
+						<Settings />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/users"
+				element={
+					<AnimatedPage>
+						<Users />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/proxy"
+				element={
+					<AnimatedPage>
+						<ProxyHosts />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/redirection"
+				element={
+					<AnimatedPage>
+						<RedirectionHosts />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/404"
+				element={
+					<AnimatedPage>
+						<DeadHosts />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/stream"
+				element={
+					<AnimatedPage>
+						<Streams />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/cloudflared"
+				element={
+					<AnimatedPage>
+						<CloudflaredTunnels />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/ddns"
+				element={
+					<AnimatedPage>
+						<DdnsProviders />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/tor"
+				element={
+					<AnimatedPage>
+						<TorOnionServices />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/nginx/wireguard"
+				element={
+					<AnimatedPage>
+						<WireguardTunnels />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/"
+				element={
+					<AnimatedPage>
+						<Dashboard />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/analytics"
+				element={
+					<AnimatedPage>
+						<Analytics />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/chatops"
+				element={
+					<AnimatedPage>
+						<ChatOps />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/profile"
+				element={
+					<AnimatedPage>
+						<Profile />
+					</AnimatedPage>
+				}
+			/>
+			<Route
+				path="/duo-callback"
+				element={
+					<AnimatedPage>
+						<DuoCallback />
+					</AnimatedPage>
+				}
+			/>
+		</Routes>
 	);
 
 	return <RouteErrorBoundary resetKey={location.pathname}>{routes}</RouteErrorBoundary>;

@@ -17,6 +17,10 @@ import ProxyHost from "../models/proxy_host.js";
 
 const router = express.Router();
 
+// The series endpoint is public API surface for integrations. A hard span
+// limit keeps an unbounded start/end from scanning years of minute rows.
+const MAX_SERIES_SPAN_MS = 31 * 24 * 60 * 60 * 1000;
+
 // Apply auth to all analytics endpoints
 router.use(jwtdecode());
 
@@ -153,6 +157,14 @@ router.get("/series", async (req, res) => {
 	try {
 		const start = req.query.start || dayjs().subtract(24, "hour").toISOString();
 		const end = req.query.end || dayjs().toISOString();
+		const startMs = Date.parse(start);
+		const endMs = Date.parse(end);
+		if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs > endMs) {
+			return res.status(400).json({ error: "start and end must be a valid ascending time range" });
+		}
+		if (endMs - startMs > MAX_SERIES_SPAN_MS) {
+			return res.status(400).json({ error: "Time series range is limited to 31 days" });
+		}
 		const scope = await resolveRequestScope(res);
 		const plan = planAnalyticsRange({
 			coveredFrom: analyticsRollup.getQueryCoveredFrom(),
@@ -161,47 +173,14 @@ router.get("/series", async (req, res) => {
 			start,
 		});
 
-		if (plan.hourly) {
-			const rows = await loadAnalyticsSeries(AnalyticCount.knex(), plan, {
-				applyScope: (query) => applyHostScope(query, scope, "proxy_host_id"),
-				excludeUnattributed: scope.allHosts,
-			});
-			return res.json(serializeAnalyticsSeries(rows, resolveSeriesResolution(start, end)));
-		}
-
-		// Fetch raw bucketed data
-		// For performance on large sets, we might want to aggregate by hour if range > 24h
-		const query = AnalyticCount.query().where("timestamp", ">=", start).andWhere("timestamp", "<=", end);
-		applyHostScope(query, scope, "proxy_host_id");
-		if (scope.allHosts) query.whereNotNull("proxy_host_id");
-		const data = await query.orderBy("timestamp", "asc");
-
-		// We might want to aggregate further per timestamp if multiple hosts exist
-		// But for now, we just pass the raw rows or aggregate in JS
-
-		// Group by timestamp
-		const grouped = {};
-		for (const row of data) {
-			if (!grouped[row.timestamp]) {
-				grouped[row.timestamp] = {
-					timestamp: row.timestamp,
-					count: 0,
-					bytes: 0,
-					s2xx: 0,
-					s3xx: 0,
-					s4xx: 0,
-					s5xx: 0,
-				};
-			}
-			const g = grouped[row.timestamp];
-			g.count += row.request_count;
-			g.bytes += Number.parseInt(row.bytes_sent, 10); // sqlite might return string for bigint
-			g.s2xx += row.status_code_2xx;
-			g.s3xx += row.status_code_3xx;
-			g.s4xx += row.status_code_4xx;
-			g.s5xx += row.status_code_5xx;
-		}
-		res.json(Object.values(grouped));
+		// SQL groups and sums per timestamp before rows leave the database.
+		// Without this, a 500-host installation transferred 720,000 rows for
+		// one 24-hour request and grouped them in the Node event loop.
+		const rows = await loadAnalyticsSeries(AnalyticCount.knex(), plan, {
+			applyScope: (query) => applyHostScope(query, scope, "proxy_host_id"),
+			excludeUnattributed: scope.allHosts,
+		});
+		return res.json(serializeAnalyticsSeries(rows, resolveSeriesResolution(start, end)));
 	} catch (err) {
 		res.status(500).json({
 			error: err.message,

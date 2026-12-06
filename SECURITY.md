@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the current `4.4.x` release line. Older release lines are not maintained. Because ShieldPM is self-hosted, operators are responsible for applying updates and for the security of their own deployment.
+Security fixes are provided for the current `4.5.x` release line. Older release lines are not maintained. Because ShieldPM is self-hosted, operators are responsible for applying updates and for the security of their own deployment.
 
 ## Reporting a vulnerability
 

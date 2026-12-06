@@ -34,6 +34,8 @@ import {
 const origin = "https://term.example.test";
 const hostRow = (overrides = {}) => ({
 	id: 7,
+	owner_user_id: 1,
+	owner: { id: 1, roles: ["admin"] },
 	terminal_host: "server",
 	terminal_username: "user",
 	domain_names: ["term.example.test"],
@@ -171,7 +173,7 @@ describe("terminal access handoff and session tokens", () => {
 		stream.write = vi.fn();
 		mocks.shell.mockImplementation((_options, callback) => callback(null, stream));
 		await terminal.handleConnection(ws, wsRequest(session()));
-		expect(where).toHaveBeenCalledWith("enabled", 1);
+		expect(where).toHaveBeenCalledWith("proxy_host.enabled", 1);
 		mocks.ssh.emit("ready");
 		ws.emit("message", JSON.stringify({ type: "resize", cols: 120, rows: 35 }));
 		expect(stream.setWindow).toHaveBeenCalledWith(35, 120, 0, 0);

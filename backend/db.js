@@ -1,7 +1,8 @@
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import path from "path";
 import knex from "knex";
 import { configGet, configHas } from "./lib/config.js";
+import { applySqlitePragmas } from "./lib/sqlite-pragmas.js";
 import { global as logger } from "./logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,7 +20,9 @@ const generateDbConfig = () => {
 	const cfg = configGet("database");
 
 	if (cfg.engine === "knex-native") {
-		return cfg.knex;
+		// Applies to both the environment-built config and a restored
+		// default.json, so a restore cannot silently drop WAL/NORMAL.
+		return applySqlitePragmas(cfg.knex);
 	}
 
 	return {

@@ -3,6 +3,11 @@
 
 import { Model } from "objection";
 import db from "../db.js";
+import {
+	ACCESS_LIST_META_SECRET_FIELDS,
+	decryptJsonSecretFields,
+	encryptJsonSecretFields,
+} from "../lib/encrypted-json.js";
 import { convertBoolFieldsToInt, convertIntFieldsToBool } from "../lib/helpers.js";
 import AccessListAuth from "./access_list_auth.js";
 import AccessListClient from "./access_list_client.js";
@@ -50,11 +55,14 @@ class AccessList extends Model {
 
 	$parseDatabaseJson(json) {
 		const thisJson = super.$parseDatabaseJson(json);
-		return convertIntFieldsToBool(thisJson, boolFields);
+		const boolJson = convertIntFieldsToBool(thisJson, boolFields);
+		boolJson.meta = decryptJsonSecretFields(boolJson.meta, ACCESS_LIST_META_SECRET_FIELDS, "access_list.meta");
+		return boolJson;
 	}
 
 	$formatDatabaseJson(json) {
 		const thisJson = convertBoolFieldsToInt(json, boolFields);
+		thisJson.meta = encryptJsonSecretFields(thisJson.meta, ACCESS_LIST_META_SECRET_FIELDS, "access_list.meta");
 		return super.$formatDatabaseJson(thisJson);
 	}
 

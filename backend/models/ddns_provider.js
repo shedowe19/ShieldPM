@@ -3,6 +3,11 @@
 
 import { Model } from "objection";
 import db from "../db.js";
+import {
+	DDNS_PROVIDER_CONFIG_SECRET_FIELDS,
+	decryptJsonSecretFields,
+	encryptJsonSecretFields,
+} from "../lib/encrypted-json.js";
 import { convertBoolFieldsToInt, convertIntFieldsToBool } from "../lib/helpers.js";
 import now from "./now_helper.js";
 import User from "./user.js";
@@ -69,11 +74,22 @@ class DdnsProvider extends Model {
 
 	$parseDatabaseJson(json) {
 		const thisJson = super.$parseDatabaseJson(json);
-		return convertIntFieldsToBool(thisJson, boolFields);
+		const boolJson = convertIntFieldsToBool(thisJson, boolFields);
+		boolJson.config = decryptJsonSecretFields(
+			boolJson.config,
+			DDNS_PROVIDER_CONFIG_SECRET_FIELDS,
+			"ddns_provider.config",
+		);
+		return boolJson;
 	}
 
 	$formatDatabaseJson(json) {
 		const thisJson = convertBoolFieldsToInt(json, boolFields);
+		thisJson.config = encryptJsonSecretFields(
+			thisJson.config,
+			DDNS_PROVIDER_CONFIG_SECRET_FIELDS,
+			"ddns_provider.config",
+		);
 		return super.$formatDatabaseJson(thisJson);
 	}
 

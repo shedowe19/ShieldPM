@@ -12,7 +12,7 @@ vi.mock("../../internal/ai/tools.js", () => ({ getToolDefinitions: vi.fn() }));
 vi.mock("../../internal/audit-log.js", () => ({ default: { add: vi.fn() } }));
 vi.mock("../../internal/nginx.js", () => ({ default: {} }));
 vi.mock("../../logger.js", () => ({
-	global: {},
+	global: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 	migrate: { info: vi.fn() },
 	isSecretFieldName: (name) => /(key|secret|token|password)/i.test(name),
 }));
@@ -20,6 +20,7 @@ vi.mock("../../logger.js", () => ({
 import ai from "../../internal/ai.js";
 import { decrypt, encrypt } from "../../lib/encryption.js";
 import errs from "../../lib/error.js";
+import { global as logger } from "../../logger.js";
 import { up as createSettingsTable } from "../../migrations/20190227065017_settings.js";
 import Setting from "../../models/setting.js";
 
@@ -54,8 +55,23 @@ describe("AI configuration read errors preserve saved settings", () => {
 			enabled: false,
 			provider: "gemini",
 			api_key: "",
+			api_key_configured: false,
 			model: "",
 		});
+	});
+
+	it("never returns or logs the decrypted provider key", async () => {
+		const config = await ai.getConfig(access);
+		const serialized = JSON.stringify(config);
+		expect(config).toMatchObject({
+			api_key: "********",
+			api_key_configured: true,
+			model: savedConfig.model,
+		});
+		expect(serialized).not.toContain(savedConfig.api_key);
+		for (const method of [logger.info, logger.warn, logger.error, logger.debug]) {
+			expect(JSON.stringify(method.mock.calls)).not.toContain(savedConfig.api_key);
+		}
 	});
 
 	it("propagates a database read failure and returns the preserved saved configuration after recovery", async () => {
@@ -66,7 +82,11 @@ describe("AI configuration read errors preserve saved settings", () => {
 		});
 		await expect(ai.getConfig(access)).rejects.toBe(error);
 		expect(await state.database("setting").where("id", "ai-config").first()).toEqual(before);
-		expect(await ai.getConfig(access)).toMatchObject(savedConfig);
+		expect(await ai.getConfig(access)).toMatchObject({
+			...savedConfig,
+			api_key: "********",
+			api_key_configured: true,
+		});
 	});
 
 	it("does not turn a settings:get permission failure into defaults", async () => {
@@ -91,10 +111,43 @@ describe("AI configuration read errors preserve saved settings", () => {
 
 	it("keeps successful reads and saves using the actual settings model and encrypted API key", async () => {
 		const changed = { ...(await ai.getConfig(access)), model: "new-model" };
-		await ai.setConfig(access, changed);
-		expect(await ai.getConfig(access)).toMatchObject({ ...savedConfig, model: "new-model" });
+		const saved = await ai.setConfig(access, changed);
+		expect(JSON.stringify(saved)).not.toContain(savedConfig.api_key);
+		expect(saved).toMatchObject({ api_key: "********", api_key_configured: true, model: "new-model" });
+		expect(await ai.getConfig(access)).toMatchObject({
+			...savedConfig,
+			api_key: "********",
+			api_key_configured: true,
+			model: "new-model",
+		});
 		const current = await Setting.query().findById("ai-config");
 		expect(current.meta.api_key).not.toBe(savedConfig.api_key);
+		expect(decrypt(current.meta.api_key)).toBe(savedConfig.api_key);
+	});
+
+	it("clears the stored API key only on an explicit empty api_key", async () => {
+		const saved = await ai.setConfig(access, {
+			enabled: true,
+			provider: "local",
+			api_key: "",
+			base_url: savedConfig.base_url,
+			model: savedConfig.model,
+		});
+
+		expect(saved).toMatchObject({ api_key: "", api_key_configured: false });
+		const current = await Setting.query().findById("ai-config");
+		expect(current.meta.api_key).toBe("");
+		const config = await ai.getConfig(access);
+		expect(config).toMatchObject({ api_key: "", api_key_configured: false });
+		expect(JSON.stringify(config)).not.toContain(savedConfig.api_key);
+	});
+
+	it("preserves the stored API key when api_key is omitted", async () => {
+		const { api_key: _apiKey, api_key_configured: _configured, ...withoutKey } = await ai.getConfig(access);
+		const saved = await ai.setConfig(access, { ...withoutKey, model: "kept-model" });
+
+		expect(saved).toMatchObject({ api_key: "********", api_key_configured: true, model: "kept-model" });
+		const current = await Setting.query().findById("ai-config");
 		expect(decrypt(current.meta.api_key)).toBe(savedConfig.api_key);
 	});
 });

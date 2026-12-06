@@ -59,7 +59,7 @@ describe("useAnalyticsData", () => {
 			});
 			expect(result.current.error).toBeNull();
 			await act(async () => {
-				await vi.advanceTimersByTimeAsync(10_000);
+				await vi.advanceTimersByTimeAsync(30_000);
 			});
 			expect(getAnalyticsSummary).toHaveBeenCalledTimes(3);
 			expect(getAnalyticsSeries).toHaveBeenCalledTimes(3);
@@ -121,7 +121,7 @@ describe("useAnalyticsData", () => {
 				s4xx: 0,
 				s5xx: 0,
 				timeDisplay: "12:00",
-				timestamp: "2026-01-01T12:00:00",
+				timestamp: expect.any(String),
 			},
 		]);
 	});

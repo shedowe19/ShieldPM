@@ -1,6 +1,6 @@
 # Docker Compose Reference
 
-This is an annotated example using host networking. The example below uses the `shieldpm:develop` image; pin a release tag such as `:4.4.1` for a stable deployment, or use `:latest` for the newest release. The repository's checked-in [`compose.yaml`](https://github.com/shedowe19/ShieldPM/blob/develop/compose.yaml) also uses `shieldpm:develop`. The [Configuration](Configuration) page explains runtime defaults, and [OpenAppSec](OpenAppSec) covers the optional agent setup.
+This is an annotated example using host networking. Release deployments should set `SHIELDPM_IMAGE_TAG` to the exact release tag (for example `SHIELDPM_IMAGE_TAG=4.5.2`); the checked-in [`compose.yaml`](https://github.com/shedowe19/ShieldPM/blob/develop/compose.yaml) defaults to `develop` on the development branch. Use `:latest` only when you intentionally want the newest release. The [Configuration](Configuration) page explains runtime defaults, and [OpenAppSec](OpenAppSec) covers the optional agent setup.
 
 GeoIP Country, City, and ASN data are prepared automatically at every ShieldPM startup, without MaxMind credentials or a sidecar. `GEOIP_AUTO_UPDATE=false` disables this for offline or custom data; `NGINX_LOAD_GEOIP2_MODULE=true` separately enables lookups. See [GeoIP setup and cache failures](./Analytics.md#enabling-geoip-country-statistics).
 
@@ -14,7 +14,7 @@ GeoIP Country, City, and ASN data are prepared automatically at every ShieldPM s
 services:
   shieldpm:
     container_name: shieldpm
-    image: ghcr.io/shedowe19/shieldpm:develop
+    image: ghcr.io/shedowe19/shieldpm:${SHIELDPM_IMAGE_TAG:-develop}
     restart: always
     network_mode: host
 #    ipc: host # required when you want to use the openappsec attachment module

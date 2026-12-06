@@ -17,7 +17,7 @@ fi
 # Resolve the release payload beside this script, independently of the caller's
 # working directory. Reject an incomplete/source checkout before changing apt.
 INSTALL_SOURCE_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-for required_file in app/package.json html/frontend/index.html usr/local/nginx/sbin/nginx rootfs/usr/local/bin/start.sh rootfs/usr/local/bin/update-geoip.py; do
+for required_file in app/package.json html/frontend/index.html usr/local/nginx/sbin/nginx rootfs/usr/local/bin/start.sh rootfs/usr/local/bin/update-geoip.py rootfs/usr/local/bin/third-party-binaries.sh; do
     if [ ! -f "$INSTALL_SOURCE_DIR/$required_file" ]; then
         echo "ERROR: Incomplete native installer package: missing $required_file." >&2
         echo "Extract the full shieldpm-install-linux archive before running install.sh." >&2
@@ -25,6 +25,10 @@ for required_file in app/package.json html/frontend/index.html usr/local/nginx/s
     fi
 done
 cd "$INSTALL_SOURCE_DIR"
+
+# Third-party versions and their reviewed SHA-256 digests live in one manifest
+# shared with the Dockerfile. Unknown artifacts or architectures fail closed.
+. "$INSTALL_SOURCE_DIR/rootfs/usr/local/bin/third-party-binaries.sh"
 
 # Clearing application directories must never remove the unpacked payload itself.
 case "$INSTALL_SOURCE_DIR/" in
@@ -444,13 +448,15 @@ LEGACY_PY
     helper="$INSTALL_SOURCE_DIR/rootfs/usr/local/bin/stage-native-binaries.py"
     if [[ "$anubis_choice" =~ ^[Yy]$ ]]; then
         curl -fL --connect-timeout 10 --max-time 900 --retry 2 --retry-max-time 900 \
-            -o "$INSTALL_TMP_DIR/anubis.tar.gz" "https://github.com/TecharoHQ/anubis/releases/download/v1.27.0/anubis-1.27.0-linux-$arch.tar.gz"
-        python3 "$helper" binary "$INSTALL_TMP_DIR/anubis.tar.gz" "$INSTALL_TMP_DIR/anubis" "$arch" "anubis-1.27.0-linux-$arch/bin/anubis"
+            -o "$INSTALL_TMP_DIR/anubis.tar.gz" "https://github.com/TecharoHQ/anubis/releases/download/v${THIRD_PARTY_ANUBIS_VERSION}/anubis-${THIRD_PARTY_ANUBIS_VERSION}-linux-$arch.tar.gz"
+        verify_third_party_sha256 "$INSTALL_TMP_DIR/anubis.tar.gz" anubis "$arch" || exit 1
+        python3 "$helper" binary "$INSTALL_TMP_DIR/anubis.tar.gz" "$INSTALL_TMP_DIR/anubis" "$arch" "anubis-${THIRD_PARTY_ANUBIS_VERSION}-linux-$arch/bin/anubis"
     fi
     if [[ "$oauth2_choice" =~ ^[Yy]$ ]]; then
         curl -fL --connect-timeout 10 --max-time 900 --retry 2 --retry-max-time 900 \
-            -o "$INSTALL_TMP_DIR/oauth2.tar.gz" "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/v7.15.3/oauth2-proxy-v7.15.3.linux-$arch.tar.gz"
-        python3 "$helper" binary "$INSTALL_TMP_DIR/oauth2.tar.gz" "$INSTALL_TMP_DIR/oauth2-proxy" "$arch" "oauth2-proxy-v7.15.3.linux-$arch/oauth2-proxy"
+            -o "$INSTALL_TMP_DIR/oauth2.tar.gz" "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/v${THIRD_PARTY_OAUTH2_PROXY_VERSION}/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-$arch.tar.gz"
+        verify_third_party_sha256 "$INSTALL_TMP_DIR/oauth2.tar.gz" oauth2-proxy "$arch" || exit 1
+        python3 "$helper" binary "$INSTALL_TMP_DIR/oauth2.tar.gz" "$INSTALL_TMP_DIR/oauth2-proxy" "$arch" "oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-$arch/oauth2-proxy"
     fi
     if [[ "$cs_choice" =~ ^[Yy]$ ]]; then
         curl -fL --connect-timeout 10 --max-time 120 -o "$INSTALL_TMP_DIR/crowdsec-install" "$CROWDSEC_INSTALL_URL"

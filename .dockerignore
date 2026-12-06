@@ -8,6 +8,11 @@ docs
 **/dist
 **/coverage
 **/.cache
+**/.nyc_output
+**/playwright-report
+**/test-results
+backend/test
+frontend/e2e
 **/*.log
 **/*.spmb
 **/.env

@@ -1,0 +1,37 @@
+{
+  "description": "Historical duplicate migration timestamps that predate the migration-timestamp guard. Knex keys the migrations table by the full filename, so renaming any file listed here makes existing installations treat it as a new, unapplied migration. These entries are frozen: do not rename the files and do not add new entries. Every new migration needs a unique YYYYMMDDHHMMSS timestamp.",
+  "entries": [
+    {
+      "timestamp": "20251231000000",
+      "files": ["20251231000000_analytics.js", "20251231000000_analytics_logs.js"],
+      "reason": "The analytics aggregate table and the detailed request log table were added in parallel; both create independent tables and have no ordering dependency."
+    },
+    {
+      "timestamp": "20260119000000",
+      "files": [
+        "20260119000000_add_git_sync.js",
+        "20260119000000_add_php_ini_override.js",
+        "20260119000000_add_php_mode.js"
+      ],
+      "reason": "Git deployment, the PHP mode switch and the PHP INI override were developed in parallel; each alters independent proxy_host columns."
+    },
+    {
+      "timestamp": "20260121000000",
+      "files": ["20260121000000_add_ddns.js", "20260121000000_add_service_icon.js"],
+      "reason": "DDNS created its own table while service icons added proxy_host columns in parallel; the objects do not reference each other."
+    },
+    {
+      "timestamp": "20260123000000",
+      "files": [
+        "20260123000000_add_user_permission_analytics.js",
+        "20260123000000_terminal_on_proxy_host.js"
+      ],
+      "reason": "User permission columns and terminal columns on proxy_host were added in parallel and touch different tables."
+    },
+    {
+      "timestamp": "20260127000000",
+      "files": ["20260127000000_add_chat_integration.js", "20260127000000_add_user_avatar.js"],
+      "reason": "The ChatOps table and the user avatar columns were added in parallel and touch different tables."
+    }
+  ]
+}

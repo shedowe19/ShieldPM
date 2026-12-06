@@ -50,6 +50,18 @@ Use these to restrict which IP addresses ShieldPM listens on:
 > [!TIP]
 > Set `NPM_LISTEN_LOCALHOST=true` if you access the Admin UI through a reverse proxy or tunnel. This prevents direct access via port 81 from the network.
 
+### Proxy Trust
+
+Client IPs drive audit records, login throttling and firewall decisions. Only enable proxy trust when ShieldPM is reached through a reverse proxy you control.
+
+| Variable            | Description                                                                                                                                                                                               | Default                          |
+| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
+| `TRUST_PROXY`       | Trust `X-Forwarded-For` from the listed proxies. Unset/`true`/`1` uses the conservative named ranges; `false`/`off` disables trust; a numeric hop count above `1` is accepted.                            | loopback, linklocal, uniquelocal |
+| `TRUST_PROXY_CIDRS` | Comma-separated IPs/CIDRs, or the named ranges `loopback`, `linklocal`, `uniquelocal`. Takes precedence over `TRUST_PROXY` unless `TRUST_PROXY` explicitly disables trust. Invalid entries abort startup. | —                                |
+
+> [!WARNING]
+> Never set `TRUST_PROXY=true` on a directly reachable instance: it makes `X-Forwarded-For` spoofable and defeats login throttling. Configure only the exact proxy networks with `TRUST_PROXY_CIDRS`.
+
 ---
 
 ## 💾 Database Configuration
@@ -86,6 +98,14 @@ Data is stored in `/data/shieldpm/database.sqlite`. Best for small to medium ins
 ### 🔄 Database Migrations
 
 ShieldPM runs schema migrations for the **selected** database on startup. When you switch from SQLite to an empty MySQL/MariaDB or PostgreSQL database, it can import the existing `/data/shieldpm/database.sqlite` data automatically. The source SQLite file is **preserved** for recovery; it is not renamed to `.migrated`. Bring an older SQLite installation up to the current ShieldPM schema first, then configure the external database. An external database that already contains users is left unchanged. Back up both stores before switching; migration between MySQL and PostgreSQL is not automatic. A legacy SQLite file at `/data/database.sqlite` is moved into `/data/shieldpm/` during startup.
+
+### Instance Backup Limit
+
+| Variable           | Description                                                                                                                         | Default                |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
+| `BACKUP_MAX_BYTES` | Maximum size of an instance archive and its extracted stream, in bytes; values below 1 GiB use 1 GiB, values above 1 TiB use 1 TiB. | `68719476736` (64 GiB) |
+
+The limit applies to created and uploaded archives. Plan additional free space for verification (at least three times the declared file sizes plus 64 MiB).
 
 ---
 

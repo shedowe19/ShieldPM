@@ -1,8 +1,11 @@
 import { IconAlertTriangle, IconCertificate, IconCheck } from "@tabler/icons-react";
 import dayjs from "dayjs";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HasPermission } from "src/components/HasPermission";
+import { Alert, AlertDescription, AlertTitle } from "src/components/ui/alert";
 import { Avatar, AvatarFallback } from "src/components/ui/avatar";
+import { Button } from "src/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "src/components/ui/card";
 import { useCertificates } from "src/hooks/useCertificates";
 import { cn } from "src/lib/utils";
@@ -10,16 +13,12 @@ import { T } from "src/locale";
 import { CERTIFICATES, VIEW } from "src/modules/Permissions";
 
 export const CertificateExpiryWidget = () => {
-	const { data: certificates } = useCertificates();
-
-	if (!certificates) {
-		return null;
-	}
+	const { data: certificates, error, isLoading, refetch } = useCertificates();
 
 	const now = dayjs();
 
 	// Filter certificates expiring in the next 30 days or already expired
-	const expiringCertificates = certificates
+	const expiringCertificates = (certificates ?? [])
 		.filter((cert) => {
 			if (!cert.expiresOn) return false;
 			const expires = dayjs(cert.expiresOn);
@@ -35,13 +34,43 @@ export const CertificateExpiryWidget = () => {
 		<HasPermission section={CERTIFICATES} permission={VIEW} hideError>
 			<Card className="h-full border-pink-500/50">
 				<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle className="text-xl font-bold flex items-center gap-2">
+					<CardTitle as="h2" className="text-xl font-bold flex items-center gap-2">
 						<IconCertificate className="h-5 w-5 text-pink-500" />
 						<T id="dashboard.certificates-expiring" />
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="pt-4">
-					{expiringCertificates.length > 0 ? (
+					{isLoading ? (
+						<div
+							role="status"
+							aria-busy="true"
+							className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground"
+						>
+							<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+							<T id="loading" />
+						</div>
+					) : error ? (
+						<Alert variant="destructive">
+							<AlertCircle className="h-4 w-4" />
+							<AlertTitle>
+								<T id="error.title" />
+							</AlertTitle>
+							<AlertDescription className="space-y-3">
+								<p>
+									<T id="dashboard.certificates-error" />
+								</p>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => {
+										void refetch();
+									}}
+								>
+									<T id="action.retry" />
+								</Button>
+							</AlertDescription>
+						</Alert>
+					) : expiringCertificates.length > 0 ? (
 						<div className="space-y-4">
 							{expiringCertificates.map((cert) => {
 								const expires = dayjs(cert.expiresOn);
@@ -57,8 +86,8 @@ export const CertificateExpiryWidget = () => {
 											className={cn(
 												"h-9 w-9",
 												isExpired
-													? "bg-red-500/20 text-red-500"
-													: "bg-yellow-500/20 text-yellow-500",
+													? "bg-red-500/20 text-destructive"
+													: "bg-yellow-500/20 text-warning-text",
 											)}
 										>
 											<AvatarFallback className="bg-transparent">
@@ -83,7 +112,7 @@ export const CertificateExpiryWidget = () => {
 										<div
 											className={cn(
 												"text-sm font-medium shrink-0",
-												isExpired ? "text-red-500" : "text-yellow-500",
+												isExpired ? "text-destructive" : "text-warning-text",
 											)}
 										>
 											{isExpired ? (
@@ -98,7 +127,7 @@ export const CertificateExpiryWidget = () => {
 						</div>
 					) : (
 						<div className="flex flex-col items-center justify-center space-y-4 py-8 text-center">
-							<div className="p-3 bg-green-500/10 rounded-full text-green-500">
+							<div className="p-3 bg-green-500/10 rounded-full text-success-text">
 								<IconCheck className="h-8 w-8" />
 							</div>
 							<div className="space-y-1">

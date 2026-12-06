@@ -11,9 +11,17 @@ const SECRET_NAME_PATTERN =
 
 const NON_SECRET_NAME_PATTERN = /^(?:has_|is_|.*_configured$)/i;
 
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 const toSnakeCase = (value) => value.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
 
-/** True for field names whose value must never be returned or exported. */
+/**
+ * True for field names whose value must never be returned or exported.
+ * @param {unknown} name
+ * @returns {boolean}
+ */
 export const isSecretFieldName = (name) => {
 	if (typeof name !== "string" || !name) return false;
 	if (NON_SECRET_NAME_PATTERN.test(name)) return false;
@@ -45,21 +53,38 @@ const HOST_SECRET_FIELDS = [
 	"oidcClientSecret",
 ];
 
+/**
+ * @param {string} name
+ * @returns {boolean}
+ */
 const isHostSecretField = (name) => HOST_SECRET_FIELDS.includes(name) || isSecretFieldName(name);
 
+/**
+ * @param {unknown} value
+ * @returns {Record<string, unknown>}
+ */
 const normalizeMeta = (value) => {
 	if (typeof value === "string") {
 		try {
-			const parsed = JSON.parse(value);
-			return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+			const parsed = /** @type {unknown} */ (JSON.parse(value));
+			return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+				? /** @type {Record<string, unknown>} */ (parsed)
+				: {};
 		} catch {
 			return {};
 		}
 	}
-	return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+	return value && typeof value === "object" && !Array.isArray(value)
+		? /** @type {Record<string, unknown>} */ (value)
+		: {};
 };
 
-/** Removes secret-named keys at every depth; never mutates the input. */
+/**
+ * Removes secret-named keys at every depth; never mutates the input.
+ * @param {unknown} value
+ * @param {number} [depth]
+ * @returns {unknown}
+ */
 const omitSecretFields = (value, depth = 0) => {
 	if (Array.isArray(value)) return value.map((entry) => omitSecretFields(entry, depth + 1));
 	if (!value || typeof value !== "object" || depth > 8) return value;
@@ -74,6 +99,8 @@ const omitSecretFields = (value, depth = 0) => {
  * A repository URL may embed a PAT in its userinfo or query string. Those
  * credentials belong in `git_credentials`; the URL returned to clients must be
  * a plain locator so it cannot leak through HAR files or support bundles.
+ * @param {unknown} value
+ * @returns {unknown}
  */
 export const redactRepositoryUrl = (value) => {
 	if (typeof value !== "string" || value === "") return value;
@@ -98,7 +125,11 @@ export const redactRepositoryUrl = (value) => {
 	}
 };
 
-// DNS credentials belong to the certificate, never to host responses or audit history.
+/**
+ * DNS credentials belong to the certificate, never to host responses or audit history.
+ * @param {unknown} meta
+ * @returns {unknown}
+ */
 export const sanitizeHostMeta = (meta) =>
 	omitSecretFields(
 		_.omit(readRetiredHostMetadata(meta), [
@@ -108,25 +139,38 @@ export const sanitizeHostMeta = (meta) =>
 		]),
 	);
 
-/** Remove connection credentials from a host returned through APIs or audit metadata. */
+/**
+ * Remove connection credentials from a host returned through APIs or audit metadata.
+ * @template {object} T
+ * @param {T} host
+ * @returns {T & Record<string, unknown> & { certificate?: { meta?: unknown } }}
+ */
 export const sanitizeProxyHost = (host) => {
-	const row = _.omit(host, ["is_deleted", "maintenance_pending", "owner.is_deleted", ...HOST_SECRET_FIELDS]);
+	const row = /** @type {Record<string, unknown>} */ (
+		_.omit(host, ["is_deleted", "maintenance_pending", "owner.is_deleted", ...HOST_SECRET_FIELDS])
+	);
 	if (row.meta) row.meta = sanitizeHostMeta(row.meta);
 	if (row.git_repo_url) row.git_repo_url = redactRepositoryUrl(row.git_repo_url);
-	if (row.forward_host?.startsWith("/data/websites/")) {
+	const forwardHost = /** @type {string | undefined} */ (row.forward_host);
+	if (forwardHost?.startsWith("/data/websites/")) {
 		row.forward_host = "(managed)";
 	}
 	if (row.certificate) {
-		row.certificate = { ...row.certificate, meta: {} };
+		row.certificate = { .../** @type {Record<string, unknown>} */ (row.certificate), meta: {} };
 	}
 	if (row.access_list) {
-		row.access_list = {
-			...row.access_list,
-			meta: omitSecretFields(normalizeMeta(row.access_list.meta)),
+		/** @type {Record<string, unknown>} */
+		const accessList = {
+			.../** @type {Record<string, unknown>} */ (row.access_list),
+			meta: omitSecretFields(normalizeMeta(/** @type {Record<string, unknown>} */ (row.access_list).meta)),
 		};
-		if (Array.isArray(row.access_list.items)) {
-			row.access_list.items = row.access_list.items.map((item) => _.omit(item, ["password"]));
+		const items = accessList.items;
+		if (Array.isArray(items)) {
+			/** @type {(item: unknown) => unknown} */
+			const omitPassword = (item) => _.omit(/** @type {object} */ (item), ["password"]);
+			accessList.items = items.map(omitPassword);
 		}
+		row.access_list = accessList;
 	}
-	return row;
+	return /** @type {T & Record<string, unknown> & { certificate?: { meta?: unknown } }} */ (row);
 };

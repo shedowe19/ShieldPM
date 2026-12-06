@@ -9,12 +9,13 @@ import {
 /**
  * Merge only requested metadata into the current trusted row. The update caller
  * holds its short row lock so a blank secret cannot restore an earlier rotation.
+ * @param {import("../lib/types.js").Access|null} access
  * @param {Object} data
  * @param {Object} current
  * @param {Object|undefined} requestedMeta
  * @returns {Promise<void>}
  */
-export async function prepareProxyHostPolicies(data, current = {}, requestedMeta = data.meta) {
+export async function prepareProxyHostPolicies(access, data, current = {}, requestedMeta = data.meta) {
 	const incoming = structuredClone(readRetiredHostMetadata(requestedMeta));
 	const existingMeta = readRetiredHostMetadata(current.meta);
 	if (Object.hasOwn(incoming, "ip_firewall") && data.meta?.ip_firewall) incoming.ip_firewall = data.meta.ip_firewall;
@@ -24,6 +25,6 @@ export async function prepareProxyHostPolicies(data, current = {}, requestedMeta
 		data.enabled = 0;
 		candidate.enabled = 0;
 	}
-	validateHostTrafficPolicy(candidate, { ...current, meta: sanitizeHostMeta(existingMeta) });
+	await validateHostTrafficPolicy(access, candidate, { ...current, meta: sanitizeHostMeta(existingMeta) });
 	data.meta = sanitizeHostMeta(candidate.meta);
 }
