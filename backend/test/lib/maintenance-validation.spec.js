@@ -48,6 +48,8 @@ describe("maintenance datetime validation", () => {
 		["2026-01-01"],
 		["01/01/2026 00:00:00"],
 		["2026-01-01 00:00:00.123456789"],
+		["2026-01-01T00:00:00+14:01"],
+		["2026-01-01T00:00:00+23:00"],
 		[`2026-01-01 00:00:00${"0".repeat(64)}`],
 	])("rejects an unsafe or invalid maintenance value %j", (value) => {
 		expect(() => validateMaintenanceDate(value, "maintenance_end")).toThrow(/maintenance_end/);
