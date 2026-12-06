@@ -89,9 +89,10 @@ Intervallfunktion bleibt unabhängig vom Browser-Zustand testbar, damit weitere 
 übernehmen können.
 
 `pages/Analytics/useAnalyticsLiveMetrics.ts` verwendet für Netzwerkdurchsatz und Datenbankstatistiken getrennte
-Polling-Zyklen. Der Netzwerkstatus bleibt bei zwei Sekunden, während Datenbankstatistiken nur beim Start,
+Polling-Zyklen. Der Netzwerkstatus läuft im Fünf-Sekunden-Takt, während Datenbankstatistiken nur beim Start,
 bei Sichtbarkeits-/Online-Reaktivierung und danach alle 30 Sekunden geladen werden. Eigene In-Flight-Sperren verhindern,
-dass ein langsamer Datenbankabruf den Durchsatz-Takt verzögert.
+dass ein langsamer Datenbankabruf den Durchsatz-Takt verzögert. `useAnalyticsData` pollt Summary und Zeitreihe für
+Live-Zeiträume alle 30 Sekunden, für 7d/30d weiterhin alle 60 Sekunden.
 
 `pages/Analytics/AnalyticsTopLists.tsx` kapselt die vier Karten für Top-IP-Adressen, Referrer, Pfade und User-Agents.
 Die Komponente übernimmt die vorhandene Zusammenfassung sowie den Demo-Status unverändert, damit IP-Adressen weiterhin

@@ -16,6 +16,10 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 ## Stand
 
+- Branch `fix/api-limiter-polling` auf Basis `develop` @ `9c781a92`:
+  getrennte Read-/Write-Limiter, gedrosseltes Analytics-Polling (5 s Status,
+  30 s Summary/Series) und kompaktes Produktions-JSON. In `roadmap/integration`
+  gemergt, nicht gepusht.
 - Paket 10 „Supply-Chain-Härtung und letzte Security-/UX-Punkte“, Branch
   `fix/security-supplychain` auf `fix/ci-hardening` @ `b0021439`. SEC-08:
   `minimatch` 11.0.10, `basic-ftp` 6.2.6 über `get-uri`, blockierender
@@ -74,6 +78,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                                                                                       | Quelle                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | P-01/P-07: getrennte Read-/Write-Limiter, Analytics-Polling 5 s/30 s, kompaktes Produktions-JSON; 720 Requests/15 min ohne 429 | [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Sicherheit](./security/overview.md) |
 | 2026-12-06 | SEC-08/09/10, P-11/P-12: null Audit-Advisories, blockierender High/Critical-Gate, Caddy-Digest, Anubis/OAuth2-SHA-256, maskierter AI-Key, redigierte Git-PATs, Navigation ohne 300-ms-Blockade, Budget 126.000/1.250.000/17.500 B | [ADR](./decisions/2026-12-06-supply-chain-secret-hygiene.md), `SECURITY-SUPPLYCHAIN.md`                                      |
 | 2026-12-06 | QUAL-04/05, CI-01..03, TEST-01: ungenutzte Deps entfernt, Biome-Vollgate, CodeQL Python/Actions, Hadolint-Pin, Coverage 80/73/79/78 bzw. 75/69/64/74                           | [ADR](./decisions/2026-12-06-ci-quality-hardening.md), `CI-HARDENING.md`                                                     |
 | 2026-12-06 | I18N-01/02, UX-01, DOC-01..05/OPS-01: deutsche Login-/API-Fehler, deklarierter Locale-Fallback, echte Dashboard-Zustände, sechs Doku-/Compose-Korrekturen                      | [ADR](./decisions/2026-12-06-i18n-fallback-dashboard-states.md), `I18N-UX-DOCS.md`                                           |

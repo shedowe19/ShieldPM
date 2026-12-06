@@ -465,6 +465,35 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 --maxWorkers=4` mit 3.034 bestandenen und 58 übersprungenen Tests. Nicht
   gepusht.
 
+## [2026-12-06] fix | API-Limiter getrennt und Analytics-Polling gedrosselt
+
+- Command: Umsetzungsauftrag „Paket 2: API-Selbstsperre und CI-Stabilität“,
+  Branch 1.
+- Type: fix
+- Areas affected: globaler API-Limiter, Analytics-Polling, JSON-Ausgabe.
+- Files changed: `backend/app.js`, `backend/lib/express/api-rate-limit.js`,
+  `backend/test/routes/api-rate-limit.spec.js`,
+  `backend/test/app-json-spaces.spec.js`,
+  `frontend/src/pages/Analytics/useAnalyticsLiveMetrics.ts`,
+  `frontend/src/pages/Analytics/useAnalyticsData.ts` und die zugehörigen Tests.
+- Wiki pages updated: [Request-Lebenszyklus](./architecture/request-lifecycle.md),
+  [Sicherheit](./security/overview.md),
+  [Secrets & Sicherheit](./reference/konfiguration/secrets-und-sicherheit.md),
+  [Express-Middleware](./reference/architektur/express-middleware.md),
+  [Analytics](./reference/module/analytics.md),
+  [Frontend-Internas](./reference/ui/frontend-internas.md),
+  [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-036 (Review und Merge des Branches).
+- New bugs: keine neuen; die Befunde P-01 und P-07 sind mit
+  Regressionstests am Code behoben.
+- New decisions: Reads und Writes haben getrennte Limiter; Analytics pollt
+  5 s/30 s; JSON bleibt nur außerhalb der Produktion eingerückt.
+- Verification: Backend-Suite `yarn test --run --coverage --maxWorkers=4` mit
+  3.013 bestandenen und 58 übersprungenen Tests in 53,19 s; Frontend-Suite mit
+  1.054 bestandenen Tests in 18,10 s; Backend- und Frontend-Typecheck grün;
+  Biome für die geänderten Dateien grün; Wiki-Prüfung PASS. Nicht gepusht.
+
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
 - Command: "check das mal bitte" zum Certbot-Fehler auf der nativen Installation.

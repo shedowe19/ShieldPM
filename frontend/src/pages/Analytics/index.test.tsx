@@ -285,12 +285,12 @@ describe("Analytics", () => {
 		expect(getAnalyticsSummary).toHaveBeenCalledOnce();
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(10_000);
+			await vi.advanceTimersByTimeAsync(30_000);
 		});
 		expect(getAnalyticsSummary).toHaveBeenCalledOnce();
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(10_000);
+			await vi.advanceTimersByTimeAsync(30_000);
 		});
 		expect(getAnalyticsSummary).toHaveBeenCalledTimes(2);
 		consoleErrorSpy.mockRestore();
@@ -311,12 +311,12 @@ describe("Analytics", () => {
 		expect(getAnalyticsStatus).toHaveBeenCalledOnce();
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2_000);
+			await vi.advanceTimersByTimeAsync(5_000);
 		});
 		expect(getAnalyticsStatus).toHaveBeenCalledOnce();
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2_000);
+			await vi.advanceTimersByTimeAsync(5_000);
 		});
 		expect(getAnalyticsStatus).toHaveBeenCalledTimes(2);
 	});
@@ -424,7 +424,7 @@ describe("Analytics", () => {
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(6000);
 		});
-		expect(getAnalyticsStatus).toHaveBeenCalledTimes(4);
+		expect(getAnalyticsStatus).toHaveBeenCalledTimes(2);
 		expect(getDbStats).toHaveBeenCalledOnce();
 
 		if (!resolveDbStats) {
@@ -442,10 +442,10 @@ describe("Analytics", () => {
 			await Promise.resolve();
 		});
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2000);
+			await vi.advanceTimersByTimeAsync(5_000);
 		});
 
-		expect(getAnalyticsStatus).toHaveBeenCalledTimes(5);
+		expect(getAnalyticsStatus).toHaveBeenCalledTimes(3);
 	});
 
 	it("refreshes analytics after the document becomes visible", async () => {
@@ -489,7 +489,7 @@ describe("Analytics", () => {
 		expect(getDbStats).toHaveBeenCalledOnce();
 
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2_000);
+			await vi.advanceTimersByTimeAsync(5_000);
 		});
 
 		expect(getAnalyticsStatus).toHaveBeenCalledTimes(2);

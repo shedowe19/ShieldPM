@@ -18,6 +18,12 @@
       `--maxWorkers=4` verifiziert. Belege: `SECURITY-HOTFIX.md`, Tests
       `maintenance-validation.spec.js`, `upstream-pool-access.spec.js`,
       `multipart-upload-limits.spec.js`, `upstream-ssrf.spec.js`.
+- [ ] **T-036 API-Limiter-Split und Polling-Takt reviewen.** Abnahme: der
+      Branch `fix/api-limiter-polling` ist reviewt; Reads und Writes haben
+      getrennte Limiter, die Analytics-Seite pollt im 5-/30-Sekunden-Takt,
+      Produktions-JSON ist kompakt und die 15-Minuten-Simulation erzeugt keinen
+      429. Belege: `api-rate-limit.spec.js`, `app-json-spaces.spec.js`,
+      `useAnalyticsLiveMetrics.test.ts`, `useAnalyticsData.test.ts`.
 - [ ] **T-020 Sicherheits-Härtung.** Abnahme: CSP ohne Inline-Skripte, SRI für
       Terminal-CDN, Docker-Socket im Demo-Compose, Entwickler-Adminpasswort,
       Chat-Token-Exposition, Cloudflared-Decrypt und Login-Drosselung sind

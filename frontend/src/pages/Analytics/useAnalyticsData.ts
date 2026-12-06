@@ -76,7 +76,7 @@ export const useAnalyticsData = (selectedHostId: string, range: string) => {
 		const scheduleNextFetch = (failureCount: number) => {
 			clearScheduledFetch();
 			const interval = getPollingInterval({
-				baseIntervalMs: ["7d", "30d"].includes(range) ? 60_000 : 10_000,
+				baseIntervalMs: ["7d", "30d"].includes(range) ? 60_000 : 30_000,
 				failureCount,
 				isDocumentVisible: document.visibilityState === "visible",
 				isOnline: navigator.onLine,

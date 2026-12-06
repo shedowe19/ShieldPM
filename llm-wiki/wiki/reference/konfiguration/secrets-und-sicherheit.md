@@ -77,11 +77,23 @@ Details: [Benutzer & Auth](../module/benutzer-auth.md), [2FA-Service](../module/
 
 ## API-Limits und Demo-Modus
 
-Das globale Limit von 500 Anfragen je IP in 15 Minuten gilt für die tatsächlichen Backendpfade wie `/users` und `/tokens`; der vorgeschaltete Nginx entfernt den äußeren `/api`-Präfix. Die engeren Limits für Authentifizierungsrouten gelten zusätzlich.
+Die globalen API-Limiter trennen lesende und schreibende Anfragen: Reads
+(`GET`/`HEAD`/`OPTIONS`) dürfen 5.000 Anfragen je IP in 15 Minuten, Writes
+(`POST`/`PUT`/`PATCH`/`DELETE` und sonstige Methoden) 400. Beide gelten für die
+tatsächlichen Backendpfade wie `/users` und `/tokens`; der vorgeschaltete Nginx
+entfernt den äußeren `/api`-Präfix. Der separate Login-Limiter in
+`backend/routes/tokens.js` bleibt unverändert und enger. Ohne die Trennung
+konnte ein offener Analytics-Tab mit reinen GET-Polls das gemeinsame Budget
+aufbrauchen und auch den Login blockieren.
 
 Der Demo-Modus sperrt alle schreibenden Benutzeraktionen einschließlich 2FA, Avatar und kodierter ID-Pfade sowie `PUT`-Änderungen globaler Einstellungen. Bei gesperrten internen Weiterleitungszielen werden auch Groß-/Kleinschreibung, abschließender DNS-Punkt und geklammerte IPv6-Adressen berücksichtigt. REST und KI prüfen bei Streams das tatsächliche Feld `forwarding_host`. Diese Prüfung ersetzt keine Netzwerktrennung des Demo-Systems und keine DNS-Auflösungskontrolle.
 
-Regressionstests: `backend/test/routes/api-rate-limit.spec.js` prüft das echte Express-Limit über 501 Anfragen an einen unpräfigierten Backendpfad; `backend/test/lib/demo-mode.spec.js` prüft die tatsächlich verwendeten Methoden und Pfadvarianten.
+Regressionstests: `backend/test/routes/api-rate-limit.spec.js` prüft die
+getrennten Buckets über ein vollständiges 15-Minuten-Analytics-Pollingmuster,
+einen erreichbaren Login und einen weiterhin greifenden Write-Flood-Schutz;
+`backend/test/app-json-spaces.spec.js` prüft kompaktes Produktions-JSON;
+`backend/test/lib/demo-mode.spec.js` prüft die tatsächlich verwendeten Methoden
+und Pfadvarianten.
 
 ## Verwandte Seiten
 
