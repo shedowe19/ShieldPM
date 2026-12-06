@@ -12,13 +12,20 @@
 
 ## Next
 
+- [ ] **T-048 Finalbranch `roadmap/final` reviewen und über Push/PR entscheiden.**
+      Abnahme: der kumulative Branch ist reviewt; QUAL-03-Guard, alle Pakete
+      1–12, die 48/48-Matrix und die Gate-Belege sind geprüft, und der Nutzer
+      entscheidet über Push und PR nach `develop`. Belege:
+      `ROADMAP-FINAL.md`, `patches/final/roadmap-final.diff`,
+      `backend/test/ci/migration-timestamps.spec.js`.
 - [ ] **T-039 Qualitäts-Inkrement reviewen.** Abnahme: der Branch
       `fix/quality-incremental` ist reviewt; `yarn typecheck:strict` prüft das
       dokumentierte Subset ohne Suppressions, die Analytics-Summary-Extraktion
       ist verhaltensneutral und die Backend-Suite bleibt grün. Belege:
       `QUALITY-INCREMENTAL.md`, `backend/tsconfig.strict.json`,
       `backend/internal/analytics-summary.js`,
-      `backend/test/ci/strict-type-subset.spec.js`.
+      `backend/test/ci/strict-type-subset.spec.js`. Der Stand ist in
+      `roadmap/final` enthalten; die Review kann dort erfolgen.
 - [ ] **T-035 Security-Hotfix reviewen und deployen.** Abnahme: die Branches
       `fix/security-hotfix-a` und `fix/security-hotfix-b` sind reviewt, nach
       `develop` gemergt und mit `nginx -t` sowie der Backend-Suite auf
@@ -108,12 +115,22 @@
 
 ## Done
 
+- [x] **T-047 QUAL-03: doppelte Migration-Timestamps eingefroren und Guard
+      ergänzt.** Done 2026-12-06. Beleg: fünf historische Zeitstempel mit elf
+      Dateien sind in
+      `backend/test/ci/fixtures/legacy-migration-timestamps.json` dokumentiert;
+      `backend/test/ci/migration-timestamps.spec.js` blockiert neue Duplikate
+      und Umbenennungen und läuft als eigener CI-Schritt vor der Backend-Suite.
+      Ein Knex-Probelauf belegt, dass ein Umbenennen bestehende
+      Migrationshistorien mit „directory is corrupt“ bricht; die Dateien
+      bleiben daher unverändert. Details:
+      [Migrationen](./data/migrations.md).
 - [x] **T-046 QUAL-01/02 inkrementell (Strict-Subset und Analytics-Summary).**
       Done 2026-12-06. Beleg: Branch `fix/quality-incremental` auf
       `roadmap/integration` @ `3c9bd077`; `backend/tsconfig.strict.json` prüft
       sechs Sicherheitsmodule plus fünf transitive Abhängigkeiten mit
       `strict: true` (223 → 0 Fehler, keine Suppressions), `yarn
-      typecheck:strict` und CI-Schritt sind vorhanden. Die Summary-/Top-List-
+  typecheck:strict` und CI-Schritt sind vorhanden. Die Summary-/Top-List-
       Logik liegt in `internal/analytics-summary.js` (308 Zeilen), die
       bestehenden Analytics-Tests bleiben unverändert grün. Backend 3.168
       bestanden / 59 übersprungen, Biome 679 Dateien und Wiki-Check PASS.

@@ -60,6 +60,8 @@ export { up, down };
 
 ## Prüfung
 
+- `backend/test/ci/migration-timestamps.spec.js` erzwingt eindeutige
+  Zeitstempel und friert die historischen Duplikate ein (siehe unten).
 - `backend/test/migrations/full-schema.spec.js` baut das vollständige Schema.
 - `backend/test/migrations/mariadb-full-schema.spec.js` prüft MariaDB-spezifische
   Fälle.
@@ -67,6 +69,34 @@ export { up, down };
   Migrationen bestehende Daten behalten.
 - Einzelne Migrationen haben eigene Regressionstests (z. B.
   `retired-host-runtime.spec.js`, `maintenance-pending.spec.js`).
+
+## Historische doppelte Zeitstempel (QUAL-03)
+
+Fünf Zeitstempel tragen historisch zwei bzw. drei Migrationsdateien. Knex
+speichert in der Tabelle `migrations` den **vollständigen Dateinamen**, nicht
+nur den Zeitstempel. Ein Umbenennen würde bestehende Installationen daher
+entweder mit `The migration directory is corrupt, the following files are
+missing: …` abbrechen lassen oder die Migration erneut ausführen. Ein
+einmaliger Knex-Probelauf mit einer umbenannten Migration hat genau diesen
+Abbruch reproduziert. Die Dateien bleiben deshalb unverändert; die Duplikate
+sind in `backend/test/ci/fixtures/legacy-migration-timestamps.json` mit
+Begründung eingefroren.
+
+| Zeitstempel      | Dateien                                                         | Berührte Objekte                      |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------- |
+| `20251231000000` | `analytics.js`, `analytics_logs.js`                             | `analytic_count`, `analytics_logs`    |
+| `20260119000000` | `add_git_sync.js`, `add_php_ini_override.js`, `add_php_mode.js` | unabhängige `proxy_host`-Spalten      |
+| `20260121000000` | `add_ddns.js`, `add_service_icon.js`                            | `ddns_provider`, `proxy_host`-Spalten |
+| `20260123000000` | `add_user_permission_analytics.js`, `terminal_on_proxy_host.js` | `user_permission`, `proxy_host`       |
+| `20260127000000` | `add_chat_integration.js`, `add_user_avatar.js`                 | `chat_integration`, `user`            |
+
+Weil die Paare unabhängige Tabellen und Spalten anlegen, ist die Reihenfolge
+innerhalb eines Zeitstempels ohne Bedeutung. Knex sortiert die vollständigen
+Dateinamen lexikografisch, das ist deterministisch. Der Guard blockiert jede
+neue Doppelung und jede Änderung an der Allowlist; neue Migrationen brauchen
+einen eindeutigen Zeitstempel. Der Quality-Job führt den Guard als eigenen
+Schritt vor der Backend-Suite aus. Details stehen im Abschlussbericht
+`ROADMAP-FINAL.md` und in der [Testübersicht](../testing/overview.md).
 
 ## Jüngste Performance-Migrationen
 

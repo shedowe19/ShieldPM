@@ -16,6 +16,13 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 ## Stand
 
+- Finalisierung, Branch `roadmap/final` auf `fix/quality-incremental`
+  @ `0df20a65`: QUAL-03 ist mit einer dokumentierten Allowlist der fünf
+  historischen Doppel-Zeitstempel und einem CI-Guard abgeschlossen; die elf
+  Dateien bleiben unverändert. Der Branch enthält alle Pakete 1–12 und ist
+  der kumulative Review-Stand. Backend 3.173 bestanden / 59 übersprungen,
+  der exakte CI-Befehl mit Coverage lief 3/3 grün, Frontend 1.098 Tests,
+  E2E 14/14, A11y 5/5. Nicht gepusht, keine PR, kein Merge nach `develop`.
 - QUAL-01/02, Branch `fix/quality-incremental` auf
   `roadmap/integration` @ `3c9bd077`: `backend/tsconfig.strict.json` prüft
   sechs sicherheitsnahe Module plus fünf transitive Abhängigkeiten mit
@@ -96,7 +103,8 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                                                                                                                                          | Quelle                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-06 | QUAL-01/02: Strict-Subset 223 → 0 Fehler ohne Suppressions, CI-Gate, Analytics-Summary nach `internal/analytics-summary.js`; Backend 3.168/59, Biome und Wiki grün; nicht gepusht                                                                 | `QUALITY-INCREMENTAL.md`, [ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md), [Log](./log.md)        |
+| 2026-12-06 | Finalisierung: QUAL-03-Allowlist + CI-Guard; `roadmap/final` enthält Pakete 1–12; Backend 3.173/59, 3× CI grün, Frontend 1.098, E2E 14/14, A11y 5/5; nicht gepusht                                                                | `ROADMAP-FINAL.md`, [Migrationen](./data/migrations.md), [ADR](./decisions/2026-12-06-migrations-zeitstempel-allowlist.md)   |
+| 2026-12-06 | QUAL-01/02: Strict-Subset 223 → 0 Fehler ohne Suppressions, CI-Gate, Analytics-Summary nach `internal/analytics-summary.js`; Backend 3.168/59, Biome und Wiki grün; nicht gepusht                                                 | `QUALITY-INCREMENTAL.md`, [ADR](./decisions/2026-12-06-incremental-strictness-module-boundaries.md), [Log](./log.md)         |
 | 2026-12-06 | Roadmap-Integration: Pakete 1–10 + API-Limiter + CI-Stabilität; Backend 3.164/59, Frontend 1.098, 3× CI grün, E2E 14/14; nicht gepusht                                                                                            | `ROADMAP-INTEGRATION.md`, [Log](./log.md)                                                                                    |
 | 2026-12-06 | Q-01: 30-/15-Sekunden-Timeouts, vier Worker und dreifach grüner CI-Befehl; PGlite-Hooks explizit begrenzt                                                                                                                         | [ADR](./decisions/2026-12-06-ci-test-stability.md), [Tests](./testing/overview.md)                                           |
 | 2026-12-06 | P-01/P-07: getrennte Read-/Write-Limiter, Analytics-Polling 5 s/30 s, kompaktes Produktions-JSON; 720 Requests/15 min ohne 429                                                                                                    | [ADR](./decisions/2026-12-06-api-limiter-polling.md), [Sicherheit](./security/overview.md)                                   |

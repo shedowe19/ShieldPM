@@ -5,6 +5,17 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Finalisierung (lokal, nicht gepusht): QUAL-03 friert die fünf historischen
+  doppelten Migrations-Zeitstempel als Allowlist ein und ergänzt einen
+  CI-Guard, der neue Duplikate und Umbenennungen blockiert. Ein
+  Knex-Probelauf belegt, dass Umbenennen bestehende Historien bricht; die elf
+  Dateien bleiben unverändert. `roadmap/final` enthält Pakete 1–12:
+  Backend 3.173 bestanden / 59 übersprungen, der exakte CI-Befehl mit
+  Coverage 3/3 grün, Frontend 1.098 Tests, E2E 14/14, A11y 5/5. Keine PR,
+  kein Push, kein Merge nach `develop`.
+  ([ADR](./decisions/2026-12-06-migrations-zeitstempel-allowlist.md),
+  [Migrationen](./data/migrations.md), [Tests](./testing/overview.md))
+
 - Qualitäts-Inkrement (lokal, nicht gepusht): Der Backend-Typecheck erhält ein
   erstes `strict: true`-Gate für Eingabe-, Krypto-, Upload- und Logging-Module.
   Das Subset startete bei 223 Fehlern und ist jetzt ohne `@ts-ignore` oder

@@ -2,6 +2,34 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] finalisierung | QUAL-03, roadmap/final und Gesamtverifikation
+
+- Command: Finalisierungsauftrag Roadmap, Worktree `repo-final`, Branch
+  `roadmap/final` aus `fix/quality-incremental` @ `0df20a65`.
+- Type: quality
+- Areas affected: Migration-Timestamps, Quality-Workflow, Wiki,
+  Gesamtverifikation.
+- Files changed: `backend/test/ci/migration-timestamps.spec.js`,
+  `backend/test/ci/fixtures/legacy-migration-timestamps.json`,
+  `.github/workflows/lint-and-format.yml`, Wiki-Seiten.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Migrationen](./data/migrations.md),
+  [Tests](./testing/overview.md), [Changelog](./changelog.md),
+  [ADR](./decisions/2026-12-06-migrations-zeitstempel-allowlist.md),
+  [ADR-Index](./decisions/README.md), [Index](./index.md), diese Seite.
+- New TODOs: T-048 (Finalbranch reviewen); T-047 erledigt.
+- New bugs: keine neuen.
+- New decisions: Historische doppelte Migration-Zeitstempel werden
+  eingefroren, nicht umbenannt; der Guard blockiert neue Duplikate.
+- Verification: Knex-Umbenennungsprobe bricht mit „directory is corrupt“;
+  Guard mit Zusatzdatei rot, ohne Zusatzdatei 5/5 grün. Backend 352
+  Dateien / 3.173 bestanden / 59 übersprungen; exakter CI-Befehl mit Coverage
+  3/3 grün (79,73 Statements, 74,55 Branches, 80,69 Functions, 81,26 Lines);
+  Frontend 230/1.098, Typecheck, Build und Budget PASS
+  (119.898/1.209.152/16.837 B); E2E 14/14, A11y 5/5, Biome 680/685,
+  Python 191, Dockerlint, Audit 0/0, Locale, Version und Wiki PASS.
+  Nicht gepusht, keine PR, kein Merge nach `develop`.
+
 ## [2026-12-06] quality | QUAL-01/02: Strict-Subset und Analytics-Summary
 
 - Command: Umsetzungsauftrag QUAL-01/02, Worktree `repo-qual`, Branch

@@ -13,7 +13,7 @@ welche Befehle vor einer Änderung laufen sollten.
 
 | Art                      | Werkzeug                 | Umfang                                                                               |
 | ------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
-| Backend-Unit/Integration | Vitest                   | 351 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
+| Backend-Unit/Integration | Vitest                   | 352 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
 | Frontend-Unit            | Vitest + Testing Library | 230 Testdateien (227 unter `frontend/src/`, 3 im Wurzelordner)                       |
 | Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `a11y-gate.spec.ts`, `firewall-block-page.spec.ts` |
 | Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                                                    |
@@ -21,8 +21,8 @@ welche Befehle vor einer Änderung laufen sollten.
 | Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                                                  |
 
 Verteilung Backend: `internal` 192, `lib` 64, `routes` 32, `migrations` 23,
-`schema` 5, `ci` 28, `integration` 2, `benchmarks` 2, `helpers` 1 und
-`config.test.js` und `app-json-spaces.spec.js` im Wurzelordner — zusammen 351.
+`schema` 5, `ci` 29, `integration` 2, `benchmarks` 2, `helpers` 1 und
+`config.test.js` und `app-json-spaces.spec.js` im Wurzelordner — zusammen 352.
 
 ## Befehle
 
@@ -80,6 +80,17 @@ die Abwesenheit von `@ts-ignore`/`@ts-expect-error` fest. Messung am
 `routes/`/`migrations/` 4.883). Details und die nächste Stufe stehen in
 `QUALITY-INCREMENTAL.md`.
 
+## Migrations-Zeitstempel-Guard
+
+`backend/test/ci/migration-timestamps.spec.js` prüft das Namensschema
+`YYYYMMDDHHMMSS_beschreibung.js`, eindeutige vollständige Dateinamen und die
+lexikografische Reihenfolge innerhalb gleicher Zeitstempel. Die fünf
+historischen Duplikate (elf Dateien) sind in
+`backend/test/ci/fixtures/legacy-migration-timestamps.json` mit Begründung
+eingefroren; jede neue Doppelung oder Umbenennung lässt den Test rot werden.
+Der Quality-Job ruft den Guard als eigenen Schritt vor der Backend-Suite auf.
+Hintergrund und Begründung: [Migrationen](../data/migrations.md).
+
 ## CI-Parallelität und Timeouts
 
 `backend/vitest.config.js` setzt `hookTimeout: 30_000`, `testTimeout: 15_000`
@@ -115,6 +126,18 @@ Backend-Testdateien (338 bestanden, 12 übersprungen), 3.164 bestandene und 59
 Functions und 81,25 % Lines. Die Frontend-Suite meldete 230 Dateien und 1.098
 Tests; Coverage 75,18/70,12/65,29/76,40 (S/B/F/L). E2E 14/14 und das
 A11y-Gate 5/5 waren grün.
+
+## Finalisierungslauf 2026-12-06
+
+Der Branch `roadmap/final` (Kopf: QUAL-03) lief mit derselben Konfiguration:
+352 Backend-Testdateien (340 bestanden, 12 übersprungen), **3.173 bestandene
+und 59 übersprungene Tests**. Der exakte CI-Befehl mit Coverage bestand
+dreimal mit 79,73 % Statements, 74,55 % Branches, 80,69 % Functions und
+81,26 % Lines; die Schwellen 78/73/79/80 sind eingehalten. Die
+Frontend-Suite meldete 230 Dateien und 1.098 Tests mit
+75,18/70,12/65,29/76,40 (S/B/F/L). E2E 14/14, das A11y-Gate 5/5,
+Bundle-Budget 119.898/1.209.152/16.837 B, Python 191 Tests, Dockerlint,
+Audit 0/0, Locale, Version und Wiki waren grün.
 
 ## Was die Tests besonders abdecken
 
