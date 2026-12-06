@@ -12,6 +12,13 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
   Reset-Endpunkt neu gepinnt werden.
   ([Terminal](./reference/module/terminal.md), [Log](./log.md))
 
+- Security-Hardening 2, SEC-04 (lokal, nicht gepusht): Das AI-Tool-Schema für
+  Proxy-Hosts deklariert `adv_limit_req_unit` nur noch als `s`, `m` oder `null`;
+  derselbe Vertrag gilt serverseitig für API, GitOps und Revisionen. Das
+  Anubis-Template gibt die Einheit über `luaString` aus, sodass ein
+  Injection-Payload als Lua-Daten bleibt.
+  ([ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [Log](./log.md))
+
 - Security-Hotfix A (lokal, nicht gepusht): Maintenance-Datetimes werden strikt
   validiert und in Nginx/HTML als Zeichenreferenzen ausgegeben; Upstream-Pools
   prüfen Ziele, Host-Header und SNI mit dem Zugriffskontext und sperren

@@ -88,6 +88,14 @@
       und Reset-Endpunkt. Tests: `terminal-hostkey.spec.js`,
       `terminal-host-key.spec.js`, `host-input.spec.js`, `proxy-host.spec.js`,
       Migrationstest. Nicht gepusht/gemergt.
+- [x] **T-037 AI-/Rate-Limit-Vertrag für SEC-04.** Done 2026-12-06. Beleg:
+      Branch `fix/security-ai-schema` (gestapelt auf
+      `fix/security-hotfix-integration`); Enum in beiden Proxy-Host-Tools,
+      `validateAdvLimitReqUnit` in `validateProxyHostFields` und
+      `validateHostTrafficPolicy`, `luaString` im Anubis-Template. Tests:
+      `ai-tool-security.spec.js`, `host-input.spec.js`,
+      `host-template-injection.spec.js`, `host-traffic-policy.spec.js`.
+      Nicht gepusht/gemergt.
 - [x] **T-034 Branch-Protection, Secret Scanning und Rechtstemplates.** Done 2026-11-23. Beleg: Ruleset `Protect develop` (1 Review, Quality/Frontend-Smoke/MariaDB-Pflicht, Admin-Bypass), Tag-Ruleset `v*`, Secret Scanning samt Push Protection, Dependabot Security Updates; AVV-/SCC-TIA-/Retention-/DSAR-/Unterauftragnehmer-Vorlagen unter `docs/legal/`.
 - [x] **T-032 P2-Analytics-Rollup umgesetzt.** Done 2026-11-23. Beleg:
       `analytics_hourly` und `analytics_rollup_state` mit Migration für SQLite,

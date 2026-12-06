@@ -54,9 +54,16 @@ und Formik-Dialogen; die API-Antworten werden dabei simuliert.
   Private-/Reserved-Grenze wie `forward_host`. Nicht-Admins dürfen nur öffentliche Ziele speichern;
   Admins behalten private Ziele. Die Pool-Statusabfrage und ein manueller Monitor-Check validieren
   vor jedem TCP-Connect erneut, damit ein delegierter Nutzer keinen Port-Scan auslösen kann.
+- `adv_limit_req_unit` akzeptiert serverseitig nur `s`, `m` oder `null`; derselbe
+  Vertrag gilt für API-Schema, AI-Tool-Schema, GitOps-Import und Revision-Restore. Die
+  Templates serialisieren Einheit und numerische Rate/Burst als Lua-Daten (`luaString`,
+  `plus: 0`), sodass auch eine alte oder out-of-band geschriebene Row keinen Lua-Code
+  einschleusen kann.
 - Regressionen: `backend/test/lib/maintenance-validation.spec.js`,
-  `backend/test/internal/upstream-pool-access.spec.js` und
-  `backend/test/routes/multipart-upload-limits.spec.js`.
+  `backend/test/internal/upstream-pool-access.spec.js`,
+  `backend/test/routes/multipart-upload-limits.spec.js`,
+  `backend/test/internal/host-template-injection.spec.js` und
+  `backend/test/internal/ai-tool-security.spec.js`.
 
 ## Private-Upstream-Grenze für Delegierte
 

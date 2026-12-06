@@ -90,6 +90,19 @@ dokumentierten Reset-Endpunkt bewusst freigegeben. Details:
 [Terminal (SSH)](../reference/module/terminal.md) und
 [ADR](../decisions/2026-12-06-terminal-hostkey-pinning.md).
 
+Branch `fix/security-ai-schema` schließt SEC-04: Das AI-Tool-Schema für
+`create_proxy_host`/`update_proxy_host` deklariert `adv_limit_req_unit` als
+`["string", "null"]` mit `enum: ["s", "m", null]`. Derselbe Vertrag wird
+serverseitig in `validateProxyHostFields` und für GitOps-/Revisionspfade in
+`validateHostTrafficPolicy` geprüft. Das Anubis-Template serialisiert die
+Einheit mit dem `luaString`-Filter; ein Injection-Payload bleibt damit ein
+Lua-String-Literal. Details:
+[ADR](../decisions/2026-12-06-ai-rate-limit-contract.md). Die Ausnutzung war
+bedingt (aktives AI, Anubis, bestätigter Tool-Call, Rate-Limit > 0).
+
+Der lokale Branch `fix/security-hardening2-integration` vereinigt beide
+Änderungen; er ist nicht gepusht und nicht nach `develop` gemergt.
+
 ## Sicherheitsdetektion
 
 Seit 2026-11-23 schreibt ShieldPM sicherheitsrelevante Aktionen mit

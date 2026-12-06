@@ -135,4 +135,22 @@ describe("published host and certificate contracts", () => {
 			expect(ajv.compile(contract)(writable)).toBe(true);
 		}
 	});
+
+	it("publishes the request-rate unit enum on proxy-host writes", () => {
+		const host = {
+			domain_names: ["example.test"],
+			forward_scheme: "http",
+			forward_host: "backend.test",
+			forward_port: 8080,
+		};
+		for (const [path, method] of [
+			["/nginx/proxy-hosts", "post"],
+			["/nginx/proxy-hosts/{hostID}", "put"],
+		]) {
+			const contract = schema.paths[path][method].requestBody.content["application/json"].schema;
+			const validate = ajv.compile(contract);
+			for (const unit of ["s", "m", null]) expect(validate({ ...host, adv_limit_req_unit: unit })).toBe(true);
+			expect(validate({ ...host, adv_limit_req_unit: '"; os.execute("id"); --' })).toBe(false);
+		}
+	});
 });

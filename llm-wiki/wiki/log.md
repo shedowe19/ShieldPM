@@ -36,6 +36,34 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   zwei Host-Keys), `terminal-host-key.spec.js`, `host-input.spec.js`,
   `proxy-host.spec.js`, `fourth-published-contracts.spec.js`,
   `terminal-host-key`-Migrationstest; gezielter Lauf 48 Tests grün.
+## [2026-12-06] security | SEC-04: AI-/Rate-Limit-Vertrag und Lua-Härtung
+
+- Command: Umsetzungsauftrag Paket 3, Branch `fix/security-ai-schema` auf
+  `fix/security-hotfix-integration` @ `e7c631cc`.
+- Type: security
+- Areas affected: AI-Tool-Schema, Host-Validierung, GitOps-/Revisionspfade,
+  Anubis-Nginx-Template, öffentliche Doku.
+- Files changed: `backend/internal/ai/tools.js`, `backend/lib/host-input.js`,
+  `backend/lib/host-traffic-policy.js`, `backend/templates/proxy_host.conf`,
+  `docs/wiki/{AI-Agent,Request-Rate-Limiting}.md`.
+- Wiki pages updated: [AI-Agent](./reference/module/ai-agent.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR AI-/Rate-Limit-Vertrag](./decisions/2026-12-06-ai-rate-limit-contract.md).
+- New TODOs: AI-Schema aus API-Komponenten generieren; Rate/Burst auch im
+  HTTP-Schema strenger begrenzen.
+- New bugs: keine bestätigten.
+- New decisions: Ein Enum an API-, AI-, GitOps- und Revisionsgrenze; Lua-Ausgabe
+  über `luaString` und `plus: 0`.
+- Open questions: Bedingte Ausnutzung nur mit AI + Anubis + bestätigtem
+  Tool-Call; genereller Schema-Generator bleibt offen.
+- Next steps: Review und Merge erst nach dem Security-Integrationsbranch.
+- Verification: Gezielter Lauf `ai-tool-security.spec.js`,
+  `host-input.spec.js`, `host-template-injection.spec.js`,
+  `host-traffic-policy.spec.js`, `fourth-published-contracts.spec.js` grün;
+  voller Backend-Lauf und Wiki-Check siehe Abschlussbericht.
 
 ## [2026-12-06] security | Security-Hotfix A für SEC-01, SEC-03 und SEC-07
 

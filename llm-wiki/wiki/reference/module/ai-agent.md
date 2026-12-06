@@ -32,6 +32,15 @@ Der AI-Agent ermöglicht natürlichsprachliche Interaktion mit ShieldPM — sowo
 
 Der AI-Agent kann Aktionen im System ausführen (Tool-Calling). Die verfügbaren Tools sind in `tools.js` definiert (z. B. Hosts erstellen, Zertifikate erneuern, IP-Ranges aktualisieren, Status abfragen).
 
+### Schemavertrag
+
+Jeder Tool-Call wird vor dem Serviceaufruf gegen das veröffentlichte JSON-Schema validiert; unbekannte
+Felder sind abgelehnt (`additionalProperties: false`). Die Proxy-Host-Tools `create_proxy_host` und
+`update_proxy_host` deklarieren `adv_limit_req_unit` als `["string", "null"]` mit
+`enum: ["s", "m", null]`. Ein Injection-Payload wird deshalb bereits vom Executor mit einem
+`ValidationError` abgelehnt, bevor `internalProxyHost` aufgerufen wird. Der Host-Service prüft denselben
+Vertrag erneut, sodass auch GitOps- und Revisionspfade nur `s`, `m` oder `null` speichern können.
+
 ### Globale Systemaktionen
 
 Die globalen Tools `test_nginx_config`, `force_nginx_reload` und `renew_ip_ranges` werden nur bei erfolgreicher

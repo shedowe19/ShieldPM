@@ -108,6 +108,14 @@ describe("structured traffic policy", () => {
 		);
 		expect(update.meta).toMatchObject({ retained: { nested: 7 }, tags: ["prod"] });
 	});
+	it("enforces the request-rate unit on GitOps and revision paths", async () => {
+		await expect(
+			validateHostTrafficPolicy(null, { adv_limit_req_unit: '"; os.execute("id"); --' }, host()),
+		).rejects.toThrow(/adv_limit_req_unit/);
+		for (const unit of ["s", "m", null]) {
+			await expect(validateHostTrafficPolicy(null, { adv_limit_req_unit: unit }, host())).resolves.toBeDefined();
+		}
+	});
 	it("renders unsaved pool/cache previews without writing files or requiring a database ID", async () => {
 		const source = host({ id: 0, meta: { upstream_pool: pool(), cache_policy: { enabled: true } } });
 		const rendered = await nginx.renderConfig("proxy_host", source, { preview: true });

@@ -21,10 +21,11 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
   (`fix/security-hotfix-b`) für SEC-02 inklusive DNS-Rebinding-Schutz. Nicht
   gepusht, nicht gemergt. Der Integrationsbranch
   `fix/security-hotfix-integration` belegt nur die Kombination.
-- Security-Hardening 2 liegt als gestapelter Branch
-  `fix/security-terminal-hostkey` auf `fix/security-hotfix-integration`
-  (SEC-05, nicht gepusht/gemergt). Der zweite Branch
-  `fix/security-ai-schema` (SEC-04) zweigt vom selben Basis-Commit ab.
+- Security-Hardening 2, Branch `fix/security-terminal-hostkey` (SEC-05) und
+  Branch `fix/security-ai-schema` (SEC-04), zweigen beide vom
+  Security-Integrationsbranch ab. Der lokale Branch
+  `fix/security-hardening2-integration` führt beide zusammen. Nicht
+  gepusht/gemergt.
 - Frühere Security-Review-Behebung auf `fix/security-hardening` (Basis
   `develop` @ `b1826f19`).
 - Letzte Version `4.5.2` in `.version`, `backend/package.json` und
@@ -37,6 +38,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 | Datum      | Ergebnis                                                                                                             | Quelle                                                                |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 2026-12-06 | SEC-05: Terminal-Host-Key-Pinning per TOFU, Mismatch-Audit, Reset-Endpunkt, Private-/DNS-Policy für `terminal_host`   | [Terminal](./reference/module/terminal.md), [ADR](./decisions/2026-12-06-terminal-hostkey-pinning.md) |
+| 2026-12-06 | SEC-04: `adv_limit_req_unit`-Enum in AI-Tools, Servervalidierung für API/GitOps/Revisionen und `luaString` im Anubis-Template | [ADR](./decisions/2026-12-06-ai-rate-limit-contract.md), [AI-Agent](./reference/module/ai-agent.md) |
 | 2026-12-06 | Security-Hotfix A+B: Maintenance-Injection, Pool-/DNS-/Rebinding-Grenze, Multipart-Limits                            | [Sicherheit](./security/overview.md), `SECURITY-HOTFIX.md`            |
 | 2026-11-23 | P2-Analytics: Stunden-Rollup, Retention-Gate und Langzeit-Query-Switch                                               | [Analytics](./reference/module/analytics.md), [Aufgaben](./tasks.md)  |
 | 2026-11-23 | T-030: Cosign/SBOM/Provenienz, AES-Rotation, OIDC-Step-up, verschlüsselte 2FA-/OIDC-Secrets, DB-gestütztes KI-Budget | [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md)          |

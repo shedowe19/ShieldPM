@@ -75,6 +75,20 @@ describe("host input validation", () => {
 		expect(() => validateLocationPath("/$http_authorization")).toThrow(/location path/);
 	});
 
+	it("accepts only the persisted request-rate units used by the Lua template", async () => {
+		for (const unit of ["s", "m", null]) {
+			await expect(validateProxyHostFields(access(false), { adv_limit_req_unit: unit })).resolves.toBeUndefined();
+		}
+		for (const payload of ['"; os.execute("id"); --', "", "seconds", "S", 1]) {
+			await expect(validateProxyHostFields(access(false), { adv_limit_req_unit: payload })).rejects.toThrow(
+				/adv_limit_req_unit/,
+			);
+		}
+		await expect(
+			validateProxyHostFields(access(false), { adv_limit_req_unit: '"; os.execute("id"); --' }),
+		).rejects.toMatchObject({ name: "ValidationError", status: 400 });
+	});
+
 	it("reserves advanced configuration and path forwarding for administrators", async () => {
 		await expect(validateAdvancedConfig(access(false), "alias /data;")).rejects.toThrow(/administrator/);
 		await expect(validateAdvancedConfig(access(true), "alias /data;")).resolves.toBe("alias /data;");
