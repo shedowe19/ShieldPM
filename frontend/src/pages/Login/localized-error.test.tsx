@@ -55,7 +55,7 @@ describe("localized login errors", () => {
 	it("renders the German message for a localized backend error", async () => {
 		render(<Login />);
 
-		fireEvent.change(screen.getByRole("textbox", { name: "Email Addresse" }), {
+		fireEvent.change(screen.getByRole("textbox", { name: "E-Mail-Adresse" }), {
 			target: { value: "admin@example.test" },
 		});
 		fireEvent.change(document.getElementById("password") as HTMLInputElement, {
