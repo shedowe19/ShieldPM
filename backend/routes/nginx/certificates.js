@@ -50,6 +50,7 @@ const authorizeCertificate = (permission) => async (req, res, next) => {
 		next(error);
 	}
 };
+
 // Rate limiter for certificate downloads: max 10 downloads per 15 minutes per IP
 const downloadLimiter = rateLimit({
 	windowMs: 15 * 60 * 1000, // 15 minutes

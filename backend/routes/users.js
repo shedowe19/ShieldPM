@@ -35,7 +35,7 @@ const loginAsRateLimiter = rateLimit({
 	legacyHeaders: false, // Disable the X-RateLimit-* headers
 });
 
-export const avatarUpload = fileUpload({
+const avatarUpload = fileUpload({
 	limits: AVATAR_UPLOAD_LIMITS,
 	abortOnLimit: true,
 	useTempFiles: false,
