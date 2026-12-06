@@ -111,6 +111,7 @@ fehlgeschlagenen Chunk-Import und die weiterhin verfügbare Anwendung ab.
 - `@google/generative-ai` — Gemini-SDK
 - HTTP-Client für Ollama und OpenAI-kompatible APIs
 - `internal/setting.js` — speichert Provider-Konfiguration (Provider, Model, API-Key, Base-URL)
+- `internal/ai.js` — `GET /api/ai/config` liefert im Feld `api_key` nur die Maske `********` und `api_key_configured`; der entschlüsselte Schlüssel bleibt serverseitig für Provider-Aufrufe. `setConfig` gibt die maskierte Projektion zurück, und ein Modell-Refresh mit der Maske löst den gespeicherten Schlüssel intern auf.
 - `internal/chat.js`, `lib/access.js` und `lib/config.js` — kurzlebiges Zugriffsobjekt für berechtigte Telegram-Nachrichten
 - `internal/audit-log.js` — Protokollierung durch einzelne Fachservices, sofern die jeweilige Aktion einen Audit-Eintrag schreibt. Die Audit-Tabelle hat keine eigene KI-Kennzeichnung; `access.is_ai` wird dort derzeit nicht gespeichert.
 - Aufgerufen von `routes/ai.js` und `internal/chat.js` (ChatOps)

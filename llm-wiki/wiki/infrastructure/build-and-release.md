@@ -21,10 +21,19 @@ Drei Stages (`Dockerfile`):
    anschließend `anubis` und `oauth2-proxy` als gepinnte Binaries, installiert
    danach die Produktionsabhängigkeiten aus `package.json`/`yarn.lock` und kopiert
    erst zuletzt den Backend-Quellcode. Sourcemaps werden entfernt und native
-   Module gestrippt.
+   Module gestrippt. Version und SHA-256 je Architektur stehen zentral in
+   `rootfs/usr/local/bin/third-party-binaries.sh`; eine unbekannte Architektur
+   oder ein fehlender Pin bricht den Build ab. Der native Installer nutzt
+   dieselbe Datei.
 3. **final** — Basis `ghcr.io/shedowe19/shieldpm-nginx:master`, Node 26,
    Laufzeitpakete (GeoIP, WireGuard, DB-Clients), `rootfs/` als Overlay,
    Entrypoint `tini -g -- entrypoint.sh`, Healthcheck `healthcheck.sh`.
+
+Das Caddy-Sidecar in `caddy/Dockerfile` bezieht `caddy:2.11.4` über den
+Multiarch-Manifest-Digest, nicht über einen beweglichen Tag. `compose.yaml` und
+`compose.easy.yaml` folgen auf dem `develop`-Branch bewusst `:develop`; für
+Release-Deployments setzt man `SHIELDPM_IMAGE_TAG=v<version>` (das Demo-Compose
+nutzt standardmäßig `:latest`, versteht aber denselben Override).
 
 Wichtig: Die Basis und damit Nginx-Version, Module und Root-`nginx.conf` kommen
 aus dem separaten Repository `shieldpm-nginx` (`GEMINI.md:99-108`).
@@ -64,6 +73,10 @@ Qualitäts-Gates im selben Workflow:
   `build-mode: none`; der Autobuild-Schritt ist nicht mehr nötig.
 - **Hadolint:** Version 2.15.1 mit SHA-256-Prüfsumme; `node_modules`,
   `coverage`, `dist` und `.git` werden nicht nach Dockerfiles durchsucht.
+- **Dependency-Audit:** `scripts/ci/audit-dependencies.mjs` blockiert
+  High/Critical und lässt Moderate/Low sichtbar; ein fehlender Audit-Report
+  schlägt fail-closed fehl. `yarn audit --level high` allein reicht in Yarn 1
+  nicht, weil der Exitcode auch niedrigere Severities enthält.
 - **Coverage:** globale und per-Verzeichnis-Schwellen; Details unter
   [Tests](../testing/overview.md).
 
@@ -101,6 +114,12 @@ Cache-Test der Backend-Stage genügt ein öffentlicher Dummy-Wert, weil die Stag
   `shieldpm-nginx`; im Dockerfile allein passiert nichts.
 - **Bundle-Budget:** Das Frontend hat ein komprimiertes Budget
   (`frontend/performance-budget.json`); neue große Abhängigkeiten brechen es.
+  Baseline 2026-12-06: größter Chunk 119.897 Byte, gesamt 1.209.131 Byte, CSS
+  16.837 Byte; Limits 126.000/1.250.000/17.500 Byte mit 3–5 % Reserve.
+- **Artefakt-Pins:** Anubis/OAuth2-Version und -Digest nur gemeinsam in
+  `rootfs/usr/local/bin/third-party-binaries.sh` ändern. Ein beweglicher
+  Compose-Tag ist für Release-Deployments ungeeignet; dort
+  `SHIELDPM_IMAGE_TAG` setzen.
 - **Pfadfilter:** `docker.yml` filtert nur auf existierende Pfade; die früheren
   Einträge `global/certbot-dns-plugins.json` und `nginx-quic/**` wurden entfernt.
   Das Prüfwerkzeug kontrolliert das.

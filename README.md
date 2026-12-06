@@ -11,7 +11,7 @@ A modern, security-focused reverse proxy manager built on top of Nginx — with 
 > [!CAUTION]
 > **Migration from NPMplus required.**
 >
-> - Update your `compose.yaml` to use `ghcr.io/shedowe19/shieldpm:develop`
+> - Update your `compose.yaml` to use `ghcr.io/shedowe19/shieldpm:develop` (release installs set `SHIELDPM_IMAGE_TAG` to the exact version)
 > - Data now lives at `/data/shieldpm` (auto-migrated from `/data/npmplus` on first start)
 > - Switched from Alpine to **Debian Trixie** — use Debian package names (e.g. `php8.2-curl` instead of `php82-curl`)
 > - Downgrading is not possible — **back up your data before upgrading**

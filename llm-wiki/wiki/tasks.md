@@ -84,6 +84,17 @@
 
 ## Done
 
+- [x] **T-045 Supply-Chain-Härtung und Secret-Hygiene (SEC-08/09/10, P-11/P-12).**
+      Done 2026-12-06. Beleg: Branch `fix/security-supplychain` auf
+      `fix/ci-hardening` @ `b0021439`; `minimatch` 11.0.10 und
+      `happy-dom/ws` 8.23.1 gepinnt, `get-uri` nutzt `basic-ftp` 6.2.6,
+      High/Critical-Audit blockierend, Caddy 2.11.4 per Digest,
+      Anubis/OAuth2 mit SHA-256 je Architektur, Compose-Tag-Override,
+      AI-Key maskiert, Git-URLs redigiert/validiert, Routen ohne
+      `AnimatePresence mode="wait"`, Budget 126.000/1.250.000/17.500 Byte.
+      Tests: Backend 337/3.161, Frontend 230/1.098, Typecheck, Build,
+      Bundle-Budget, Python 191 Tests, Biome, Shellcheck, Dockerlint,
+      Wiki. Nicht gepusht/gemergt.
 - [x] **T-044 CI-/Qualitäts-Härtung (QUAL-04/05, CI-01..03, TEST-01).** Done
       2026-12-06. Beleg: Branch `fix/ci-hardening` auf `fix/i18n-ux-docs`
       @ `947e5f83`; `i18next`/`react-i18next`/`jwt-decode` und der

@@ -40,7 +40,8 @@ frontend/src/
   direkt per `fetch`.
 - **Formulare:** Mischung aus Formik und React Hook Form + Zod; neue Formulare
   sollen React Hook Form + Zod nutzen (`.cursorrules:175`).
-- **Animation:** `framer-motion`, Seitenübergänge über `AnimatePresence`.
+- **Animation:** `framer-motion`; `AnimatedPage` blendet die neue Route sofort
+  ein. Es gibt keine `AnimatePresence mode="wait"`-Exit-Blockade mehr.
   `AnimatedPage` und die Dashboard-Karten respektieren `useReducedMotion`; eine
   globale `prefers-reduced-motion`-Regel beendet zusätzlich CSS-Puls und
   Übergänge.
@@ -83,7 +84,12 @@ frontend/src/
   (inkl. Tabs/Toast, Light/Dark/Mobile). Lokal:
   `yarn test:e2e:a11y`.
 - Build-Prüfung: `yarn build` führt `tsc` und `vite build` aus
-  (`frontend/package.json:21`).
+  (`frontend/package.json:21`). `frontend/performance-budget.json` begrenzt den
+  größten JS-Chunk (126.000 B), alle JS-Chunks (1.250.000 B) und CSS
+  (17.500 B); Baseline 2026-12-06: 119.897/1.209.131/16.837 B.
+- `Router.navigation.test.tsx` prüft, dass die nächste Route ohne Timer und
+  ohne Exit-Animation gemountet wird; `framer-motion-features.test.ts` hält
+  `AnimatePresence` aus der Anwendungshülle.
 
 ## Risiken und Stolperfallen
 

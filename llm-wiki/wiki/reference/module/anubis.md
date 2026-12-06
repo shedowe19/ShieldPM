@@ -21,6 +21,7 @@ Anubis agiert als Gatekeeper vor bestimmten Proxy-Routen und fordert von Clients
 - Bei erfolgreicher Lösung leitet Anubis die Anfrage an das Nginx-Backend weiter ("Sandwich"-Architektur).
 - Die Frontend- und Upstream-Unix-Sockets liegen unter `/run/shieldpm/anubis.sock` bzw. `/run/shieldpm/anubis-upstream.sock` (`launch.sh`, `proxy_host.conf`). Der Start setzt sowohl `ANUBIS_ENABLED=true` (Standard bei vorhandenem Binary) als auch ein ausführbares Anubis-Binary voraus.
 - `internal/anubis.js` übernimmt Regeln aktivierter, nicht gelöschter Hosts mit `anubis_enabled=1` und bindet sie über `X-ShieldPM-Host` an ihre Domains. Ohne Regeln erzeugt es lediglich den eng passenden `shieldpm-placeholder` für `AnubisPlaceholderBot`; ein automatisch angelegtes Crawler-Blockierprofil existiert nicht.
+- Version 1.27.0 und die SHA-256-Digests für `amd64`/`arm64` stehen zentral in `rootfs/usr/local/bin/third-party-binaries.sh`; Dockerfile und nativer Installer prüfen sie vor dem Entpacken. Upstream veröffentlicht `.asc`-Signaturen, aber keinen dokumentierten öffentlichen Schlüssel; der SHA-256-Pin ist daher verbindlich.
 - Die Policy-Datei `/data/anubis/policy.yaml` wird nach einer zweisekündigen Entprellung neu geschrieben und der Prozess per `SIGHUP` benachrichtigt. Manuelle Änderungen sind dadurch nicht dauerhaft.
 
 ## Abhängigkeiten

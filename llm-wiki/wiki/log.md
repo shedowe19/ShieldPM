@@ -2,6 +2,61 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] security/performance | Paket 10: SEC-08/09/10, P-11/P-12
+
+- Command: Umsetzungsauftrag Paket 10, Branch `fix/security-supplychain` auf
+  `fix/ci-hardening` @ `b0021439`; Worktree `repo-sec10`.
+- Type: security
+- Areas affected: Backend- und Frontend-Abhängigkeiten, Dependency-Audit im
+  Quality-Workflow, Docker-/Caddy-Basis und native Binaries, Compose-Tags,
+  AI-Settings-API, Git-Deploy-Status/Audit, Router-Animation, Bundle-Budget,
+  internes Wiki.
+- Files changed: `backend/package.json`, `backend/yarn.lock`,
+  `frontend/package.json`, `frontend/yarn.lock`, `backend/internal/ai.js`,
+  `backend/internal/git-deploy.js`, `backend/lib/host-input.js`,
+  `backend/test/internal/{ai-config-read-errors,git-deploy-sync}.spec.js`,
+  `backend/test/lib/host-input.spec.js`,
+  `backend/test/ci/{lint-and-format-workflow,npm-package-constraints,update-shieldpm-node-runtime}.spec.js`,
+  `frontend/src/{Router.tsx,Router.navigation.test.tsx}`,
+  `frontend/src/components/AnimatedPage.tsx`, `frontend/src/pages/Settings/Ai.tsx`
+  - Test, `frontend/src/api/backend/models.ts`, `frontend/tailwind.config.js`,
+    `frontend/performance-budget.json`,
+    `frontend/scripts/ci/check-bundle-budget.cjs`,
+    `frontend/src/framer-motion-features.test.ts`, `Dockerfile`,
+    `caddy/Dockerfile`, `rootfs/usr/local/bin/third-party-binaries.sh`,
+    `scripts/install.sh`, `scripts/ci/audit-dependencies.mjs`,
+    `scripts/tests/test_{audit_gate,third_party_binaries}.py`,
+    `.github/workflows/lint-and-format.yml`, `compose.yaml`,
+    `compose.easy.yaml`, `docker-compose.demo.yaml`, Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [Entscheidungen](./decisions/README.md), [Sicherheit](./security/overview.md),
+  [Frontend](./frontend/overview.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Deployment (Tiefe)](./reference/entwicklung/deployment.md),
+  [AI-Agent (Tiefe)](./reference/module/ai-agent.md),
+  [Git-Deploy (Tiefe)](./reference/module/git-deploy.md),
+  [Frontend-Internas](./reference/ui/frontend-internas.md).
+- New wiki pages: [ADR Supply-Chain und Secret-Hygiene](./decisions/2026-12-06-supply-chain-secret-hygiene.md).
+- New TODOs: keine; T-045 dokumentiert das Paket. T-021 bleibt für die
+  verbleibenden Tag-/Caddy-fmt-/Shell-EOL-Punkte offen, die Supply-Chain-Anteile
+  sind mit T-045 belegt.
+- New bugs: keine über die Audit-Befunde SEC-08/09/10 und P-11/P-12 hinaus.
+- New decisions: High/Critical blockiert, Moderate/Low bleibt sichtbar;
+  Artefakte werden zentral per Version+SHA-256 gepinnt; AI-Keys und Git-PATs
+  verlassen die API nicht mehr; Navigation mountet ohne Exit-Wartezeit; das
+  Budget wird anhand einer Neuvermessung angepasst.
+- Open questions: Anubis veröffentlicht nur `.asc`-Signaturen ohne
+  dokumentierten öffentlichen Schlüssel; der SHA-256-Pin ist verbindlich, eine
+  zusätzliche Signaturprüfung bleibt offen.
+- Next steps: Review des Branches; kein Push/Merge in diesem Paket.
+- Verification: Backend 337 Dateien/3.161 Tests, Frontend 230/1.098, Typecheck,
+  Build, Bundle-Budget 119.897/1.209.131/16.837 B, Biome beide Bäume,
+  Shellcheck, Dockerlint, Python 191 Tests, Wiki PASS. Lockfiles mit
+  `yarn install --ignore-scripts` in temporären Kopien erzeugt; Audit dort
+  0 Advisories.
+
 ## [2026-12-06] ci/quality | Paket 9: QUAL-04/05, CI-01..03, TEST-01
 
 - Command: Umsetzungsauftrag Paket 9, Branch `fix/ci-hardening` auf

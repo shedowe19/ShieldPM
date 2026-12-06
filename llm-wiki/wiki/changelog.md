@@ -5,6 +5,23 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Supply-Chain-Härtung und Secret-Hygiene (lokal, nicht gepusht): `minimatch`
+  11.0.10 und `happy-dom/ws` 8.23.1 schließen die offenen High-Advisories;
+  `get-uri` nutzt wieder `basic-ftp` 6.2.6. Der Quality-Job blockiert
+  High/Critical über einen NDJSON-Parser, während Moderate/Low sichtbar
+  bleiben. Caddy 2.11.4 ist per Multiarch-Digest gepinnt; Anubis 1.27.0 und
+  OAuth2-Proxy 7.15.3 tragen SHA-256-Pins je Architektur in einer gemeinsamen
+  Quelle für Dockerfile und nativen Installer. Compose-Deployments können den
+  Image-Tag per `SHIELDPM_IMAGE_TAG` setzen. `GET /api/ai/config` liefert nur
+  nur die Maske `********` im Feld `api_key` plus `api_key_configured`; Git-Status und Audit
+  redigieren eingebettete PATs, neue URLs mit Credentials werden abgewiesen.
+  Routen mounten ohne 300-ms-Exit-Blockade. Das Budget wurde neu gemessen
+  (119.897/1.209.131/16.837 B) und auf 126.000/1.250.000/17.500 B gesetzt.
+  Tests: Backend 337/3.161, Frontend 230/1.098, Typecheck, Build, Budget,
+  Python 191, Biome, Shellcheck, Dockerlint und Wiki grün.
+  ([ADR](./decisions/2026-12-06-supply-chain-secret-hygiene.md),
+  [Log](./log.md))
+
 - CI-/Qualitäts-Härtung (lokal, nicht gepusht): `i18next`, `react-i18next`,
   `jwt-decode` und der `path`-Polyfill sind entfernt, die Lockfiles folgen.
   Biome prüft beide vollständigen Bäume ohne Warnungen; CodeQL deckt jetzt

@@ -66,6 +66,27 @@ Anwendungslogik.
 - **Backup-Dateien:** Instanzbackups sind verschlüsselt; der Schlüssel gehört
   nicht ins gleiche Backup-Ziel.
 
+## Supply Chain und Secret-Ausgaben (Paket 10, lokal, nicht gepusht)
+
+- **Abhängigkeiten:** `minimatch` ist auf `11.0.10` gepinnt, `happy-dom/ws` auf
+  `8.23.1`; die veraltete `basic-ftp`-Resolution entfällt, sodass `get-uri` die
+  direkte `6.2.6` erhält. Der Quality-Job blockiert High/Critical über
+  `scripts/ci/audit-dependencies.mjs`; Moderate/Low bleiben sichtbar.
+- **Downloads:** Anubis 1.27.0 und OAuth2-Proxy 7.15.3 tragen SHA-256-Pins je
+  Architektur in `rootfs/usr/local/bin/third-party-binaries.sh`. Dockerfile und
+  `scripts/install.sh` prüfen vor dem Entpacken; unbekannte Architektur bricht
+  ab. Caddy 2.11.4 ist per Multiarch-Digest gepinnt. Upstream veröffentlicht für
+  OAuth2 Prüfsummendateien; Anubis liefert `.asc`-Signaturen ohne dokumentierten
+  öffentlichen Schlüssel, daher ist der lokal geprüfte SHA-256 der verbindliche
+  Pin.
+- **AI-Key:** `GET /api/ai/config` liefert im Feld `api_key` nur die Maske `********` und
+  `api_key_configured`; der entschlüsselte Provider-Key bleibt serverseitig.
+  `AI-Config`-Tests prüfen, dass der gespeicherte Wert weder in der Antwort noch
+  in einer Fehlermeldung erscheint.
+- **Git-URLs:** `git-status` und Audit-Metadaten redigieren Userinfo und
+  Query-Token über `redactRepositoryUrl`; neue URLs mit eingebetteten
+  Credentials werden abgewiesen und auf `git_credentials` verwiesen.
+
 ## Hotfix 2026-12 (lokal, nicht gepusht)
 
 Der Security-Hotfix liegt auf zwei von `develop` abzweigenden Branches. Branch A schließt

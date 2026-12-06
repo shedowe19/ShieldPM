@@ -20,6 +20,7 @@ Das `Dockerfile` verwendet drei Stages:
 
 - **Basis**: dieselbe Debian-Trixie-NodeSource-APT-Runtime mit Node.js 26
 - **Aktion**: installiert Node-Dependencies aus dem eingefrorenen Lockfile und lädt Anubis + OAuth2-Proxy herunter
+- **Artefakt-Pins**: `rootfs/usr/local/bin/third-party-binaries.sh` führt Version und SHA-256 je Architektur (`amd64`, `arm64`). Dockerfile und nativer Installer beziehen beides aus dieser Quelle und brechen bei fehlender Prüfsumme oder unbekannter Architektur ab. Caddy 2.11.4 wird in `caddy/Dockerfile` über seinen Multiarch-Manifest-Digest `sha256:0c9945…` bezogen.
 - **Abhängigkeiten**: Es werden ausschließlich Produktionsabhängigkeiten des Backends installiert; Vitest, Biome und TypeScript gelangen nicht mehr aus dieser Stage in das Laufzeitimage.
 - **Optimierungen**: Entfernt Source-Maps, strippt native Module
 - **Ausgabe**: `/app` (Backend-Anwendung)
@@ -93,6 +94,8 @@ Der automatische NPM-Updateworkflow prüft Aktualisierungen mit `bash scripts/ci
 
 Dockerlint ruft `bash scripts/ci/dockerlint.sh` auf. Der Workflow installiert Hadolint 2.15.1 über die feste Release-URL und verifiziert die SHA-256-Prüfsumme. Das Skript übernimmt die bisherigen vier ignorierten Hadolint-Regeln, sammelt stdout und stderr und behandelt den tatsächlichen Pipeline-Exitcode als Fehler. Auch ein abgestürzter Linter ohne DL-/SC-Regeltext schlägt dadurch fehl. Weitere Dockerfiles werden nach einem Fehler weiterhin geprüft; Dateinamen werden NUL-getrennt verarbeitet. `.git`, `node_modules`, `coverage` und `dist` werden nicht durchsucht, damit installierte Fremdpakete den lokalen Lauf nicht falsch rot machen. Fehlende Dockerfiles, Discovery- und Logfehler sind fatal. Die zehn lokalen Regressionen verwenden einen kontrollierten Linter; echter Hadolint und Shellcheck laufen in CI.
 
+Der Dependency-Audit läuft über `scripts/ci/audit-dependencies.mjs` und parst Yarns NDJSON-Ausgabe. High und Critical blockieren den Quality-Job; Moderate und Low werden weiterhin im Log ausgewiesen. Ein fehlender `auditSummary` oder ungültiges JSON lässt den Schritt fehlschlagen, damit ein Registry-/Netzwerkfehler nicht als grüner Lauf erscheint. Der Wrapper ist nötig, weil `yarn audit --level high` in Yarn 1 trotzdem einen Bitmask-Exitcode für niedrigere Severities liefert.
+
 ## Frontend Build (standalone)
 
 ```bash
@@ -132,6 +135,13 @@ erweiterte Build mit 1.275.682 Byte gemessen: 29.439 Byte beziehungsweise rund 2
 JavaScript-Assets. Das Gesamtbudget wurde deshalb von 1.255.000 auf 1.285.000 Byte angepasst. Die Grenzwerte für
 den größten JavaScript-Chunk und die Stylesheets blieben unverändert; die gemessenen 284.537 beziehungsweise
 16.310 Byte liegen weiterhin innerhalb dieser Grenzen.
+
+Mit Paket 10 wurde die Baseline am 2026-12-06 neu gemessen: größter JavaScript-Chunk 119.897 Byte
+(`AnalyticsChartContent`), alle JavaScript-Chunks 1.209.131 Byte, Stylesheets 16.837 Byte. Das bisherige
+Largest-Chunk-Limit von 299.000 Byte konnte nie greifen; es sinkt auf 126.000 Byte. Das Gesamt-JS-Limit sinkt von
+1.290.000 auf 1.250.000 Byte. Das CSS-Limit steigt von 17.000 auf 17.500 Byte, weil die 16.837 Byte nach Ausschluss
+der Testquellen aus dem Tailwind-Content gemessen sind und keine ungenutzten Produktions-Utilities mehr enthalten.
+Das Skript nennt den größten Chunk beim Lauf, damit die Baseline nachvollziehbar bleibt.
 
 Das Dependency-Update in PR #150 wurde gegen den abschließenden `develop`-Stand von PR #149 gemessen:
 1.284.756 Byte vor und 1.285.712 Byte nach dem Update, also 956 Byte beziehungsweise rund 0,074 % zusätzliche

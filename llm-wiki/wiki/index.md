@@ -79,6 +79,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 
 - [Entscheidungen](./decisions/README.md) — ADR-Index
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
+- [2026-12-06 Supply-Chain-Pinning und Secret-Hygiene](./decisions/2026-12-06-supply-chain-secret-hygiene.md) — Audit blockierend, Artefakt-Digests, maskierte AI-Keys, redigierte Git-URLs, Navigation ohne Exit-Blockade, Budget-Evidenz
 - [2026-12-06 CI- und Qualitäts-Gates](./decisions/2026-12-06-ci-quality-hardening.md) — Versionsquelle, Biome-Vollgate, CodeQL-Sprachen, Hadolint-Pin, Coverage-Schwellen
 - [2026-12-06 i18n-Fehler, Locale-Fallback und Dashboard-Zustände](./decisions/2026-12-06-i18n-fallback-dashboard-states.md) — `ApiError`, Kern-Locales, deklarierter Fallback, Loading/Error/Empty
 - [2026-12-06 WCAG-2.2-AA-Release-Gate](./decisions/2026-12-06-wcag-a11y-release-gate.md) — Kontrast-Tokens, Dokument-Axe-Gate, Formfehler, Reduced Motion

@@ -38,6 +38,8 @@ Aktuell **nicht implementiert** — die Aktualisierung läuft ausschließlich pe
 ## Sicherheit
 
 - HTTPS-Zugangstokens werden verschlüsselt gespeichert (`lib/encryption.js`); die Git-Implementierung unterstützt keine native SSH-Authentifizierung.
+- `git_repo_url` ist ein Locator, kein Credential-Speicher. `validateGitRepositoryUrl` weist Userinfo (`user:token@`) und Query-Token (`access_token`, `private_token`, `token`, `password`, `auth`) ab; Tokens gehören in `git_credentials`.
+- `getStatus` und `auditSync` rufen `redactRepositoryUrl` auf. Bestands-URLs mit eingebettetem PAT werden dadurch in API-Antworten und Audit-Metadaten ohne Zugangsdaten ausgegeben; der interne Clone verwendet weiterhin die gespeicherte URL.
 - Geheime Werte werden **nicht** im Wiki/Audit-Log dokumentiert.
 
 ## Abhängigkeiten
