@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ query: vi.fn() }));
+const state = vi.hoisted(() => ({ query: vi.fn(), auditLog: vi.fn() }));
 vi.mock("../../db.js", () => ({ default: () => ({}) }));
 vi.mock("../../lib/config.js", () => ({ isSqlite: () => true, getEncryptionKey: () => "01".repeat(32) }));
 vi.mock("../../models/proxy_host.js", () => ({ default: { query: state.query } }));
-vi.mock("../../internal/audit-log.js", () => ({ default: {} }));
+vi.mock("../../internal/audit-log.js", () => ({ default: { add: state.auditLog } }));
 vi.mock("../../internal/certificate.js", () => ({ default: {} }));
 vi.mock("../../internal/git-deploy.js", () => ({ default: {} }));
 vi.mock("../../internal/gitops.js", () => ({ default: {} }));
@@ -32,6 +32,7 @@ const buildRow = () => ({
 	git_credentials: "git-secret",
 	terminal_password: "terminal-secret",
 	terminal_private_key: "key-secret",
+	terminal_host_key: `sha256:${"ab".repeat(32)}`,
 	certificate: {
 		id: 42,
 		nice_name: "example.test",
@@ -58,6 +59,7 @@ describe("proxy-host get response redaction", () => {
 		expect(result).toMatchObject({
 			id: 1,
 			forward_host: "(managed)",
+			terminal_host_key: `sha256:${"ab".repeat(32)}`,
 			certificate: { id: 42, nice_name: "example.test", meta: {} },
 		});
 		expect(result).not.toHaveProperty("is_deleted");
@@ -86,5 +88,42 @@ describe("proxy-host get response redaction", () => {
 		});
 		state.query.mockReturnValueOnce(queryFor(undefined));
 		await expect(service.get(access, { id: 99 })).rejects.toMatchObject({ name: "ItemNotFoundError", status: 404 });
+	});
+
+	it("clears a pinned terminal host key only for an authorized terminal host and audits it", async () => {
+		const row = { ...buildRow(), forward_scheme: "terminal", terminal_host_key: `sha256:${"ab".repeat(32)}` };
+		const patch = vi.fn().mockResolvedValue(1);
+		state.query.mockReturnValueOnce(queryFor(row));
+		state.query.mockReturnValueOnce({ findById: () => ({ patch }) });
+
+		await expect(service.resetTerminalHostKey(access, { id: 1 })).resolves.toEqual({
+			id: 1,
+			terminal_host_key: null,
+		});
+		expect(patch).toHaveBeenCalledWith({ terminal_host_key: null });
+		expect(state.auditLog).toHaveBeenCalledWith(
+			access,
+			expect.objectContaining({
+				action: "terminal.host_key_reset",
+				object_type: "proxy-host",
+				object_id: 1,
+				outcome: "success",
+			}),
+		);
+	});
+
+	it("rejects a host-key reset for non-terminal hosts and without update permission", async () => {
+		state.query.mockReturnValueOnce(queryFor({ ...buildRow(), forward_scheme: "http" }));
+		await expect(service.resetTerminalHostKey(access, { id: 1 })).rejects.toThrow(/terminal/);
+		expect(state.auditLog).not.toHaveBeenCalled();
+
+		const denied = {
+			can: vi.fn(async (permission) => {
+				if (permission === "proxy_hosts:update") throw new Error("permission denied");
+				return { permission_visibility: "all" };
+			}),
+			token: { getUserId: () => 7 },
+		};
+		await expect(service.resetTerminalHostKey(denied, { id: 1 })).rejects.toThrow(/permission denied/);
 	});
 });

@@ -81,6 +81,13 @@
 
 ## Done
 
+- [x] **T-036 Terminal-SSH-Host-Key-Pinning (SEC-05).** Done 2026-12-06. Beleg:
+      Branch `fix/security-terminal-hostkey` (gestapelt auf
+      `fix/security-hotfix-integration`); TOFU-Pin in
+      `proxy_host.terminal_host_key`, `hostHash`/`hostVerifier`, Mismatch-Audit
+      und Reset-Endpunkt. Tests: `terminal-hostkey.spec.js`,
+      `terminal-host-key.spec.js`, `host-input.spec.js`, `proxy-host.spec.js`,
+      Migrationstest. Nicht gepusht/gemergt.
 - [x] **T-034 Branch-Protection, Secret Scanning und Rechtstemplates.** Done 2026-11-23. Beleg: Ruleset `Protect develop` (1 Review, Quality/Frontend-Smoke/MariaDB-Pflicht, Admin-Bypass), Tag-Ruleset `v*`, Secret Scanning samt Push Protection, Dependabot Security Updates; AVV-/SCC-TIA-/Retention-/DSAR-/Unterauftragnehmer-Vorlagen unter `docs/legal/`.
 - [x] **T-032 P2-Analytics-Rollup umgesetzt.** Done 2026-11-23. Beleg:
       `analytics_hourly` und `analytics_rollup_state` mit Migration für SQLite,

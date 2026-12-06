@@ -563,6 +563,15 @@
 			"description": "Encrypted Private Key",
 			"example": "encrypted..."
 		},
+		"terminal_host_key": {
+			"type": [
+				"string",
+				"null"
+			],
+			"readOnly": true,
+			"description": "Pinned SHA-256 SSH host key fingerprint (sha256:<hex>). Set by terminal connections; clear it through the terminal host-key reset endpoint.",
+			"example": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+		},
 		"turbo_loader": {
 			"type": "boolean",
 			"description": "Enable Browser Turbo-Loader (Multi-Part Injection) for large file downloads",

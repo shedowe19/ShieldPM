@@ -2,6 +2,7 @@ import { StringDecoder } from "node:string_decoder";
 import { Client } from "ssh2";
 import { WebSocketServer } from "ws";
 import { decrypt } from "../lib/encryption.js";
+import { resolveUpstreamHost } from "../lib/host-input.js";
 import { AUDIT_ACTION } from "../lib/security-events.js";
 import {
 	consumeTerminalSessionToken,
@@ -10,6 +11,7 @@ import {
 	isValidTerminalAccessToken,
 	TERMINAL_SESSION_TTL_MS,
 } from "../lib/terminal-access.js";
+import { hostKeyMatches, normalizeHostKeyFingerprint } from "../lib/terminal-host-key.js";
 import { debug, internal as logger } from "../logger.js";
 import ProxyHost from "../models/proxy_host.js";
 
@@ -106,11 +108,23 @@ const rejectUpgrade = (socket, status = 403) => {
 const findTerminalHost = (hostId) =>
 	ProxyHost.query()
 		.findById(hostId)
-		.where("forward_scheme", "terminal")
-		.where("is_deleted", 0)
-		.where("enabled", 1)
-		.withGraphJoined("host_domains")
+		.where("proxy_host.forward_scheme", "terminal")
+		.where("proxy_host.is_deleted", 0)
+		.where("proxy_host.enabled", 1)
+		.withGraphJoined("[host_domains, owner]")
 		.throwIfNotFound();
+
+const ownerIsAdmin = (host) => Array.isArray(host?.owner?.roles) && host.owner.roles.includes("admin");
+
+const hostKeyErrorMessage = (failure) => {
+	if (failure === "mismatch") {
+		return "SSH host key mismatch: the server presented a different key than the pinned SHA-256 fingerprint. The connection was blocked. If the SSH server key was rotated intentionally, an authorized user must reset the pin via POST /api/nginx/proxy-hosts/{id}/terminal/host-key/reset and reconnect.";
+	}
+	if (failure === "store_failed") {
+		return "SSH host key could not be pinned persistently. The connection was refused.";
+	}
+	return "SSH host key verification failed. The connection was refused.";
+};
 
 const internalTerminal = {
 	wss: null,
@@ -288,7 +302,8 @@ const internalTerminal = {
 		let host;
 		try {
 			host = await findTerminalHost(hostId);
-		} catch (_err) {
+		} catch (error) {
+			debug(logger, `Terminal host lookup failed: ${error.message}`);
 			auditTerminal(AUDIT_ACTION.TERMINAL_DENIED, request, hostId, "denied", { reason: "host_unavailable" });
 			ws.close(1008, "Terminal host not found");
 			return;
@@ -305,6 +320,86 @@ const internalTerminal = {
 			return;
 		}
 		if (disconnected) return;
+
+		// Existing hosts are revalidated at connection time as well: a target that
+		// was stored before the policy existed must not open an SSH session.
+		let terminalTarget;
+		try {
+			terminalTarget = await resolveUpstreamHost(host.terminal_host, {
+				allowPrivate: ownerIsAdmin(host),
+				label: "terminal_host",
+			});
+		} catch (_err) {
+			await auditTerminal(AUDIT_ACTION.TERMINAL_DENIED, request, hostId, "denied", { reason: "terminal_target" });
+			ws.send(JSON.stringify({ type: "error", message: "Terminal target is not permitted" }));
+			ws.close(1008, "Terminal target not permitted");
+			return;
+		}
+		if (disconnected) return;
+
+		// Delegated users connect to the validated address rather than resolving the
+		// hostname a second time, so a DNS change after validation cannot redirect SSH.
+		const connectHost = ownerIsAdmin(host)
+			? terminalTarget.host
+			: terminalTarget.addresses?.[0] || terminalTarget.host;
+
+		let pinnedHostKey = normalizeHostKeyFingerprint(host.terminal_host_key);
+		let hostKeyFailure = null;
+		const verifyHostKey = (presentedKey, callback) => {
+			const presented = normalizeHostKeyFingerprint(presentedKey);
+			const reject = async (failure, meta = {}) => {
+				hostKeyFailure = failure;
+				await auditTerminal(
+					failure === "mismatch" ? AUDIT_ACTION.TERMINAL_HOST_KEY_MISMATCH : AUDIT_ACTION.TERMINAL_DENIED,
+					request,
+					hostId,
+					"denied",
+					{
+						reason: failure === "mismatch" ? "host_key_mismatch" : "host_key_verification",
+						pinned: pinnedHostKey,
+						presented,
+						...meta,
+					},
+				);
+				callback(false);
+			};
+
+			if (!presented) {
+				reject("invalid");
+				return;
+			}
+			if (pinnedHostKey) {
+				if (hostKeyMatches(pinnedHostKey, presented)) callback(true);
+				else reject("mismatch");
+				return;
+			}
+
+			// TOFU: accept only after the fingerprint is durably stored. A conditional
+			// update makes concurrent first connections agree on one key.
+			ProxyHost.query()
+				.where({ id: host.id })
+				.whereNull("terminal_host_key")
+				.patch({ terminal_host_key: presented })
+				.then(async (updated) => {
+					if (updated) {
+						pinnedHostKey = presented;
+						await auditTerminal(AUDIT_ACTION.TERMINAL_HOST_KEY_PINNED, request, hostId, "success", {
+							fingerprint: presented,
+						});
+						callback(true);
+						return;
+					}
+					const current = await ProxyHost.query().findById(host.id).select("terminal_host_key");
+					const currentKey = normalizeHostKeyFingerprint(current?.terminal_host_key);
+					if (currentKey && hostKeyMatches(currentKey, presented)) {
+						pinnedHostKey = currentKey;
+						callback(true);
+						return;
+					}
+					await reject("mismatch");
+				})
+				.catch(() => reject("store_failed"));
+		};
 
 		sshClient = new Client();
 
@@ -348,6 +443,11 @@ const internalTerminal = {
 		});
 
 		sshClient.on("error", (err) => {
+			if (hostKeyFailure) {
+				ws.send(JSON.stringify({ type: "error", message: hostKeyErrorMessage(hostKeyFailure) }));
+				ws.close(1008, "SSH host key verification failed");
+				return;
+			}
 			auditTerminal(AUDIT_ACTION.TERMINAL_DENIED, request, hostId, "denied", { reason: "ssh_error" });
 			ws.send(JSON.stringify({ type: "error", message: `SSH Error: ${err.message}` }));
 			ws.close();
@@ -359,9 +459,11 @@ const internalTerminal = {
 
 		// Decrypt password/key from ProxyHost terminal_* fields
 		const config = {
-			host: host.terminal_host,
+			host: connectHost,
 			port: host.terminal_port || 22,
 			username: host.terminal_username,
+			hostHash: "sha256",
+			hostVerifier: verifyHostKey,
 		};
 
 		try {

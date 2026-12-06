@@ -129,7 +129,7 @@ The Admin UI listens on port 81 with a self-signed certificate. Binding and fire
 
 ## 🔐 Host Configuration Boundaries
 
-- **Terminal hosts** (`forwardScheme: terminal`) terminate SSH inside ShieldPM and stream the session through the host's WebSocket. Enable **Force SSL** for terminal hosts so browsers use `wss://`; otherwise keystrokes and terminal output travel in clear text. Add an Access List as well. Terminal credentials are encrypted at rest, but the generated Nginx configuration contains a host-bound terminal token — protect `/data/nginx` and any GitOps export.
+- **Terminal hosts** (`forwardScheme: terminal`) terminate SSH inside ShieldPM and stream the session through the host's WebSocket. Enable **Force SSL** for terminal hosts so browsers use `wss://`; otherwise keystrokes and terminal output travel in clear text. Add an Access List as well. Terminal credentials are encrypted at rest, but the generated Nginx configuration contains a host-bound terminal token — protect `/data/nginx` and any GitOps export. The SSH server key is pinned on first use; a mismatch blocks the session and is audited. Non-administrators cannot point `terminalHost` at private, loopback or metadata targets, and the target is revalidated at connect time.
 - **Path hosts** (`forwardScheme: path`) serve files from a document root on the ShieldPM host; a wrong root can expose `/data`, including keys and certificates.
 - **Advanced configuration** (`advancedConfig`) injects raw Nginx directives.
 - `path` and `advancedConfig` are administrator-only. Delegate host management without granting these fields.

@@ -114,4 +114,25 @@ describe("published host and certificate contracts", () => {
 		const host = schema.paths["/nginx/proxy-hosts/{hostID}"].get.responses[200].content["application/json"].schema;
 		accepts(host.properties[field], null);
 	});
+
+	it("keeps the pinned terminal host key out of proxy-host write contracts", () => {
+		const host = {
+			domain_names: ["term.example.test"],
+			forward_scheme: "terminal",
+			forward_host: "ssh.example.test",
+			forward_port: 22,
+			terminal_host: "ssh.example.test",
+			terminal_host_key: `sha256:${"ab".repeat(32)}`,
+		};
+		for (const [path, method] of [
+			["/nginx/proxy-hosts", "post"],
+			["/nginx/proxy-hosts/{hostID}", "put"],
+		]) {
+			const contract = schema.paths[path][method].requestBody.content["application/json"].schema;
+			expect(ajv.compile(contract)(host)).toBe(false);
+			const writable = { ...host };
+			delete writable.terminal_host_key;
+			expect(ajv.compile(contract)(writable)).toBe(true);
+		}
+	});
 });

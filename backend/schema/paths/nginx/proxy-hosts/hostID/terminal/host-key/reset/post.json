@@ -1,0 +1,47 @@
+{
+	"operationId": "resetProxyHostTerminalHostKey",
+	"summary": "Reset a pinned terminal SSH host key",
+	"description": "Clears the TOFU-pinned SHA-256 SSH host key of a terminal proxy host so the next authorized connection can pin a rotated key. Requires proxy_hosts.update permission for the host and writes an audit event.",
+	"tags": ["proxy-hosts"],
+	"security": [{ "bearerAuth": ["proxy_hosts.update"] }],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "hostID",
+			"required": true,
+			"schema": { "type": "integer", "minimum": 1 }
+		}
+	],
+	"requestBody": {
+		"required": false,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {}
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "The pin was cleared; the next connection performs TOFU again",
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": ["id", "terminal_host_key"],
+						"properties": {
+							"id": { "type": "integer" },
+							"terminal_host_key": { "type": "null" }
+						}
+					}
+				}
+			}
+		},
+		"400": { "description": "Invalid host ID or the host is not a terminal host" },
+		"403": { "description": "Insufficient host permission" },
+		"404": { "description": "Host is not visible or does not exist" }
+	}
+}

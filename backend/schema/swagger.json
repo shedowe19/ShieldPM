@@ -324,6 +324,11 @@
 				"$ref": "./paths/nginx/proxy-hosts/hostID/diagnostics/post.json"
 			}
 		},
+		"/nginx/proxy-hosts/{hostID}/terminal/host-key/reset": {
+			"post": {
+				"$ref": "./paths/nginx/proxy-hosts/hostID/terminal/host-key/reset/post.json"
+			}
+		},
 		"/nginx/proxy-hosts/{hostID}/git-sync": {
 			"post": {
 				"$ref": "./paths/nginx/proxy-hosts/hostID/git-sync/post.json"
