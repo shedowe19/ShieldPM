@@ -41,10 +41,18 @@ frontend/src/
 - **Formulare:** Mischung aus Formik und React Hook Form + Zod; neue Formulare
   sollen React Hook Form + Zod nutzen (`.cursorrules:175`).
 - **Animation:** `framer-motion`, Seitenübergänge über `AnimatePresence`.
+  `AnimatedPage` und die Dashboard-Karten respektieren `useReducedMotion`; eine
+  globale `prefers-reduced-motion`-Regel beendet zusätzlich CSS-Puls und
+  Übergänge.
 
 ## UI und Styling
 
 - Tailwind CSS 4.3 mit shadcn/ui-Komponenten auf Radix-Basis.
+- Kontrast: `--success`, `--warning`, `--success-text`, `--warning-text` und
+  `--destructive-text` trennen Füll- und Textfarben; Badges nutzen die
+  `success`/`warning`-Varianten, primäre Lime-Aktionen die `brand`-Button-
+  Variante. `--muted-foreground` bleibt auch auf `--muted` bei mindestens
+  4,5:1. Details: [Theme & Styling](../reference/ui/theme.md).
 - Icons aus `@tabler/icons-react` und `lucide-react`; keine weiteren Icon-Pakete.
 - Theme-Umschalter und Farben: `frontend/src/components/ThemeSwitcher.tsx`,
   `frontend/src/index.css`.
@@ -63,6 +71,10 @@ frontend/src/
 - Vitest mit Testing Library, DOM-Umgebung `happy-dom`
   (`frontend/package.json:101,112,123`).
 - Playwright für Browser-Smoke-Tests unter `frontend/e2e/`.
+- A11y-Gate: `frontend/e2e/a11y-gate.spec.ts` scannt das ganze Dokument mit
+  aktivem `color-contrast` auf Login, Setup, Dashboard und im Proxy-Host-Dialog
+  (inkl. Tabs/Toast, Light/Dark/Mobile). Lokal:
+  `yarn test:e2e:a11y`.
 - Build-Prüfung: `yarn build` führt `tsc` und `vite build` aus
   (`frontend/package.json:21`).
 

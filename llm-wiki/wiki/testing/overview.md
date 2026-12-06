@@ -15,7 +15,7 @@ welche Befehle vor einer Änderung laufen sollten.
 | ------------------------ | ------------------------ | --------------------------------------------------------------- |
 | Backend-Unit/Integration | Vitest                   | 278 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`   |
 | Frontend-Unit            | Vitest + Testing Library | 219 Dateien unter `frontend/src/`                               |
-| Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `firewall-block-page.spec.ts` |
+| Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `a11y-gate.spec.ts`, `firewall-block-page.spec.ts` |
 | Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                               |
 | Scanner                  | TScanner                 | `node scripts/ci/tscanner.mjs`                                  |
 | Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                             |
@@ -38,6 +38,7 @@ cd frontend && yarn build          # tsc + vite build
 
 # Browser
 cd frontend && yarn test:e2e
+cd frontend && yarn test:e2e:a11y    # vollständiger Axe-Dokumentlauf
 
 # Scanner
 yarn --cwd .tscanner install --frozen-lockfile --ignore-scripts --production=false

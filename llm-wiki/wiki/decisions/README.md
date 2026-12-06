@@ -14,6 +14,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 
 | Datum      | Entscheidung                                                                                               | Status   |
 | ---------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| 2026-12-06 | [WCAG-2.2-AA-Release-Gate](./2026-12-06-wcag-a11y-release-gate.md)                                          | accepted |
 | 2026-12-06 | [Build-, Access-List- und Migrations-Performance](./2026-12-06-build-accesslist-migrations-performance.md) | accepted |
 | 2026-12-06 | [Analytics- und SQLite-Performance](./2026-12-06-analytics-sqlite-performance.md)                          | accepted |
 | 2026-12-06 | [SSH-Host-Key-Pinning für Terminal-Ziele](./2026-12-06-terminal-hostkey-pinning.md)                        | accepted |

@@ -2,6 +2,38 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] a11y | Paket 7 WCAG-2.2-AA-Release-Gate (A11Y-01..06)
+
+- Command: Umsetzungsauftrag Paket 7, Branch `fix/a11y-gate` auf
+  `fix/build-accesslist-migrations` @ `eea24abe`.
+- Type: a11y
+- Areas affected: Design-Tokens/Theme, Badge/Button/Tabs/Toast/Card,
+  Login/Setup/Dashboard, Proxy-Host-Dialog und dessen Formularfelder,
+  Framer-Motion-Seitenübergänge, Playwright-Harness.
+- Files changed: `frontend/src/index.css`, `tailwind.config.js`,
+  `components/ui/{badge,button,card,toast}.tsx`, `pages/Login`,
+  `pages/Setup`, `pages/Dashboard`, `modals/ProxyHost*`,
+  `e2e/a11y-gate.spec.ts` (neu), `e2e/support/{axe,mock-api}.ts` (neu),
+  diverse Statusfarben in Tabellen/Widgets, Tests und Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Frontend](./frontend/overview.md),
+  [Tests](./testing/overview.md), [Theme & Styling](./reference/ui/theme.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md).
+- New wiki pages: [ADR WCAG-2.2-AA-Release-Gate](./decisions/2026-12-06-wcag-a11y-release-gate.md).
+- New TODOs: Screenreader-/Browser-Matrix und 200-%-Zoom als Restrisiko im
+  `A11Y-GATE.md` und ADR vermerkt.
+- New bugs: keine bestätigten nach dem Fix; der Vorher-Lauf belegte die
+  Audit-Werte exakt.
+- New decisions: semantische Status-Tokens, vollständiger Dokument-Axe-Gate,
+  `aria-errormessage` für React Select, `useReducedMotion` zusätzlich zur
+  CSS-Regel (siehe ADR).
+- Open questions: keine blockierenden.
+- Next steps: Review des gestackten Branches; kein Push/Merge.
+- Verification: A11y-Gate 3/3 grün (14,9 s/15,0 s/15,0 s), volle E2E-Suite
+  14/14, Frontend-Suite 1074/1074, Typecheck, Build, Bundle-Budget PASS,
+  Wiki-Check PASS; Vorher/Nachher-Axe in `A11Y-GATE.md`.
+
 ## [2026-12-06] performance | Paket 6 Build/Access-List/Migrationen (P-08, P-04, P-13)
 
 - Command: Umsetzungsauftrag Paket 6, Branch `fix/build-accesslist-migrations`

@@ -81,6 +81,18 @@
 
 ## Done
 
+- [x] **T-042 WCAG-2.2-AA-A11y-Release-Gate (A11Y-01..06).** Done 2026-12-06.
+      Beleg: Branch `fix/a11y-gate` auf `fix/build-accesslist-migrations`
+      @ `eea24abe`; semantische Success-/Warning-/Destructive-Text-Tokens,
+      `brand`-Button und `--muted-foreground` 44 %, Toast-Close mit
+      zugänglichem Namen, vollständiger Axe-Dokumentlauf mit
+      `color-contrast` auf Login, Setup, Dashboard und Proxy-Host-Dialog inkl.
+      Tabs/Toast sowie Light/Dark/Mobile, `<main>`/`h1` auf Login/Setup,
+      `aria-invalid`/`aria-describedby`/`required` für die zentralen Felder und
+      `prefers-reduced-motion`. Vorher 2,71/2,21/4,34/2,63:1; nachher
+      4,69/5,04/5,01/4,81/8,72:1. Tests: A11y-Gate 3/3, volle Frontend-Suite
+      1074/1074, Typecheck, Build, Bundle-Budget, volle E2E-Suite 14/14 und
+      Wiki-Check grün. Nicht gepusht/gemergt.
 - [x] **T-041 Build-/Access-List-/Migrations-Performance (P-08, P-04, P-13).**
       Done 2026-12-06. Beleg: Branch `fix/build-accesslist-migrations` auf
       `56ce4b9a`; Backend-Dependency-Layer vor Quellcode, Access-List-Pagination

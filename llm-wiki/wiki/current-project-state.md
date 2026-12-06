@@ -35,6 +35,10 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
   `fix/build-accesslist-migrations` auf `fix/analytics-sqlite` @ `56ce4b9a`.
   Docker-Layer-Cache, opt-in-Pagination mit Zählern und Indizes, bcrypt-
   Worker-Pool und chunked/idempotente Claim-Migration. Nicht gepusht/gemergt.
+- Paket 7 „WCAG-2.2-AA-A11y-Release-Gate“, Branch `fix/a11y-gate` auf
+  `fix/build-accesslist-migrations` @ `eea24abe`. Semantische Kontrast-Tokens,
+  vollständiger Axe-Dokumentlauf, Formfehler-Verknüpfung und Reduced Motion.
+  Nicht gepusht/gemergt.
 - Paket 5 „Analytics/SQLite-Performance“, Branch `fix/analytics-sqlite` auf
   `fix/security-secrets-at-rest` @ `fd93c537`. Sechs Commits für Summary-Cache,
   5-Minuten-Charts, WAL/NORMAL, `host_domain`-Index, Audit-Batching und
@@ -50,6 +54,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                                                                                       | Quelle                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | A11Y-01..06: Kontrast-Tokens, Toast-Name, Axe-Dokumentgate, Main/H1, Formfehler-Verknüpfung, Reduced Motion; 3/3 Gate-Läufe grün                                                       | [ADR](./decisions/2026-12-06-wcag-a11y-release-gate.md), `A11Y-GATE.md`                                                        |
 | 2026-12-06 | P-08/P-04/P-13: Backend-Dependency-Layer vor Quellcode, Access-List-Pagination mit Zählern/Indizes, bcrypt-Worker-Pool und chunked/idempotente Claim-Migration                 | [ADR](./decisions/2026-12-06-build-accesslist-migrations-performance.md), [Access-Lists](./reference/module/access-lists.md) |
 | 2026-12-06 | P-02/P-03/P-05/P-06/P-09/P-10: Summary-Detailcache 120 s, 24h-Chart 288 Punkte, SQLite WAL/NORMAL, `host_domain`-Index, Audit-Batches, globale Serie SQL-gruppiert             | [ADR](./decisions/2026-12-06-analytics-sqlite-performance.md), [Analytics](./reference/module/analytics.md)                  |
 | 2026-12-06 | Integrationskorrekturen SEC-02/05: drei DE-Terminal-Labels, statischer `upstream_boundary_rejected`-Audit-Emitter und volle Frontend-Suite                                     | [Log](./log.md)                                                                                                              |

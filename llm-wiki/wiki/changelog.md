@@ -5,6 +5,17 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- WCAG-2.2-AA-A11y-Release-Gate (lokal, nicht gepusht): Primäre Lime-Aktionen,
+  Success-/Warning-Badges, inaktive Tabs und Status-Texte nutzen semantische
+  Kontrast-Tokens; der Toast-Close-Button hat einen zugänglichen Namen.
+  Login/Setup besitzen `<main>` und `h1`, zentrale Formfehler sind über
+  `aria-invalid`/`aria-describedby` und `role="alert"` verknüpft, und
+  `prefers-reduced-motion` stoppt Puls- und Seitenanimationen. Der neue
+  Playwright-Gate scannt das ganze Dokument inklusive Dialog, Tabs, Toast,
+  Sidebar und Header mit aktivem Farbkontrast. Vorher 2,71/2,21/4,34/2,63:1,
+  nachher 4,69/5,04/5,01/4,81/8,72:1; Gate 3/3 grün.
+  ([ADR](./decisions/2026-12-06-wcag-a11y-release-gate.md), [Log](./log.md))
+
 - Build-/Access-List-/Migrations-Performance (lokal, nicht gepusht): Die
   Backend-Stage installiert Abhängigkeiten vor dem Quellcode, die Access-List-
   Übersicht liefert opt-in Seiten mit Zählern statt expandierter Clients, und

@@ -58,7 +58,11 @@ Dokumentation des Test-Setups und der Test-Strategien.
   bricht bei nicht explizit hinterlegten Endpunkten ab; WebSocket-Verbindungen werden unmittelbar geschlossen. Die
   zustandsbehafteten Fixture-Daten sind synthetisch (`*.e2e.test`) und sichern Anmeldung mit Fokus, den Not-Found-Fallback,
   Skip-Link und Hauptinhalt-Fokus, den Top-Proxy-Host-Link zum 24-Stunden-Analytics-Zeitraum, den Dashboard-Notiz-
-  Speichervertrag sowie einen Axe-Scan ohne Farbkontrastregel ab.
+  Speichervertrag sowie einen Axe-Dokumentlauf mit aktivem Farbkontrast ab.
+- `frontend/e2e/a11y-gate.spec.ts` ist der WCAG-2.2-AA-Release-Gate. Er scannt `document` (inklusive Portale, Dialoge,
+  Toasts, Sidebar und Header) mit `color-contrast` auf Login, Setup, Dashboard und im Proxy-Host-Dialog samt aller Tabs,
+  prüft Light/Dark/Mobile, verknüpfte Formfehler und reduzierte Bewegung und blockiert `serious`/`critical`. Der Gate läuft
+  ohne Retries; lokal `yarn test:e2e:a11y`.
 - Die bei einem Playwright-Lauf erzeugten Artefakte unter `frontend/test-results/` sind lokal und werden nicht versioniert;
   damit bleibt der Worktree auch nach einem fehlgeschlagenen Browser-Smoke frei von Testausgaben.
 
