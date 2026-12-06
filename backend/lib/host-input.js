@@ -1,3 +1,4 @@
+import { lookup as lookupDns } from "node:dns/promises";
 import net from "node:net";
 import path from "node:path";
 import ipaddr from "ipaddr.js";
@@ -24,6 +25,8 @@ const LOCATION_PATH = /^\/[A-Za-z0-9._~!&'()*+,=:@/%-]*$/u;
 const SINGLE_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/u;
 const PUBLIC_FQDN =
 	/^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/u;
+const DNS_TIMEOUT_MS = 3000;
+const NUMERIC_IPV4_LABEL = /^(?:0[xX][0-9A-Fa-f]+|[0-9]+)$/u;
 const PRIVATE_RANGES = new Set([
 	"loopback",
 	"private",
@@ -71,6 +74,31 @@ const ipRange = (value) => {
 
 const isPrivateAddress = (value) => PRIVATE_RANGES.has(ipRange(value));
 
+/** Reject shorthand/octal/hex IPv4 forms that getaddrinfo still resolves. */
+const isAmbiguousIpv4Literal = (value) =>
+	NUMERIC_IPV4_LABEL.test(value) || value.split(".").every((part) => NUMERIC_IPV4_LABEL.test(part));
+
+const assertPublicResolution = async (host, label) => {
+	let addresses;
+	try {
+		addresses = await lookupDns(host, {
+			all: true,
+			verbatim: true,
+			signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
+		});
+	} catch {
+		fail(`${label} could not be resolved to a public address`);
+	}
+	if (!Array.isArray(addresses) || addresses.length === 0) {
+		fail(`${label} could not be resolved to a public address`);
+	}
+	for (const { address } of addresses) {
+		if (net.isIP(address) === 0 || isPrivateAddress(address)) {
+			fail(`${label} resolves to a loopback, link-local, private or metadata address`);
+		}
+	}
+};
+
 const isInternalName = (value) => {
 	const host = value.toLowerCase();
 	return (
@@ -88,7 +116,7 @@ const isInternalName = (value) => {
  * delegated users may only point at public upstreams, never at loopback,
  * link-local/metadata, private networks, or the manager's own sockets.
  */
-export const validateUpstreamHost = (value, { allowPrivate = false, label = "forward_host" } = {}) => {
+export const validateUpstreamHost = async (value, { allowPrivate = false, label = "forward_host" } = {}) => {
 	requireString(value, label, 253);
 	if (value.startsWith("unix:")) {
 		if (!allowPrivate) {
@@ -116,6 +144,9 @@ export const validateUpstreamHost = (value, { allowPrivate = false, label = "for
 		}
 		return bare;
 	}
+	if (isAmbiguousIpv4Literal(bare)) {
+		fail(`${label} contains an ambiguous IPv4 literal`);
+	}
 	const lower = bare.toLowerCase();
 	if (lower === "localhost" || lower.endsWith(".localhost")) {
 		fail(`${label} must not point at localhost`);
@@ -125,6 +156,7 @@ export const validateUpstreamHost = (value, { allowPrivate = false, label = "for
 		if (!PUBLIC_FQDN.test(lower)) {
 			fail(`${label} must be a public fully-qualified hostname for delegated users`);
 		}
+		await assertPublicResolution(lower, label);
 		return lower;
 	}
 	if (!SINGLE_LABEL.test(lower) && !PUBLIC_FQDN.test(lower)) {
@@ -234,7 +266,7 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 					await requireAdmin(access, "path forwarding");
 					validateWebRoot(location.forward_host, { allowPrivate });
 				} else {
-					validateUpstreamHost(location.forward_host, {
+					await validateUpstreamHost(location.forward_host, {
 						allowPrivate,
 						label: `locations[${index}].forward_host`,
 					});
@@ -262,9 +294,9 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		validateWebRoot(host, { allowPrivate });
 	} else if (scheme === "http" || scheme === "https" || scheme === "grpc" || scheme === "grpcs") {
 		if (host.startsWith("/")) fail("forward_host must be a hostname or IP address for this scheme");
-		validateUpstreamHost(host, { allowPrivate });
+		await validateUpstreamHost(host, { allowPrivate });
 	} else if (scheme === "terminal") {
-		validateUpstreamHost(host, { allowPrivate });
+		await validateUpstreamHost(host, { allowPrivate });
 		if (!merged.ssl_forced || (!merged.certificate_id && merged.certificate_id !== "new")) {
 			fail("terminal hosts must use TLS (ssl_forced) with a certificate");
 		}
@@ -282,7 +314,7 @@ export const validateRedirectionHostFields = async (access, data = {}) => {
 		if (name.includes("://") || name.includes("/") || (name.includes(":") && net.isIP(name) !== 6)) {
 			fail("forward_domain_name must be a hostname or IP address without a scheme or path");
 		}
-		validateUpstreamHost(name, { allowPrivate: true, label: "forward_domain_name" });
+		await validateUpstreamHost(name, { allowPrivate: true, label: "forward_domain_name" });
 	}
 };
 
@@ -295,7 +327,7 @@ export const validateDeadHostFields = async (access, data = {}) => {
 export const validateStreamHostFields = async (access, data = {}) => {
 	const allowPrivate = typeof access?.isAdmin !== "function" || (await access.isAdmin());
 	if (data.forwarding_host !== undefined) {
-		validateUpstreamHost(data.forwarding_host, { allowPrivate, label: "forwarding_host" });
+		await validateUpstreamHost(data.forwarding_host, { allowPrivate, label: "forwarding_host" });
 	}
 	if (data.forwarding_port !== undefined && data.forwarding_port !== null && data.forwarding_port !== "") {
 		const port = Number(data.forwarding_port);

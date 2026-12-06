@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const dnsState = vi.hoisted(() => ({ lookup: vi.fn() }));
+vi.mock("node:dns/promises", () => ({
+	default: { lookup: dnsState.lookup },
+	lookup: dnsState.lookup,
+}));
+
 import {
 	validateAdvancedConfig,
 	validateBandwidthLimit,
@@ -13,29 +20,38 @@ import {
 } from "../../lib/host-input.js";
 
 const access = (admin) => ({ isAdmin: async () => admin });
+beforeEach(() => {
+	dnsState.lookup.mockReset().mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+});
 
 describe("host input validation", () => {
-	it("allows public upstreams for delegated users and rejects internal targets", () => {
-		expect(validateUpstreamHost("example.com", { allowPrivate: false })).toBe("example.com");
-		expect(validateUpstreamHost("8.8.8.8", { allowPrivate: false })).toBe("8.8.8.8");
-		expect(validateUpstreamHost("2606:4700:4700::1111", { allowPrivate: false })).toBe("2606:4700:4700::1111");
-		expect(() => validateUpstreamHost("127.0.0.1", { allowPrivate: false })).toThrow(/loopback|private/);
-		expect(() => validateUpstreamHost("169.254.169.254", { allowPrivate: false })).toThrow(/loopback|private/);
-		expect(() => validateUpstreamHost("10.0.0.5", { allowPrivate: false })).toThrow(/loopback|private/);
-		expect(() => validateUpstreamHost("localhost", { allowPrivate: false })).toThrow(/localhost/);
-		expect(() => validateUpstreamHost("nextcloud", { allowPrivate: false })).toThrow(/fully-qualified/);
-		expect(validateUpstreamHost("127.0.0.1", { allowPrivate: true })).toBe("127.0.0.1");
-		expect(validateUpstreamHost("nextcloud", { allowPrivate: true })).toBe("nextcloud");
+	it("allows public upstreams for delegated users and rejects internal targets", async () => {
+		const { lookup } = await import("node:dns/promises");
+		lookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+		await expect(validateUpstreamHost("example.com", { allowPrivate: false })).resolves.toBe("example.com");
+		await expect(validateUpstreamHost("8.8.8.8", { allowPrivate: false })).resolves.toBe("8.8.8.8");
+		await expect(validateUpstreamHost("2606:4700:4700::1111", { allowPrivate: false })).resolves.toBe(
+			"2606:4700:4700::1111",
+		);
+		await expect(validateUpstreamHost("127.0.0.1", { allowPrivate: false })).rejects.toThrow(/loopback|private/);
+		await expect(validateUpstreamHost("169.254.169.254", { allowPrivate: false })).rejects.toThrow(
+			/loopback|private/,
+		);
+		await expect(validateUpstreamHost("10.0.0.5", { allowPrivate: false })).rejects.toThrow(/loopback|private/);
+		await expect(validateUpstreamHost("localhost", { allowPrivate: false })).rejects.toThrow(/localhost/);
+		await expect(validateUpstreamHost("nextcloud", { allowPrivate: false })).rejects.toThrow(/fully-qualified/);
+		await expect(validateUpstreamHost("127.0.0.1", { allowPrivate: true })).resolves.toBe("127.0.0.1");
+		await expect(validateUpstreamHost("nextcloud", { allowPrivate: true })).resolves.toBe("nextcloud");
 	});
 
-	it("rejects unix sockets for delegated users and Nginx syntax in upstreams", () => {
-		expect(() => validateUpstreamHost("unix:/var/run/docker.sock:")).toThrow(/unix socket/);
-		expect(validateUpstreamHost("unix:/var/run/docker.sock:", { allowPrivate: true })).toBe(
+	it("rejects unix sockets for delegated users and Nginx syntax in upstreams", async () => {
+		await expect(validateUpstreamHost("unix:/var/run/docker.sock:")).rejects.toThrow(/unix socket/);
+		await expect(validateUpstreamHost("unix:/var/run/docker.sock:", { allowPrivate: true })).resolves.toBe(
 			"unix:/var/run/docker.sock:",
 		);
-		expect(() => validateUpstreamHost('example.com"; os.execute("id")')).toThrow(/whitespace|valid/);
-		expect(() => validateUpstreamHost("example.com; return 200")).toThrow(/whitespace|valid/);
-		expect(() => validateUpstreamHost("http://example.com")).toThrow(/scheme/);
+		await expect(validateUpstreamHost('example.com"; os.execute("id")')).rejects.toThrow(/whitespace|valid/);
+		await expect(validateUpstreamHost("example.com; return 200")).rejects.toThrow(/whitespace|valid/);
+		await expect(validateUpstreamHost("http://example.com")).rejects.toThrow(/scheme/);
 	});
 
 	it("confines path roots to the managed web root for delegated users", () => {
