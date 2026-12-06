@@ -236,6 +236,15 @@ export const validateBandwidthLimit = (value) => {
 	return value;
 };
 
+/** The persisted rate-limit unit is interpolated into a Lua literal. */
+export const validateAdvLimitReqUnit = (value) => {
+	if (value === null || value === undefined) return value;
+	if (value !== "s" && value !== "m") {
+		fail("adv_limit_req_unit must be 's', 'm' or null");
+	}
+	return value;
+};
+
 /**
  * Maintenance timestamps are rendered inside an Nginx directive and an HTML
  * attribute. Accept only the two formats the UI and model already produce, so
@@ -298,6 +307,7 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		await validateAdvancedConfig(access, data.advanced_config);
 	}
 	if (Object.hasOwn(data, "bandwidth_limit")) validateBandwidthLimit(data.bandwidth_limit);
+	if (Object.hasOwn(data, "adv_limit_req_unit")) validateAdvLimitReqUnit(data.adv_limit_req_unit);
 	if (Object.hasOwn(data, "maintenance_start")) validateMaintenanceDate(data.maintenance_start, "maintenance_start");
 	if (Object.hasOwn(data, "maintenance_end")) validateMaintenanceDate(data.maintenance_end, "maintenance_end");
 	if (Object.hasOwn(data, "forward_query")) validateForwardQuery(data.forward_query);

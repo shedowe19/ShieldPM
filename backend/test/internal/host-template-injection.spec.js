@@ -66,6 +66,41 @@ describe("host template injection boundaries", () => {
 		expect(rendered).not.toContain('local limit_str = "1m"; os.execute("id"); --');
 	});
 
+	it("serializes a hostile adv_limit_req_unit as escaped Lua data in both host templates", async () => {
+		const payload = '"; os.execute("id"); --';
+		await expect(validateProxyHostFields(access(false), { adv_limit_req_unit: payload })).rejects.toThrow(
+			/adv_limit_req_unit/,
+		);
+
+		// Simulate a legacy row that predates the validator; the Anubis frontend
+		// block in proxy_host.conf and the shared _proxy_logic.conf must both keep
+		// the payload inside one quoted Lua literal.
+		const base = {
+			id: 42,
+			enabled: true,
+			domain_names: ["example.test"],
+			forward_scheme: "http",
+			forward_host: "backend.test",
+			forward_port: 8080,
+			ssl_forced: false,
+			adv_limit_req_rate: 5,
+			adv_limit_req_unit: payload,
+			adv_limit_req_burst: 2,
+		};
+		const anubis = await renderTemplate("proxy_host.conf", { ...base, anubis_enabled: true });
+		const standard = await renderTemplate("proxy_host.conf", { ...base, anubis_enabled: false });
+		for (const rendered of [anubis, standard]) {
+			const declarations = rendered.split("\n").filter((line) => line.includes("local unit ="));
+			expect(declarations).toHaveLength(1);
+			expect(decodeLuaLiteral(declarations[0].slice(declarations[0].indexOf('"')))).toBe(payload);
+			expect(rendered).not.toContain('local unit = ""; os.execute("id"); --');
+			const outsideLiteral = rendered
+				.split("\n")
+				.filter((line) => line.includes("os.execute") && !line.includes("local unit ="));
+			expect(outsideLiteral).toEqual([]);
+		}
+	});
+
 	it.each([
 		["top-level forward_query quote/command", { forward_query: 'x=1"; os.execute("id"); --' }, /forward_query/],
 		["top-level forward_query variable", { forward_query: "$http_authorization" }, /forward_query/],

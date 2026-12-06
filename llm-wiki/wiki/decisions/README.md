@@ -1,7 +1,7 @@
 # Entscheidungen (ADR-Index)
 
 Status: active
-Last verified: 2026-11-04
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -14,6 +14,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 
 | Datum      | Entscheidung                                                                         | Status   |
 | ---------- | ------------------------------------------------------------------------------------ | -------- |
+| 2026-12-06 | [Ein Vertrag für `adv_limit_req_unit`](./2026-12-06-ai-rate-limit-contract.md)        | accepted |
 | 2026-12-06 | [Strikte Maintenance-Felder und Multipart-Limits](./2026-12-06-security-hotfix-a.md) | accepted |
 | 2026-12-06 | [Private-Upstream-Grenze für Delegierte](./2026-12-06-private-upstream-grenze.md)    | accepted |
 | 2026-11-04 | [Wiki-Struktur: ein Wiki-Root mit Tiefendoku](./2026-11-04-wiki-struktur.md)         | accepted |

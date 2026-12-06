@@ -59,6 +59,7 @@ vi.mock("../../internal/tor.js", () => ({ default: {} }));
 vi.mock("../../internal/user.js", () => ({ default: { create: mocks.createUser } }));
 
 import { executeTools } from "../../internal/ai/executor.js";
+import { getToolDefinitions } from "../../internal/ai/tools.js";
 import errs from "../../lib/error.js";
 
 const access = () => ({ can: vi.fn().mockResolvedValue(true), token: { getUserId: () => 7 } });
@@ -101,6 +102,58 @@ describe("AI tool contract enforcement", () => {
 		const [result] = await executeTools(access(), [{ name: "delete_proxy_host", args: {} }]);
 		expect(result.result).toContain("must have required property 'id'");
 		expect(mocks.deleteProxyHost).not.toHaveBeenCalled();
+	});
+
+	it("advertises and enforces the request-rate unit enum for proxy-host tools", async () => {
+		const definitions = await getToolDefinitions(access());
+		for (const name of ["create_proxy_host", "update_proxy_host"]) {
+			const definition = definitions.find((tool) => tool.function.name === name);
+			expect(definition.function.parameters.properties.adv_limit_req_unit).toMatchObject({
+				type: ["string", "null"],
+				enum: ["s", "m", null],
+			});
+		}
+
+		const payload = '"; os.execute("id"); --';
+		const [created] = await executeTools(access(), [
+			{
+				name: "create_proxy_host",
+				args: {
+					domain_names: ["example.test"],
+					forward_scheme: "http",
+					forward_host: "backend.test",
+					forward_port: 8080,
+					adv_limit_req_unit: payload,
+				},
+			},
+		]);
+		expect(created.result).toContain("must be equal to one of the allowed values");
+		expect(mocks.createProxyHost).not.toHaveBeenCalled();
+
+		const [updated] = await executeTools(access(), [
+			{ name: "update_proxy_host", args: { id: 5, adv_limit_req_unit: payload } },
+		]);
+		expect(updated.result).toContain("must be equal to one of the allowed values");
+		expect(mocks.updateProxyHost).not.toHaveBeenCalled();
+
+		mocks.createProxyHost.mockResolvedValue({ id: 9 });
+		const [valid] = await executeTools(access(), [
+			{
+				name: "create_proxy_host",
+				args: {
+					domain_names: ["example.test"],
+					forward_scheme: "http",
+					forward_host: "backend.test",
+					forward_port: 8080,
+					adv_limit_req_unit: "m",
+				},
+			},
+		]);
+		expect(valid.result).toContain("Created Proxy Host ID: 9");
+		expect(mocks.createProxyHost).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ adv_limit_req_unit: "m" }),
+		);
 	});
 
 	it("rejects tools that are not advertised to the caller", async () => {

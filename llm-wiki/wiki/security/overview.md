@@ -1,7 +1,7 @@
 # Sicherheit
 
 Status: active
-Last verified: 2026-11-23
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -77,6 +77,18 @@ Quarantäne samt Audit bei einer internen Antwort. Die Review-Branches sind wede
 deployed; der Integrationsbranch `fix/security-hotfix-integration` belegt die Kombination.
 Restrisiken und Abweichungen stehen im Übergabedokument `SECURITY-HOTFIX.md` außerhalb des
 Repositories.
+
+## Security-Hardening 2 (lokal, nicht gepusht)
+
+Branch `fix/security-ai-schema` schließt SEC-04: Das AI-Tool-Schema für
+`create_proxy_host`/`update_proxy_host` deklariert `adv_limit_req_unit` als
+`["string", "null"]` mit `enum: ["s", "m", null]`. Derselbe Vertrag wird
+serverseitig in `validateProxyHostFields` und für GitOps-/Revisionspfade in
+`validateHostTrafficPolicy` geprüft. Das Anubis-Template serialisiert die
+Einheit mit dem `luaString`-Filter; ein Injection-Payload bleibt damit ein
+Lua-String-Literal. Details:
+[ADR](../decisions/2026-12-06-ai-rate-limit-contract.md). Die Ausnutzung war
+bedingt (aktives AI, Anubis, bestätigter Tool-Call, Rate-Limit > 0).
 
 ## Sicherheitsdetektion
 

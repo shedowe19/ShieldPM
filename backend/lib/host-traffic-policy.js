@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import errs from "./error.js";
-import { validateMaintenanceDate, validateUpstreamHost } from "./host-input.js";
+import { validateAdvLimitReqUnit, validateMaintenanceDate, validateUpstreamHost } from "./host-input.js";
 
 const object = (value) => value && typeof value === "object" && !Array.isArray(value);
 const metadata = (value) => {
@@ -194,6 +194,7 @@ export async function validateHostTrafficPolicy(access, data, previous = {}) {
 	// still reach the Nginx maintenance template.
 	if (Object.hasOwn(data, "maintenance_start")) validateMaintenanceDate(data.maintenance_start, "maintenance_start");
 	if (Object.hasOwn(data, "maintenance_end")) validateMaintenanceDate(data.maintenance_end, "maintenance_end");
+	if (Object.hasOwn(data, "adv_limit_req_unit")) validateAdvLimitReqUnit(data.adv_limit_req_unit);
 	if (meta.waf_ruleset === undefined)
 		meta.waf_ruleset = previous.id ? (previous.caching_enabled ? "crs" : "base") : "crs";
 	if (!["base", "crs"].includes(meta.waf_ruleset)) throw new errs.ValidationError("Invalid WAF ruleset");
