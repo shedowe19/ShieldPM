@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { validateMaintenanceDate, validateProxyHostFields } from "../../lib/host-input.js";
+import { validateHostTrafficPolicy } from "../../lib/host-traffic-policy.js";
 import utils from "../../lib/utils.js";
 
 const access = (admin) => ({ isAdmin: async () => admin });
@@ -78,6 +79,15 @@ describe("maintenance datetime validation", () => {
 				maintenance_end: "2026-10-25T05:30:00Z",
 			}),
 		).resolves.toBeUndefined();
+	});
+
+	it("blocks the payload on GitOps and revision policy writes as well", async () => {
+		await expect(
+			validateHostTrafficPolicy(null, { forward_scheme: "http", maintenance_end: injection }, {}),
+		).rejects.toThrow(/maintenance_end/);
+		await expect(
+			validateHostTrafficPolicy(null, { forward_scheme: "http", maintenance_end: "2026-10-25 04:30:00" }, {}),
+		).resolves.toBeDefined();
 	});
 });
 

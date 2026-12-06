@@ -14,7 +14,7 @@ describe("host writes after removal of request runtimes", () => {
 			if (mode === "double-serialized") meta = JSON.stringify(meta);
 			const current = { id: 1, enabled: true, forward_scheme: "http", meta };
 			const data = { enabled: true, meta: { note: "after" } };
-			await prepareProxyHostPolicies(data, current);
+			await prepareProxyHostPolicies(null, data, current);
 			expect(data.enabled).toBe(0);
 			expect(data.meta).toMatchObject({ note: "after", ip_firewall: { enabled: true } });
 			expect(data.meta).not.toHaveProperty("wasm_filters");
@@ -23,7 +23,7 @@ describe("host writes after removal of request runtimes", () => {
 	);
 	it("accepts stale explicit active bindings only as disabled hosts", async () => {
 		const data = { enabled: true, forward_scheme: "http", meta: { wasmFilters: { enabled: true }, note: "keep" } };
-		await prepareProxyHostPolicies(data);
+		await prepareProxyHostPolicies(null, data);
 		expect(data.enabled).toBe(0);
 		expect(data.meta).toMatchObject({ note: "keep", nginx_online: false });
 		expect(data.meta).not.toHaveProperty("wasmFilters");
@@ -34,7 +34,7 @@ describe("host writes after removal of request runtimes", () => {
 			forward_scheme: "http",
 			meta: { wasm_filters: [{ enabled: false }], note: "keep" },
 		};
-		await prepareProxyHostPolicies(data);
+		await prepareProxyHostPolicies(null, data);
 		expect(data.enabled).toBe(true);
 		expect(data.meta.note).toBe("keep");
 		expect(data.meta).not.toHaveProperty("wasm_filters");

@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import errs from "./error.js";
+import { validateMaintenanceDate, validateUpstreamHost } from "./host-input.js";
 
 const object = (value) => value && typeof value === "object" && !Array.isArray(value);
 const metadata = (value) => {
@@ -111,6 +112,26 @@ export function normalizeUpstreamPool(value, host) {
 	return result;
 }
 
+/**
+ * Apply the same upstream boundary to every pool address. Delegated users may
+ * only keep public targets; administrators retain private upstreams.
+ */
+export async function validateUpstreamPoolPolicy(pool, { allowPrivate = false, label = "upstream pool" } = {}) {
+	if (!pool) return;
+	for (const [index, target] of (pool.targets || []).entries()) {
+		await validateUpstreamHost(target.host, {
+			allowPrivate,
+			label: `${label} targets[${index}]`,
+		});
+	}
+	if (pool.host_header) {
+		await validateUpstreamHost(pool.host_header, { allowPrivate, label: `${label} host header` });
+	}
+	if (pool.tls_server_name) {
+		await validateUpstreamHost(pool.tls_server_name, { allowPrivate, label: `${label} TLS server name` });
+	}
+}
+
 /** Normalize per-route cache TTLs, including the legacy Cache Assets switch. */
 export function normalizeCachePolicy(value, host) {
 	if (value === null) return null;
@@ -165,13 +186,21 @@ export function normalizeCachePolicy(value, host) {
 }
 
 /** Preserve unrelated metadata during partial writes and validate all managed traffic settings. */
-export function validateHostTrafficPolicy(data, previous = {}) {
+export async function validateHostTrafficPolicy(access, data, previous = {}) {
+	const allowPrivate = typeof access?.isAdmin !== "function" || (await access.isAdmin());
 	const meta = { ...metadata(previous.meta), ...metadata(data.meta) };
 	const host = { ...previous, ...data, meta };
+	// GitOps imports and revision snapshots bypass validateProxyHostFields, but
+	// still reach the Nginx maintenance template.
+	if (Object.hasOwn(data, "maintenance_start")) validateMaintenanceDate(data.maintenance_start, "maintenance_start");
+	if (Object.hasOwn(data, "maintenance_end")) validateMaintenanceDate(data.maintenance_end, "maintenance_end");
 	if (meta.waf_ruleset === undefined)
 		meta.waf_ruleset = previous.id ? (previous.caching_enabled ? "crs" : "base") : "crs";
 	if (!["base", "crs"].includes(meta.waf_ruleset)) throw new errs.ValidationError("Invalid WAF ruleset");
-	if (meta.upstream_pool !== undefined) meta.upstream_pool = normalizeUpstreamPool(meta.upstream_pool, host);
+	if (meta.upstream_pool !== undefined) {
+		meta.upstream_pool = normalizeUpstreamPool(meta.upstream_pool, host);
+		await validateUpstreamPoolPolicy(meta.upstream_pool, { allowPrivate });
+	}
 	if (meta.cache_policy !== undefined) meta.cache_policy = normalizeCachePolicy(meta.cache_policy, host);
 	// Also validate the legacy flag without silently changing unrelated metadata.
 	if (host.caching_enabled && meta.cache_policy === undefined) {
