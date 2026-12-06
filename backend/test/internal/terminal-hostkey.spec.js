@@ -25,7 +25,21 @@ import { createTerminalSessionToken } from "../../lib/terminal-access.js";
 import { normalizeHostKeyFingerprint } from "../../lib/terminal-host-key.js";
 
 const origin = "https://term.example.test";
-const keyPair = () => utils.generateKeyPairSync("ed25519");
+// ssh2 1.17.0 can occasionally emit an Ed25519 private key that its own parser
+// rejects ("Malformed OpenSSH private key"). Retry until the key parses so the
+// SSH fixture cannot fail a CI run for a key-generation defect.
+const keyPair = () => {
+	for (let attempt = 0; attempt < 20; attempt++) {
+		const pair = utils.generateKeyPairSync("ed25519");
+		try {
+			const parsed = utils.parseKey(pair.private);
+			if (!(parsed instanceof Error)) return pair;
+		} catch {
+			// Retry a fresh key pair.
+		}
+	}
+	throw new Error("Could not generate a parseable SSH host key");
+};
 const fingerprint = (privateKey) =>
 	`sha256:${createHash("sha256").update(utils.parseKey(privateKey).getPublicSSH()).digest("hex")}`;
 
