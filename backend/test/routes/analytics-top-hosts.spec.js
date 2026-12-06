@@ -106,17 +106,6 @@ const createProxyHostQuery = (rows) => {
 	return query;
 };
 
-const createSeriesQuery = (rows) => {
-	const query = {
-		andWhere: vi.fn(() => query),
-		orderBy: vi.fn().mockResolvedValue(rows),
-		where: vi.fn(() => query),
-		whereIn: vi.fn(() => query),
-		whereNotNull: vi.fn(() => query),
-	};
-	return query;
-};
-
 const createSummaryBuilder = (result) => {
 	const builder = {
 		andWhere: vi.fn(() => builder),
@@ -332,20 +321,32 @@ describe("analytics top-hosts route", () => {
 	});
 
 	it("filters the global time series to owned hosts for a normal analytics viewer", async () => {
-		const query = createSeriesQuery([]);
+		const query = {
+			andWhere: vi.fn(() => query),
+			groupBy: vi.fn(() => query),
+			orderBy: vi.fn(() => query),
+			select: vi.fn(() => query),
+			sum: vi.fn(() => query),
+			// biome-ignore lint/suspicious/noThenProperty: awaitable query stub for loadAnalyticsSeries
+			then: (resolve) => resolve([]),
+			where: vi.fn(() => query),
+			whereIn: vi.fn(() => query),
+			whereNotNull: vi.fn(() => query),
+		};
 		const ownershipQuery = createProxyHostQuery([]);
 		const response = createResponse({
 			permission_analytics: "view",
 			permission_visibility: "user",
 			roles: ["user"],
 		});
-		mocks.analyticCountQuery.mockReturnValue(query);
+		mocks.analyticCountKnex.mockReturnValue(() => query);
 		mocks.proxyHostQuery.mockReturnValueOnce(ownershipQuery);
 
 		await mocks.routes.get("/series")({ query: {} }, response);
 
 		expect(query.whereIn).toHaveBeenCalledWith("proxy_host_id", ownershipQuery);
 		expect(query.whereNotNull).not.toHaveBeenCalled();
+		expect(mocks.analyticCountQuery).not.toHaveBeenCalled();
 		expect(response.json).toHaveBeenCalledWith([]);
 	});
 
