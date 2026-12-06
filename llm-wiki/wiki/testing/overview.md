@@ -13,8 +13,8 @@ welche Befehle vor einer Änderung laufen sollten.
 
 | Art                      | Werkzeug                 | Umfang                                                                               |
 | ------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
-| Backend-Unit/Integration | Vitest                   | 349 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
-| Frontend-Unit            | Vitest + Testing Library | 226 Testdateien unter `frontend/src/`                                                |
+| Backend-Unit/Integration | Vitest                   | 350 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
+| Frontend-Unit            | Vitest + Testing Library | 230 Testdateien (227 unter `frontend/src/`, 3 im Wurzelordner)                       |
 | Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `a11y-gate.spec.ts`, `firewall-block-page.spec.ts` |
 | Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                                                    |
 | Scanner                  | TScanner                 | `node scripts/ci/tscanner.mjs`                                                       |
@@ -22,7 +22,7 @@ welche Befehle vor einer Änderung laufen sollten.
 
 Verteilung Backend: `internal` 192, `lib` 64, `routes` 32, `migrations` 23,
 `schema` 5, `ci` 27, `integration` 2, `benchmarks` 2, `helpers` 1 und
-`config.test.js` im Wurzelordner — zusammen 349.
+`config.test.js` und `app-json-spaces.spec.js` im Wurzelordner — zusammen 350.
 
 ## Befehle
 
@@ -88,6 +88,16 @@ Beide Pakete laufen mit `biome check --error-on-warnings .`; es gibt keinen
 Diff-Filter mehr. Die Konfigurationen nutzen Schema 2.6.8 und
 `preset: recommended`. Drei Testdateien definieren ihre Komponenten auf
 Modulebene, damit `noComponentHookFactories` nicht unterdrückt werden muss.
+
+## Integrationslauf 2026-12-06
+
+Der Branch `roadmap/integration` lief mit derselben Konfiguration: 350
+Backend-Testdateien (338 bestanden, 12 übersprungen), 3.164 bestandene und 59
+übersprungene Tests. Der exakte CI-Befehl mit Coverage bestand dreimal
+(48,57 s, 48,53 s, 48,30 s) mit 79,72 % Statements, 74,58 % Branches, 80,65 %
+Functions und 81,25 % Lines. Die Frontend-Suite meldete 230 Dateien und 1.098
+Tests; Coverage 75,18/70,12/65,29/76,40 (S/B/F/L). E2E 14/14 und das
+A11y-Gate 5/5 waren grün.
 
 ## Was die Tests besonders abdecken
 

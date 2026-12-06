@@ -2,6 +2,43 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] integration | Roadmap-Abschluss: Pakete 1–10, API-Limiter und CI-Stabilität
+
+- Command: Integrationsauftrag Roadmap-Abschluss, Worktree
+  `repo-integration`, Branch `roadmap/integration` aus
+  `fix/security-supplychain` @ `7f8b85a9`.
+- Type: integration
+- Areas affected: globaler API-Limiter, Analytics-Polling und Downsampling,
+  JSON-Ausgabe, Backend-Testkonfiguration, Wiki.
+- Files changed: `backend/app.js`, `backend/lib/express/api-rate-limit.js`,
+  `backend/test/routes/api-rate-limit.spec.js`,
+  `backend/test/app-json-spaces.spec.js`, `backend/vitest.config.js`, drei
+  PGlite-Hook-Timeouts, `frontend/src/pages/Analytics/*` und die
+  Wiki-/ADR-Seiten der beiden Branches.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Tests](./testing/overview.md),
+  [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-038 (Review und Freigabe der Integration).
+- New bugs: keine neuen.
+- New decisions: Die Stabilitätsbranches werden per `--no-ff` in den
+  kumulativen Branch integriert; Konflikte werden additiv und ohne
+  funktionale Änderung aufgelöst.
+- Merge-Commits: `96de7375` (`fix/api-limiter-polling` @ `67821690`) und
+  `1e72a86e` (`fix/ci-test-stability` @ `875bc435`).
+- Conflicts: Textuelle Konflikte nur in Wiki-Seiten (`changelog.md`,
+  `current-project-state.md`, `decisions/README.md`, `index.md`, `log.md`,
+  `security/overview.md`, `tasks.md`, `testing/overview.md`); `backend/app.js`,
+  `backend/vitest.config.js` und die Analytics-Dateien merged Git automatisch,
+  sie wurden auf Inhaltsverlust geprüft.
+- Verification: Backend `--maxWorkers=4` 3.164 bestanden / 59 übersprungen in
+  39,72 s; exakter CI-Befehl `CI=true yarn test --run --coverage` dreimal grün
+  (48,57 s, 48,53 s, 48,30 s), Coverage 79,72/74,58/80,65/81,25; Frontend 230
+  Dateien / 1.098 Tests, Coverage 75,18/70,12/65,29/76,40; Typecheck, Build,
+  Budget 119.898/1.209.152/16.837 B, E2E 14/14, A11y 5/5, Biome 676/685
+  Dateien, Python 191 Tests, Dockerlint, Audit 0 Advisories, Locale, Version
+  und Wiki-Check grün. 720-Request-Simulation ohne 429 und Login erreichbar.
+  Nicht gepusht, kein Merge nach `develop`, keine PR.
+
 ## [2026-12-06] security/performance | Paket 10: SEC-08/09/10, P-11/P-12
 
 - Command: Umsetzungsauftrag Paket 10, Branch `fix/security-supplychain` auf

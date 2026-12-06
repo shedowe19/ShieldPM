@@ -5,6 +5,16 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Roadmap-Integration (lokal, nicht gepusht): `roadmap/integration` vereinigt
+  den kumulativen Security-/Performance-Branch `fix/security-supplychain`
+  (`7f8b85a9`) mit den Stabilitätsbranches `fix/api-limiter-polling`
+  (`67821690`) und `fix/ci-test-stability` (`875bc435`). Der API-Limiter-Split,
+  das 5-/30-s-Analytics-Polling, kompaktes Produktions-JSON sowie die
+  CI-Timeouts und vier Worker sind enthalten. Backend 3.164 bestanden /
+  59 übersprungen, Frontend 1.098 bestanden, drei CI-Läufe mit Coverage,
+  E2E 14/14, A11y 5/5 und alle weiteren Gates grün.
+  ([Log](./log.md), [Tests](./testing/overview.md))
+
 - Supply-Chain-Härtung und Secret-Hygiene (lokal, nicht gepusht): `minimatch`
   11.0.10 und `happy-dom/ws` 8.23.1 schließen die offenen High-Advisories;
   `get-uri` nutzt wieder `basic-ftp` 6.2.6. Der Quality-Job blockiert
