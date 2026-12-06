@@ -1,5 +1,9 @@
 import _ from "lodash";
 
+const SECRET_MASK = "********";
+
+const isUnsetSecret = (value) => value === undefined || value === null || value === "" || value === SECRET_MASK;
+
 const ssoSecretFields = {
 	oauth2_client_secret: "oauth2ClientSecret",
 	oauth2_cookie_secret: "oauth2CookieSecret",
@@ -45,8 +49,16 @@ export const preserveAccessListCredentials = (incoming, existing = {}) => {
 	const meta = { ...incoming };
 	const savedMeta = normalizeMeta(existing);
 	for (const [field, alias] of Object.entries(ssoSecretFields)) {
-		const replacement = incoming[field] || incoming[alias];
-		const saved = savedMeta[field] || savedMeta[alias];
+		const replacement = !isUnsetSecret(incoming[field])
+			? incoming[field]
+			: !isUnsetSecret(incoming[alias])
+				? incoming[alias]
+				: null;
+		const saved = !isUnsetSecret(savedMeta[field])
+			? savedMeta[field]
+			: !isUnsetSecret(savedMeta[alias])
+				? savedMeta[alias]
+				: null;
 		delete meta[alias];
 		if (replacement || saved) meta[field] = replacement || saved;
 		else delete meta[field];
@@ -59,7 +71,7 @@ export const preserveDdnsCredentials = (incoming, existing) => {
 	if (!incoming.config && provider === existing.provider) return incoming;
 	const config = { ...(provider === existing.provider ? existing.config : {}), ...incoming.config };
 	const field = provider === "custom" ? "url" : "token";
-	if (!config[field] && provider === existing.provider && existing.config?.[field]) {
+	if (isUnsetSecret(config[field]) && provider === existing.provider && !isUnsetSecret(existing.config?.[field])) {
 		config[field] = existing.config[field];
 	}
 	return { ...incoming, config };
