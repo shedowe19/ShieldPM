@@ -267,9 +267,17 @@ bleiben unverändert; ihre Audits melden ebenfalls null Befunde.
 Biome wird für Linting und Formatting eingesetzt:
 
 ```bash
-npx biome check .           # Prüfen
-npx biome check --write .   # Auto-Fix
+npx biome check --error-on-warnings .   # CI-Gate, vollständiger Baum
+npx biome check --write .               # Auto-Fix
 ```
+
+Die CI prüft beide Pakete vollständig und blockiert auch Warnungen. Die
+Konfigurationen unter `backend/biome.json` und `frontend/biome.json` nutzen
+Schema 2.6.8 und `preset: recommended`. Coverage-Schwellen stehen in
+`backend/vitest.config.js` und `frontend/vite.config.ts`; sie kombinieren
+globale Mindestwerte mit Verzeichnis- und Seiten-Globs. Die Dashboard-Seite
+und ihre Widgets haben eigene Tests für Laden, Fehler, Leerzustand und
+Löschaktionen.
 
 ### TScanner-Regressionen
 

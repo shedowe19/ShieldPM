@@ -75,6 +75,15 @@ The project uses **Vitest** for unit and integration testing. Run these commands
 (cd frontend && yarn test --run)
 ```
 
+Linting and coverage gates run over the complete source trees:
+
+```bash
+(cd backend && yarn lint)                    # Biome, warnings are errors
+(cd frontend && yarn lint)
+(cd backend && yarn test --run --coverage)   # global plus per-directory thresholds
+(cd frontend && yarn test --run --coverage)  # includes src/pages and src/modals
+```
+
 ### TScanner-Projektregeln
 
 TScanner ergänzt neun eingebaute Regeln, vier lokale AST-Prüfungen, Editor-Unterstützung und eine eigenständige

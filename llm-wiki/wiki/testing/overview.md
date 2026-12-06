@@ -11,18 +11,18 @@ welche Befehle vor einer Änderung laufen sollten.
 
 ## Testarten
 
-| Art                      | Werkzeug                 | Umfang                                                          |
-| ------------------------ | ------------------------ | --------------------------------------------------------------- |
-| Backend-Unit/Integration | Vitest                   | 278 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`   |
-| Frontend-Unit            | Vitest + Testing Library | 219 Dateien unter `frontend/src/`                               |
+| Art                      | Werkzeug                 | Umfang                                                                               |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
+| Backend-Unit/Integration | Vitest                   | 349 Testdateien (`.spec.js`/`.test.js`) unter `backend/test/`                        |
+| Frontend-Unit            | Vitest + Testing Library | 226 Testdateien unter `frontend/src/`                                                |
 | Browser-Smoke            | Playwright               | `frontend/e2e/app-smoke.spec.ts`, `a11y-gate.spec.ts`, `firewall-block-page.spec.ts` |
-| Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                               |
-| Scanner                  | TScanner                 | `node scripts/ci/tscanner.mjs`                                  |
-| Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                             |
+| Infrastruktur            | Python `unittest`        | 14 Dateien unter `scripts/tests/`                                                    |
+| Scanner                  | TScanner                 | `node scripts/ci/tscanner.mjs`                                                       |
+| Abhängigkeiten           | Shell/Node               | `scripts/ci/verify-dependencies.sh`                                                  |
 
-Verteilung Backend: `internal` 165, `lib` 49, `routes` 22, `migrations` 13,
-`schema` 4, `ci` 20, `integration` 2, `benchmarks` 1, `helpers` 1 und
-`config.test.js` im Wurzelordner — zusammen 278.
+Verteilung Backend: `internal` 192, `lib` 64, `routes` 32, `migrations` 23,
+`schema` 5, `ci` 27, `integration` 2, `benchmarks` 2, `helpers` 1 und
+`config.test.js` im Wurzelordner — zusammen 349.
 
 ## Befehle
 
@@ -49,6 +49,26 @@ bash scripts/ci/verify-dependencies.sh
 ```
 
 Quellen: `README.md:112-123`, `frontend/package.json:19-26`, `GEMINI.md:136-148`.
+
+## Coverage-Gates
+
+- **Backend:** global 80/73/79/78 (Lines/Branches/Functions/Statements) plus
+  Verzeichnis-Schwellen für `internal/` (79/71/82/77), `lib/` (90/80/91/86),
+  `models/` (75/69/75/75) und `routes/` (61/59/46/61).
+- **Frontend:** global 75/69/64/74 plus `src/pages/**` (79/71/71/78),
+  `src/modals/**` (77/73/77/75) und `src/pages/Dashboard/**` (95/84/88/94).
+- `reportOnFailure: true` schreibt den Bericht auch bei gerissener Schwelle.
+- Ausschlüsse bleiben auf Testdateien, `src/test/**` und die Typdeklaration
+  beschränkt; neue Ausschlüsse sind keine Coverage-Verbesserung.
+- Die Dashboard-Seite selbst liegt bei 100 % Lines; die Widget-Tests decken
+  Laden, Fehler, Leerzustand, Löschen und Abbrechen ab.
+
+## Biome als Vollgate
+
+Beide Pakete laufen mit `biome check --error-on-warnings .`; es gibt keinen
+Diff-Filter mehr. Die Konfigurationen nutzen Schema 2.6.8 und
+`preset: recommended`. Drei Testdateien definieren ihre Komponenten auf
+Modulebene, damit `noComponentHookFactories` nicht unterdrückt werden muss.
 
 ## Was die Tests besonders abdecken
 

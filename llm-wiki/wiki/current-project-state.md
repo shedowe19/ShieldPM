@@ -41,6 +41,12 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
   übrigen Sprachen; Dashboard-Widgets trennen Laden/Fehler/Leer/Daten; README,
   Backup-, Security-, Konfigurations- und Build-Doku folgen dem Code.
   Nicht gepusht/gemergt.
+- Paket 9 „CI-/Qualitäts-Härtung“, Branch `fix/ci-hardening` auf
+  `fix/i18n-ux-docs` @ `947e5f83`. Versions-Stempel entfernt und durch
+  `.version`-Konsistenzgate ersetzt, Biome-Vollgate mit Schema-Migration,
+  CodeQL für JavaScript/Python/Actions, Hadolint 2.15.1 mit Prüfsumme ohne
+  `node_modules`, höhere globale/per-Verzeichnis-Coverage-Schwellen und
+  Dashboard-Tests. Nicht gepusht/gemergt.
 - Paket 7 „WCAG-2.2-AA-A11y-Release-Gate“, Branch `fix/a11y-gate` auf
   `fix/build-accesslist-migrations` @ `eea24abe`. Semantische Kontrast-Tokens,
   vollständiger Axe-Dokumentlauf, Formfehler-Verknüpfung und Reduced Motion.
@@ -60,6 +66,7 @@ zuletzt fertig wurde, was bewusst fehlt und welche Risiken gerade aktiv sind.
 
 | Datum      | Ergebnis                                                                                                                                                                       | Quelle                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | QUAL-04/05, CI-01..03, TEST-01: ungenutzte Deps entfernt, Biome-Vollgate, CodeQL Python/Actions, Hadolint-Pin, Coverage 80/73/79/78 bzw. 75/69/64/74                           | [ADR](./decisions/2026-12-06-ci-quality-hardening.md), `CI-HARDENING.md`                                                     |
 | 2026-12-06 | I18N-01/02, UX-01, DOC-01..05/OPS-01: deutsche Login-/API-Fehler, deklarierter Locale-Fallback, echte Dashboard-Zustände, sechs Doku-/Compose-Korrekturen                      | [ADR](./decisions/2026-12-06-i18n-fallback-dashboard-states.md), `I18N-UX-DOCS.md`                                           |
 | 2026-12-06 | A11Y-01..06: Kontrast-Tokens, Toast-Name, Axe-Dokumentgate, Main/H1, Formfehler-Verknüpfung, Reduced Motion; 3/3 Gate-Läufe grün                                               | [ADR](./decisions/2026-12-06-wcag-a11y-release-gate.md), `A11Y-GATE.md`                                                      |
 | 2026-12-06 | P-08/P-04/P-13: Backend-Dependency-Layer vor Quellcode, Access-List-Pagination mit Zählern/Indizes, bcrypt-Worker-Pool und chunked/idempotente Claim-Migration                 | [ADR](./decisions/2026-12-06-build-accesslist-migrations-performance.md), [Access-Lists](./reference/module/access-lists.md) |
@@ -132,6 +139,10 @@ Testlauf dieser Sitzung:
   Frontend-Vertragsfehler (drei DE-Terminal-Labels, dynamischer
   `upstream_boundary_rejected`-Emitter) sind als Integrationskorrekturen aus
   SEC-02/05 behoben. Volle Frontend-Suite 224 Dateien / 1061 Tests grün.
+- **Höhere Coverage-Gates:** Die neuen globalen und per-Verzeichnis-Schwellen
+  blockieren größere ungetestete Seiten früher. Neue Seiten unter
+  `src/pages/`/`src/modals/` müssen ihre Verzeichnis-Schwelle tragen; das ist
+  gewollt und keine Ausnahme für Altlasten.
 
 ## Verwandte Seiten
 

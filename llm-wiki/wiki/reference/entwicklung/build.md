@@ -91,7 +91,7 @@ die daraus erstellten nativen Pakete. Details: [TScanner-Anleitung](../../../../
 
 Der automatische NPM-Updateworkflow prüft Aktualisierungen mit `bash scripts/ci/verify-dependencies.sh`. Der gemeinsame Vertrag umfasst Backendtypen/-tests, Frontendlocales/-tests, Produktionsbuild mit Frontendtypen und Bundlebudget. Nach fehlerhafter Verifikation bleiben die genauen Manifeste, Lockfiles und NCU-Ausgaben als Artefakt verfügbar; die vorhandenen Token- und PR-Schutzbedingungen gelten unverändert. Der Refractor-5-Editor verwendet öffentliche Exportpfade und ausgewählte Grammatiken, damit Versionsupdates keine entfernten tiefen Paketpfade voraussetzen.
 
-Dockerlint ruft `bash scripts/ci/dockerlint.sh` auf. Das Skript übernimmt die bisherigen vier ignorierten Hadolint-Regeln, sammelt stdout und stderr und behandelt den tatsächlichen Pipeline-Exitcode als Fehler. Auch ein abgestürzter Linter ohne DL-/SC-Regeltext schlägt dadurch fehl. Weitere Dockerfiles werden nach einem Fehler weiterhin geprüft; Dateinamen werden NUL-getrennt verarbeitet. Fehlende Dockerfiles, Discovery- und Logfehler sind fatal. Die acht lokalen Regressionen verwenden einen kontrollierten Linter; echter Hadolint und Shellcheck laufen in CI.
+Dockerlint ruft `bash scripts/ci/dockerlint.sh` auf. Der Workflow installiert Hadolint 2.15.1 über die feste Release-URL und verifiziert die SHA-256-Prüfsumme. Das Skript übernimmt die bisherigen vier ignorierten Hadolint-Regeln, sammelt stdout und stderr und behandelt den tatsächlichen Pipeline-Exitcode als Fehler. Auch ein abgestürzter Linter ohne DL-/SC-Regeltext schlägt dadurch fehl. Weitere Dockerfiles werden nach einem Fehler weiterhin geprüft; Dateinamen werden NUL-getrennt verarbeitet. `.git`, `node_modules`, `coverage` und `dist` werden nicht durchsucht, damit installierte Fremdpakete den lokalen Lauf nicht falsch rot machen. Fehlende Dockerfiles, Discovery- und Logfehler sind fatal. Die zehn lokalen Regressionen verwenden einen kontrollierten Linter; echter Hadolint und Shellcheck laufen in CI.
 
 ## Frontend Build (standalone)
 
@@ -163,7 +163,7 @@ sudo bash install.sh
 
 ## Build-Artefakte
 
-Die aktuelle Version wird in `.version` gespeichert (Plain Text, z.B. `4.5.2` ohne `v`). Diese Version synchronisiert sich mit `backend/package.json` und `frontend/package.json`.
+Die aktuelle Version wird in `.version` gespeichert (Plain Text, z.B. `4.5.2` ohne `v`). Diese Version synchronisiert sich mit `backend/package.json` und `frontend/package.json`; `scripts/ci/check-app-version.mjs` erzwingt die Gleichheit vor dem Image-Build und im Quality-Job. Die früheren `sed`-Stempel suchten `"0.0.0"` und waren wirkungslos; sie sind entfernt. `backend/.git-commit` bleibt als Commit-Marker erhalten.
 
 | Artefakt            | Pfad                          | Beschreibung           |
 | ------------------- | ----------------------------- | ---------------------- |

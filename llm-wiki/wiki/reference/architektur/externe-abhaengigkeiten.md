@@ -72,8 +72,7 @@ Versionsangaben aus `backend/package.json` und `frontend/package.json` im Stand 
 | `@tanstack/react-table`     | 9.3.1              | Tabellen                                         |
 | `tailwindcss`               | ^4.3.3             | CSS-Framework                                    |
 | `@radix-ui/*`               | diverse            | Accessible UI-Primitives                         |
-| `i18next` / `react-i18next` | ^26.5.11 / ^17.1.9 | i18n                                             |
-| `react-intl`                | ^12.1.6            | ICU-Formatierung für Oberflächentexte            |
+| `react-intl`                | ^12.2.1            | ICU-Formatierung und i18n für Oberflächentexte   |
 | `@simplewebauthn/browser`   | ^14.0.0            | WebAuthn/Passkey im Browser                      |
 | `framer-motion`             | ^14.7.1            | Animationen                                      |
 | `recharts`                  | ^3.10.1            | Charts (Analytics)                               |

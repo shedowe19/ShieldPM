@@ -33,20 +33,20 @@ aus dem separaten Repository `shieldpm-nginx` (`GEMINI.md:99-108`).
 
 `.github/workflows/` enthält 13 Workflows:
 
-| Workflow                     | Aufgabe                                            |
-| ---------------------------- | -------------------------------------------------- |
-| `docker.yml`                 | Image bauen und für `develop`/Tags veröffentlichen |
-| `docker-latest.yml`          | Latest-Build mit Smoke-Tests                       |
-| `dockerlint.yml`             | Dockerfile-Linting                                 |
-| `caddy.yml`, `caddy-fmt.yml` | Caddy-Image und Formatprüfung                      |
-| `codeql.yml`                 | statische Sicherheitsanalyse                       |
-| `json.yml`                   | JSON-Validierung                                   |
-| `lint-and-format.yml`        | Biome/Lint/Format, Wiki-Prüfung, Typprüfung, Tests |
-| `npm-updates.yml`            | Abhängigkeitsaktualisierung                        |
-| `shellcheck.yml`             | Shell-Skripte                                      |
-| `spellcheck.yml`             | Rechtschreibung                                    |
-| `tscanner.yml`               | projekt eigene AST-Regeln, read-only               |
-| `wiki-sync.yml`              | `docs/wiki/**` ins GitHub-Wiki spiegeln            |
+| Workflow                     | Aufgabe                                              |
+| ---------------------------- | ---------------------------------------------------- |
+| `docker.yml`                 | Image bauen und für `develop`/Tags veröffentlichen   |
+| `docker-latest.yml`          | Latest-Build mit Smoke-Tests                         |
+| `dockerlint.yml`             | Dockerfile-Linting mit gepinntem Hadolint            |
+| `caddy.yml`, `caddy-fmt.yml` | Caddy-Image und Formatprüfung                        |
+| `codeql.yml`                 | statische Analyse für JavaScript, Python und Actions |
+| `json.yml`                   | JSON-Validierung                                     |
+| `lint-and-format.yml`        | Biome/Lint/Format, Wiki-Prüfung, Typprüfung, Tests   |
+| `npm-updates.yml`            | Abhängigkeitsaktualisierung                          |
+| `shellcheck.yml`             | Shell-Skripte                                        |
+| `spellcheck.yml`             | Rechtschreibung                                      |
+| `tscanner.yml`               | projekt eigene AST-Regeln, read-only                 |
+| `wiki-sync.yml`              | `docs/wiki/**` ins GitHub-Wiki spiegeln              |
 
 Der Job `quality` prüft zusätzlich das interne Wiki mit
 `node llm-wiki/tools/wiki-check.mjs` (Links, Index, Struktur, Redaktion und
@@ -55,6 +55,17 @@ Secret-Muster). Der Schritt braucht keine installierten Abhängigkeiten.
 Der Docker-Workflow baut bei Änderungen an `backend/**`, `frontend/**`,
 `rootfs/**`, `Dockerfile`, `.version` und weiteren Pfaden
 (`.github/workflows/docker.yml:7-24,29-46`).
+
+Qualitäts-Gates im selben Workflow:
+
+- **Biome:** beide Pakete vollständig mit `--error-on-warnings`; die
+  Änderungen-Diff-Logik ist entfernt.
+- **CodeQL:** Matrix `javascript`, `python`, `actions`, jeweils
+  `build-mode: none`; der Autobuild-Schritt ist nicht mehr nötig.
+- **Hadolint:** Version 2.15.1 mit SHA-256-Prüfsumme; `node_modules`,
+  `coverage`, `dist` und `.git` werden nicht nach Dockerfiles durchsucht.
+- **Coverage:** globale und per-Verzeichnis-Schwellen; Details unter
+  [Tests](../testing/overview.md).
 
 ## Lokaler Build
 
@@ -72,6 +83,12 @@ Cache-Test der Backend-Stage genügt ein öffentlicher Dummy-Wert, weil die Stag
 
 - Quelle der Wahrheit sind drei Dateien: `.version`, `backend/package.json`,
   `frontend/package.json` (`GEMINI.md:346-356`).
+- `scripts/ci/check-app-version.mjs` blockiert Quality-Job und Docker-Build,
+  wenn die drei Angaben auseinanderlaufen. Das Backend meldet die
+  `package.json`-Version über `/api`.
+- Die Docker-Workflows schreiben keine Version mehr in die Manifeste. Die
+  früheren `sed`-Aufrufe suchten `"0.0.0"` und waren damit wirkungslos;
+  `backend/.git-commit` bleibt als Commit-Marker für `update-shieldpm`.
 - Vor dem Erhöhen wird der Umfang (Patch/Minor/Major) mit dem Nutzer geklärt.
 - Danach alle drei Dateien ändern und den Commit taggen.
 - Tags folgen `v*` (z. B. `v4.5.2`).

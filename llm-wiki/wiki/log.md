@@ -2,6 +2,49 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] ci/quality | Paket 9: QUAL-04/05, CI-01..03, TEST-01
+
+- Command: Umsetzungsauftrag Paket 9, Branch `fix/ci-hardening` auf
+  `fix/i18n-ux-docs` @ `947e5f83`.
+- Type: ci
+- Areas affected: Frontend-/Backend-Abhängigkeiten, Biome-Konfiguration,
+  Dashboard-Tests, Vitest-Coverage, GitHub-Actions-Workflows für Quality,
+  Docker, CodeQL und Dockerlint, internes Wiki.
+- Files changed: `frontend/package.json`, `frontend/yarn.lock`,
+  `frontend/vite.config.ts`, `frontend/biome.json`, drei Testdateien mit
+  Komponenten-Factories, `AiChat.tsx`, `AnalyticsKpis.tsx`,
+  `pages/Dashboard/{index,index.test,DashboardNotesWidget.test}`,
+  `backend/package.json`, `backend/yarn.lock`, `backend/db.js`,
+  `backend/migrate.js`, `backend/internal/certificate.js`,
+  `backend/biome.json`, `backend/vitest.config.js`,
+  `.github/workflows/{lint-and-format,docker,docker-latest,dockerlint,codeql}.yml`,
+  `scripts/ci/{dockerlint.sh,check-app-version.mjs}`,
+  `scripts/tests/test_dockerlint.py`, `backend/test/ci/{application-version,codeql-workflow}.spec.js`,
+  Workflow-Vertragstests, Wiki.
+- Wiki pages updated: [Projektzustand](./current-project-state.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [Entscheidungen](./decisions/README.md),
+  [Build und Release](./infrastructure/build-and-release.md),
+  [Tests](./testing/overview.md), [Build (Tiefe)](./reference/entwicklung/build.md),
+  [Tests (Tiefe)](./reference/entwicklung/tests.md).
+- New wiki pages: [ADR CI-/Qualitäts-Gates](./decisions/2026-12-06-ci-quality-hardening.md).
+- New TODOs: T-021 und T-027 bleiben für Nginx-Basis/Tags/caddy-fmt/Shell-EOL
+  bzw. `.yarnrc.yml`/Notices offen; T-044 dokumentiert den erledigten Teil.
+- New bugs: keine neuen Produktfehler; die drei Biome-Fehler und der
+  wirkungslose Versions-Stempel waren die Audit-Befunde.
+- New decisions: Biome blockiert den vollständigen Baum, Versionen kommen nur
+  aus `.version`/den Manifesten, CodeQL analysiert drei Sprachen, Hadolint ist
+  gepinnt, Coverage nutzt globale plus Verzeichnis-Schwellen.
+- Open questions: OCI-Label `org.opencontainers.image.version` ist nicht
+  eingeführt; die Anwendungsversion bleibt über `/api` und die Manifeste
+  sichtbar.
+- Next steps: Review des Branches; kein Push/Merge in diesem Paket.
+- Verification: Biome 674/684 Dateien Exit 0 mit `--error-on-warnings`;
+  Backend 337 Dateien/3.157 Tests, Frontend 229/1.096, Python 184; Coverage
+  81,24/74,57/80,62/79,70 bzw. 76,36/70,09/65,24/75,15; Typecheck, Build,
+  Bundle-Budget, Locale-Check, Actionlint 1.7.12 und Dockerlint grün;
+  `node scripts/ci/check-app-version.mjs` meldet `4.5.2`.
+
 ## [2026-12-06] i18n/ux/docs | Paket 8: I18N-01/02, UX-01, DOC-01..05, OPS-01
 
 - Command: Umsetzungsauftrag Paket 8, Branch `fix/i18n-ux-docs` auf

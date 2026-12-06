@@ -5,6 +5,16 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- CI-/Qualitäts-Härtung (lokal, nicht gepusht): `i18next`, `react-i18next`,
+  `jwt-decode` und der `path`-Polyfill sind entfernt, die Lockfiles folgen.
+  Biome prüft beide vollständigen Bäume ohne Warnungen; CodeQL deckt jetzt
+  JavaScript, Python und GitHub Actions ab; Hadolint 2.15.1 ist per SHA-256
+  gepinnt und ignoriert `node_modules`. Die wirkungslosen
+  `0.0.0`-Versions-Stempel sind durch ein `.version`-Konsistenzgate ersetzt.
+  Coverage steigt auf 80/73/79/78 (Backend) und 75/69/64/74 (Frontend) plus
+  Verzeichnis-Schwellen; die Dashboard-Seite ist mit 100 % Lines abgedeckt.
+  ([ADR](./decisions/2026-12-06-ci-quality-hardening.md), [Log](./log.md))
+
 - i18n, Dashboard-UX und Doku-Drift (lokal, nicht gepusht): Der API-Client
   normalisiert `message_i18n` und `messageI18n` zu einem `ApiError`, sodass
   Login-, 2FA- und Setup-Fehler auf Deutsch erscheinen. `en`/`de` sind

@@ -24,7 +24,8 @@
       behoben oder begründet geschlossen.
 - [ ] **T-021 CI und Release.** Abnahme: Version-Stamping wirkt, Hadolint und
       Nginx-Basis sind gepinnt, Tags bereinigt, `caddy-fmt` rebased, Shell-EOL
-      festgelegt.
+      festgelegt. Version-Stamping (entfernt) und Hadolint-Pinning sind mit
+      T-044 erledigt; Nginx-Basis, Tags, `caddy-fmt` und Shell-EOL bleiben offen.
 - [ ] **T-022 Schema-Verträge.** Abnahme: die 87 Schema-Warnungen sind geprüft;
       Vertragstests grün, Restabweichungen dokumentiert.
 - [ ] **T-023 Migrationen.** Abnahme: jede Migration vorwärts und rückwärts auf
@@ -36,7 +37,9 @@
 - [ ] **T-026 Portabilität.** Abnahme: `.tscanner`-Tests plattformneutral,
       Backend-Typecheck umfasst `routes/` und `migrations/`.
 - [ ] **T-027 Konfigurations-Hygiene.** Abnahme: Biome, `.yarnrc.yml`,
-      Notices-Header und CodeQL-Begründung sind konsistent.
+      Notices-Header und CodeQL-Begründung sind konsistent. Biome-Vollgate und
+      CodeQL-Sprachen sind mit T-044 erledigt; `.yarnrc.yml` und Notices-Header
+      bleiben zu prüfen.
 
 ## Blocked
 
@@ -81,6 +84,19 @@
 
 ## Done
 
+- [x] **T-044 CI-/Qualitäts-Härtung (QUAL-04/05, CI-01..03, TEST-01).** Done
+      2026-12-06. Beleg: Branch `fix/ci-hardening` auf `fix/i18n-ux-docs`
+      @ `947e5f83`; `i18next`/`react-i18next`/`jwt-decode` und der
+      `path`-Polyfill entfernt, `node:path` in drei Backend-Dateien,
+      Lockfiles konsistent. Biome 2.6.8 prüft beide vollständigen Bäume ohne
+      Warnungen; CodeQL analysiert JavaScript, Python und Actions;
+      Hadolint 2.15.1 ist per SHA-256 gepinnt und überspringt
+      `node_modules`; Versions-Stempel entfernt und durch
+      `.version`-Konsistenzgate ersetzt; Coverage 80/73/79/78 (Backend) und
+      75/69/64/74 (Frontend) plus Verzeichnis-/Dashboard-Schwellen. Tests:
+      Backend 337 Dateien/3.157 Tests, Frontend 229/1.096, Python 184,
+      Typecheck, Build, Bundle-Budget, Locale-Check, Biome, Actionlint und
+      Dockerlint grün. Nicht gepusht/gemergt.
 - [x] **T-043 i18n, Dashboard-UX und Doku-Drift (I18N-01/02, UX-01, DOC-01..05,
       OPS-01).** Done 2026-12-06. Beleg: Branch `fix/i18n-ux-docs` auf
       `fix/a11y-gate` @ `7d2fe708`; `ApiError` liest `message_i18n` und

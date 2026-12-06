@@ -14,6 +14,7 @@ stehen auf der jeweiligen Bereichsseite und werden hier verlinkt.
 
 | Datum      | Entscheidung                                                                                                      | Status   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------- | -------- |
+| 2026-12-06 | [CI- und Qualitäts-Gates vollständig und reproduzierbar](./2026-12-06-ci-quality-hardening.md)                    | accepted |
 | 2026-12-06 | [Lokalisierte API-Fehler, Locale-Fallback und Dashboard-Zustände](./2026-12-06-i18n-fallback-dashboard-states.md) | accepted |
 | 2026-12-06 | [WCAG-2.2-AA-Release-Gate](./2026-12-06-wcag-a11y-release-gate.md)                                                | accepted |
 | 2026-12-06 | [Build-, Access-List- und Migrations-Performance](./2026-12-06-build-accesslist-migrations-performance.md)        | accepted |
