@@ -104,7 +104,7 @@ This project relies on **TWO** distinct repositories. The Agent must know which 
   - `Dockerfile`: Compiles Nginx from source with specific modules.
   - `/etc/nginx/nginx.conf`: The **master** Nginx configuration file.
   - `crowdsec_nginx.conf`: The Lua init block for CrowdSec.
-* **Relation**: `ShieldPM`'s Dockerfile starts `FROM ghcr.io/shedowe19/shieldpm-nginx:master` (built by `shieldpm-nginx`).
+* **Relation**: `ShieldPM`'s Dockerfile final stage starts `FROM ${SHIELDPM_NGINX_IMAGE}`; CI resolves the image from `shieldpm-nginx` to an immutable digest and passes it as a required build argument.
 * **Agent Note**: If you need to change Nginx _compilation flags_, _modules_, or the _root_ `nginx.conf`, you must modify `shieldpm-nginx`, not `ShieldPM`.
 
 ## 4. Build & Deployment Instructions
@@ -114,8 +114,10 @@ This project relies on **TWO** distinct repositories. The Agent must know which 
 To build the full ShieldPM image:
 
 ```bash
-# Builds frontend, installs backend deps, copies overlays, pulls base image
-docker build -t shieldpm:local .
+# Builds frontend, installs backend deps, copies overlays, pulls the pinned base image
+docker build \
+  --build-arg SHIELDPM_NGINX_IMAGE=ghcr.io/shedowe19/shieldpm-nginx@sha256:<digest> \
+  -t shieldpm:local .
 ```
 
 ### Native / LXC Installation

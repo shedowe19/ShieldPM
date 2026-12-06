@@ -18,7 +18,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   `pages/Dashboard/{index,CertificateExpiryWidget,TopHostsWidget,DashboardNotesWidget}.tsx`
   - Tests, `hooks/useDashboardNotes.ts`, `README.md`, `SECURITY.md`,
     `docker-compose.demo.yaml`, `docs/wiki/{Backup-Restore,Configuration,Development}.md`,
-    `docs/legal/Retention-Plan.md`.
+    `docs/legal/Retention-Plan.md`, `GEMINI.md`.
 - Wiki pages updated: [Projektzustand](./current-project-state.md),
   [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
   [ADR-Index](./decisions/README.md), [Frontend](./frontend/overview.md),
@@ -42,7 +42,8 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 - Next steps: Review des Branches `fix/i18n-ux-docs`; T-024/T-025 getrennt
   weiterführen; kein Merge/Push in diesem Paket.
 - Verification: Commits `ab49013a` (I18N-01), `87c4b2dd` (I18N-02),
-  `548c0a6e` (UX-01), `71f5c1f1` (Doku/Ops); Frontend-Suite 229 Dateien /
+  `548c0a6e` (UX-01), `71f5c1f1` (Doku/Ops) und der abschließende
+  GEMINI-Build-Kommandofix; Frontend-Suite 229 Dateien /
   1088 Tests, Typecheck, Build, Bundle-Budget (CSS 16.852/17.000 Bytes),
   E2E 14/14, `docker compose config` für Demo und Haupt-Compose,
   `node frontend/check-locales.cjs` (Exit 0) und `git diff --check` grün;
