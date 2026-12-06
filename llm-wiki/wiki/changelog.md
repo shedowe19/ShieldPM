@@ -3,6 +3,14 @@
 Ergebnisse für Menschen, neueste zuerst. Die Arbeit selbst steht im [Log](./log.md).
 Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
+## 2026-12-06
+
+- Security-Hotfix B (lokal, nicht gepusht): Delegierte Upstreams und Streams
+  werden aufgelöst und gegen private/reservierte Adressen geprüft; Legacy-
+  IPv4-Formen (`127.1`, `0177.0.0.1`, `0x7f.0.0.1`) werden abgelehnt.
+  Administratoren behalten private Ziele, IPv6 bleibt unverändert.
+  ([Sicherheit](./security/overview.md), [Log](./log.md))
+
 ## 2026-11-23
 
 - Certbot-Erneuerungen erhalten ein 60-Minuten-Zeitbudget: Certbot pollt

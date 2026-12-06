@@ -79,6 +79,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 
 - [Entscheidungen](./decisions/README.md) — ADR-Index
 - [ADR-Vorlage](./decisions/adr-template.md) — Gerüst für neue Entscheidungen
+- [2026-12-06 Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md) — DNS-Auflösung und Admin-Ausnahme für delegierte Ziele
 - [2026-11-04 Wiki-Struktur](./decisions/2026-11-04-wiki-struktur.md) — warum es drei Doku-Ebenen gibt
 - [2026-10-27 Entfernung der Wasm-Laufzeit](./decisions/2026-10-27-entfernung-der-wasm-laufzeit.md) — Ausbau und Migration
 

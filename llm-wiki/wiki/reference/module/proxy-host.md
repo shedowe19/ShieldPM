@@ -42,6 +42,20 @@ nicht überschrieben wird. Das verhindert keine konkurrierenden Änderungen nach
 `frontend/src/modals/HostModal.fresh-data.test.tsx` prüft diese Übergänge mit den tatsächlichen Query-Hooks
 und Formik-Dialogen; die API-Antworten werden dabei simuliert.
 
+## Private-Upstream-Grenze für Delegierte
+
+- `validateUpstreamHost` löst öffentliche Hostnamen für Nicht-Admins mit `dns.lookup({all:true})`
+  auf und prüft jede Antwort gegen Loopback, Private, Link-Local, Reserved, CGNAT, Multicast und
+  Metadata. Schlägt die Auflösung fehl oder ist eine Antwort intern, wird der Schreibvorgang
+  abgelehnt. Die Auflösung erfolgt beim Schreiben; eine spätere DNS-Änderung wird erst bei der
+  nächsten Routing-Änderung erneut geprüft (dokumentiertes Restrisiko, kein Pinning).
+- Legacy-IPv4-Formen wie `127.1`, `0177.0.0.1`, `0x7f.0.0.1` und rein numerische Ganzzahlen
+  werden vor der Namensprüfung abgelehnt, weil `getaddrinfo` sie weiterhin als Loopback auflöst.
+- Dieselbe Grenze gilt für `forward_host`, Custom-Locations und Streams. Administratoren behalten
+  private Ziele; IPv6-Literale werden nicht gelockert.
+- Regressionen: `backend/test/lib/upstream-ssrf.spec.js`,
+  `backend/test/lib/host-input.spec.js`.
+
 ## Konfigurationsvorschau vor dem Speichern
 
 Das Erstellen und Bearbeiten bietet über `ProxyHostConfigPreview.tsx` eine Vorschau der aktuellen Formulardaten.
