@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import axe from "axe-core";
 
@@ -69,6 +71,10 @@ export async function auditAccessibility(page: Page, label: string): Promise<Axe
 
 export async function expectNoSeriousAxeViolations(page: Page, label: string, testInfo?: TestInfo): Promise<AxeAudit> {
 	const audit = await auditAccessibility(page, label);
+	if (process.env.A11Y_REPORT_DIR) {
+		await mkdir(process.env.A11Y_REPORT_DIR, { recursive: true });
+		await writeFile(resolve(process.env.A11Y_REPORT_DIR, `${label}.json`), JSON.stringify(audit, null, 2));
+	}
 	await testInfo?.attach(`${label}-axe.json`, {
 		body: JSON.stringify(audit, null, 2),
 		contentType: "application/json",
