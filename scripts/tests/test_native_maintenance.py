@@ -91,10 +91,13 @@ class NativeMaintenanceTests(unittest.TestCase):
         payload = live_app / "unpacked"
         payload.mkdir(parents=True)
         for filename in ("app/package.json", "html/frontend/index.html", "usr/local/nginx/sbin/nginx",
-                         "rootfs/usr/local/bin/start.sh", "rootfs/usr/local/bin/update-geoip.py"):
+                         "rootfs/usr/local/bin/start.sh", "rootfs/usr/local/bin/update-geoip.py",
+                         "rootfs/usr/local/bin/third-party-binaries.sh"):
             path = payload / filename
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("packaged artifact")
+            path.write_text(
+                "# sourced fixture helper\n" if filename.endswith("third-party-binaries.sh") else "packaged artifact"
+            )
         preamble = INSTALLER[:INSTALLER.index("# This is the same lock")]
         preamble = preamble.replace('if [ "$EUID" -ne 0 ]; then\n  echo "Please run as root"\n  exit 1\nfi', "")
         preamble = preamble.replace("/app/*|/html/frontend/*)", str(live_app) + "/*|/html/frontend/*)")

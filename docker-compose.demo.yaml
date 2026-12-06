@@ -1,6 +1,8 @@
 services:
   app:
-    image: 'ghcr.io/shedowe19/shieldpm:latest'
+    # The demo intentionally follows the newest release; pin the tag for a
+    # reproducible demo installation.
+    image: 'ghcr.io/shedowe19/shieldpm:${SHIELDPM_IMAGE_TAG:-latest}'
     container_name: shieldpm-demo
     restart: unless-stopped
     ports:

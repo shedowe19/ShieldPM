@@ -63,6 +63,7 @@ sleep() { echo "UNEXPECTED_BLOCK"; exit 74; }
 INSTALL_TMP_DIR="$FIXTURE_ROOT/work"
 INSTALL_SOURCE_DIR="$FIXTURE_REPO"
 mkdir "$INSTALL_TMP_DIR"
+. "$FIXTURE_REPO/rootfs/usr/local/bin/third-party-binaries.sh"
 dpkg() { echo amd64; }
 apt-get() { echo apt >> "$FIXTURE_ROOT/preparation"; }
 curl() { echo download >> "$FIXTURE_ROOT/preparation"; return 22; }

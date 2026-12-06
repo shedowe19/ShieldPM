@@ -208,10 +208,13 @@ class FourthInfrastructureTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("package", result.stdout + result.stderr)
         for filename in ("app/package.json", "html/frontend/index.html", "usr/local/nginx/sbin/nginx",
-                         "rootfs/usr/local/bin/start.sh", "rootfs/usr/local/bin/update-geoip.py"):
+                         "rootfs/usr/local/bin/start.sh", "rootfs/usr/local/bin/update-geoip.py",
+                         "rootfs/usr/local/bin/third-party-binaries.sh"):
             path = self.root / filename
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("packaged artifact")
+            path.write_text(
+                "# sourced fixture helper\n" if filename.endswith("third-party-binaries.sh") else "packaged artifact"
+            )
         result = subprocess.run(["bash", str(script)], cwd="/tmp", capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f"SOURCE={self.root}", result.stdout)

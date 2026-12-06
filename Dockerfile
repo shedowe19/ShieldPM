@@ -47,15 +47,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 WORKDIR /app
 
-# Pinned helper binaries change only with this Dockerfile, so keep them in
-# their own layer instead of re-downloading them for every source change.
-RUN curl -fL "https://github.com/TecharoHQ/anubis/releases/download/v1.27.0/anubis-1.27.0-linux-${TARGETARCH}.tar.gz" -o /tmp/anubis.tar.gz && \
-    tar -xzf /tmp/anubis.tar.gz -C /app --strip-components=2 "anubis-1.27.0-linux-${TARGETARCH}/bin/anubis" && \
+# Pinned helper binaries change only with this Dockerfile and the checksum
+# manifest, so keep them in their own layer instead of re-downloading them for
+# every source change. An unknown architecture fails closed.
+COPY rootfs/usr/local/bin/third-party-binaries.sh /usr/local/bin/third-party-binaries.sh
+RUN . /usr/local/bin/third-party-binaries.sh && \
+    curl -fL "https://github.com/TecharoHQ/anubis/releases/download/v${THIRD_PARTY_ANUBIS_VERSION}/anubis-${THIRD_PARTY_ANUBIS_VERSION}-linux-${TARGETARCH}.tar.gz" -o /tmp/anubis.tar.gz && \
+    verify_third_party_sha256 /tmp/anubis.tar.gz anubis "${TARGETARCH}" && \
+    tar -xzf /tmp/anubis.tar.gz -C /app --strip-components=2 "anubis-${THIRD_PARTY_ANUBIS_VERSION}-linux-${TARGETARCH}/bin/anubis" && \
     rm /tmp/anubis.tar.gz && \
     chmod +x /app/anubis && \
-    curl -fL "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/v7.15.3/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" -o "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" && \
-    tar -xzf "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" -C /app --strip-components=1 "oauth2-proxy-v7.15.3.linux-${TARGETARCH}/oauth2-proxy" && \
-    rm "/tmp/oauth2-proxy-v7.15.3.linux-${TARGETARCH}.tar.gz" && \
+    curl -fL "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/v${THIRD_PARTY_OAUTH2_PROXY_VERSION}/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}.tar.gz" -o "/tmp/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}.tar.gz" && \
+    verify_third_party_sha256 "/tmp/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}.tar.gz" oauth2-proxy "${TARGETARCH}" && \
+    tar -xzf "/tmp/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}.tar.gz" -C /app --strip-components=1 "oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}/oauth2-proxy" && \
+    rm "/tmp/oauth2-proxy-v${THIRD_PARTY_OAUTH2_PROXY_VERSION}.linux-${TARGETARCH}.tar.gz" && \
     chmod +x /app/oauth2-proxy
 
 # Install dependencies before the source tree: editing backend code must not

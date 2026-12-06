@@ -259,8 +259,18 @@ printf 'elapsed=%s' "$SECONDS"
 		expect(updater).toContain("systemctl restart shieldpm");
 		expect(updater).toContain("jq");
 		expect(updater).toContain("journalctl --no-pager -u shieldpm -n 100");
-		expect(nativeInstaller).toContain("releases/download/v1.27.0/anubis-1.27.0-linux-$arch.tar.gz");
-		expect(nativeInstaller).toContain("releases/download/v7.15.3/oauth2-proxy-v7.15.3.linux-$arch.tar.gz");
+		expect(nativeInstaller).toContain("THIRD_PARTY_ANUBIS_VERSION");
+		expect(nativeInstaller).toContain("THIRD_PARTY_OAUTH2_PROXY_VERSION");
+		expect(nativeInstaller).toMatch(
+			/releases\/download\/v\$\{THIRD_PARTY_ANUBIS_VERSION\}\/anubis-\$\{THIRD_PARTY_ANUBIS_VERSION\}-linux-\$arch\.tar\.gz/,
+		);
+		expect(nativeInstaller).toMatch(
+			/releases\/download\/v\$\{THIRD_PARTY_OAUTH2_PROXY_VERSION\}\/oauth2-proxy-v\$\{THIRD_PARTY_OAUTH2_PROXY_VERSION\}\.linux-\$arch\.tar\.gz/,
+		);
+		expect(nativeInstaller).toContain('verify_third_party_sha256 "$INSTALL_TMP_DIR/anubis.tar.gz" anubis "$arch"');
+		expect(nativeInstaller).toContain(
+			'verify_third_party_sha256 "$INSTALL_TMP_DIR/oauth2.tar.gz" oauth2-proxy "$arch"',
+		);
 		expect(nativeInstaller).not.toContain("SHOULD_UPDATE_OAUTH2");
 	});
 

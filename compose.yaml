@@ -22,7 +22,10 @@ services:
   # │  SHIELDPM — Main Application                                             │
   # └──────────────────────────────────────────────────────────────────────────┘
   shieldpm:
-    image: ghcr.io/shedowe19/shieldpm:develop
+    # This checked-in default tracks the develop branch. Release installs must
+    # set SHIELDPM_IMAGE_TAG to the matching immutable release tag (for example
+    # SHIELDPM_IMAGE_TAG=v4.5.2) instead of relying on a moving tag.
+    image: ghcr.io/shedowe19/shieldpm:${SHIELDPM_IMAGE_TAG:-develop}
     container_name: shieldpm
     restart: always
     network_mode: host
