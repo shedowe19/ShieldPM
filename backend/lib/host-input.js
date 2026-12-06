@@ -336,7 +336,9 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		Object.hasOwn(data, "forward_scheme") ||
 		Object.hasOwn(data, "forward_host") ||
 		Object.hasOwn(data, "certificate_id") ||
-		Object.hasOwn(data, "ssl_forced");
+		Object.hasOwn(data, "ssl_forced") ||
+		Object.hasOwn(data, "terminal_host") ||
+		Object.hasOwn(data, "terminal_port");
 	if (!touchesRouting) return;
 
 	const scheme = merged.forward_scheme;
@@ -351,6 +353,9 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		await validateUpstreamHost(host, { allowPrivate });
 	} else if (scheme === "terminal") {
 		await validateUpstreamHost(host, { allowPrivate });
+		if (merged.terminal_host !== undefined && merged.terminal_host !== null && merged.terminal_host !== "") {
+			await validateUpstreamHost(merged.terminal_host, { allowPrivate, label: "terminal_host" });
+		}
 		if (!merged.ssl_forced || (!merged.certificate_id && merged.certificate_id !== "new")) {
 			fail("terminal hosts must use TLS (ssl_forced) with a certificate");
 		}

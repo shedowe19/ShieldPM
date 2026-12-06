@@ -1,7 +1,7 @@
 # Sicherheit
 
 Status: active
-Last verified: 2026-11-23
+Last verified: 2026-12-06
 Confidence: high
 
 ## Zweck
@@ -77,6 +77,18 @@ Quarantäne samt Audit bei einer internen Antwort. Die Review-Branches sind wede
 deployed; der Integrationsbranch `fix/security-hotfix-integration` belegt die Kombination.
 Restrisiken und Abweichungen stehen im Übergabedokument `SECURITY-HOTFIX.md` außerhalb des
 Repositories.
+
+## Security-Hardening 2 (lokal, nicht gepusht)
+
+Paket 3 baut auf dem Security-Integrationsbranch auf. Branch
+`fix/security-terminal-hostkey` schließt SEC-05: `terminal_host` läuft durch
+dieselbe Private-/DNS-Grenze wie andere Upstreams (Admin-Ausnahme) und wird beim
+Verbindungsaufbau erneut geprüft. Der SSH-Server-Key wird per TOFU als
+SHA-256-Fingerprint in `proxy_host.terminal_host_key` gepinnt; ein Mismatch
+blockiert, wird als `terminal.host_key_mismatch` auditiert und über den
+dokumentierten Reset-Endpunkt bewusst freigegeben. Details:
+[Terminal (SSH)](../reference/module/terminal.md) und
+[ADR](../decisions/2026-12-06-terminal-hostkey-pinning.md).
 
 ## Sicherheitsdetektion
 

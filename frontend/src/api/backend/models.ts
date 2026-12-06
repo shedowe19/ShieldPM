@@ -235,6 +235,8 @@ export interface ProxyHost {
 	terminalAuthType?: TerminalAuthType;
 	terminalPassword?: string;
 	terminalPrivateKey?: string;
+	/** Read-only TOFU pin; reset through the terminal host-key endpoint. */
+	terminalHostKey?: string | null;
 	// Expansions:
 	owner?: User;
 	accessList?: AccessList;

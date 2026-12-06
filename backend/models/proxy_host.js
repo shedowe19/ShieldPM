@@ -156,6 +156,8 @@ class ProxyHost extends Model {
 	terminal_password;
 	/** @type {string|null} */
 	terminal_private_key;
+	/** @type {string|null} Pinned SHA-256 host key fingerprint; written by the terminal service only. */
+	terminal_host_key;
 	/** @type {number} */
 	upload_relay_enabled;
 	/** @type {number} */

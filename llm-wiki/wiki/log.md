@@ -2,6 +2,41 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] security | SEC-05: Terminal-SSH-Host-Key-Pinning und Ziel-Policy
+
+- Command: Umsetzungsauftrag Paket 3, Branch
+  `fix/security-terminal-hostkey` auf `fix/security-hotfix-integration`
+  @ `e7c631cc`.
+- Type: security
+- Areas affected: Terminal-SSH-Verbindung, Proxy-Host-Validierung,
+  Datenbankschema, Audit-Log, OpenAPI, öffentliche Proxy-Host-Doku.
+- Files changed: `backend/internal/terminal.js`,
+  `backend/internal/proxy-host.js`, `backend/lib/host-input.js`,
+  `backend/lib/terminal-host-key.js`, `backend/lib/security-events.js`,
+  `backend/models/proxy_host.js`,
+  `backend/migrations/20261206090000_add_terminal_host_key.js`,
+  `backend/routes/nginx/proxy_hosts.js`, `backend/schema/**`,
+  `frontend/src/types/enums.ts`, `frontend/src/api/backend/models.ts`,
+  `frontend/src/locale/lang/en.json`, `docs/wiki/Proxy-Hosts.md`,
+  `docs/wiki/Security.md`.
+- Wiki pages updated: [Terminal](./reference/module/terminal.md),
+  [Sicherheit](./security/overview.md), [Aufgaben](./tasks.md),
+  [Changelog](./changelog.md), [Index](./index.md), [ADR-Index](./decisions/README.md).
+- New wiki pages:
+  [ADR Host-Key-Pinning](./decisions/2026-12-06-terminal-hostkey-pinning.md).
+- New TODOs: optionaler UI-Reset-Knopf, Pin-Export für Disaster Recovery,
+  Multi-Address-Failover-Test.
+- New bugs: keine bestätigten.
+- New decisions: TOFU-Pin in eigener, nur service-geschriebener Spalte;
+  expliziter Reset statt Auto-Repin; `terminal_host` an beiden Grenzen
+  validiert.
+- Open questions: Umgang mit mehreren A/AAAA-Antworten und Key-Failover.
+- Next steps: Review und Merge erst nach dem Security-Integrationsbranch.
+- Verification: `terminal-hostkey.spec.js` (5 Tests mit echtem ssh2-Server und
+  zwei Host-Keys), `terminal-host-key.spec.js`, `host-input.spec.js`,
+  `proxy-host.spec.js`, `fourth-published-contracts.spec.js`,
+  `terminal-host-key`-Migrationstest; gezielter Lauf 48 Tests grün.
+
 ## [2026-12-06] security | Security-Hotfix A für SEC-01, SEC-03 und SEC-07
 
 - Command: Umsetzungsauftrag „Security-Hotfix-Paket, Branch A“ auf Basis

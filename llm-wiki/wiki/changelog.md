@@ -5,6 +5,13 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Security-Hardening 2, SEC-05 (lokal, nicht gepusht): Terminal-Ziele laufen
+  durch die Private-/DNS-Grenze mit Admin-Ausnahme und werden beim Connect
+  erneut geprüft. SSH-Host-Keys werden per TOFU als SHA-256 gepinnt; ein
+  Mismatch blockiert, wird auditiert und kann nur über einen berechtigten
+  Reset-Endpunkt neu gepinnt werden.
+  ([Terminal](./reference/module/terminal.md), [Log](./log.md))
+
 - Security-Hotfix A (lokal, nicht gepusht): Maintenance-Datetimes werden strikt
   validiert und in Nginx/HTML als Zeichenreferenzen ausgegeben; Upstream-Pools
   prüfen Ziele, Host-Header und SNI mit dem Zugriffskontext und sperren

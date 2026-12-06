@@ -120,6 +120,49 @@ describe("host input validation", () => {
 		).resolves.toBeUndefined();
 	});
 
+	it("applies the delegated public-upstream policy to terminal_host", async () => {
+		const terminal = (terminal_host) => ({
+			forward_scheme: "terminal",
+			forward_host: "example.com",
+			terminal_host,
+			ssl_forced: true,
+			certificate_id: 4,
+		});
+		await expect(validateProxyHostFields(access(false), terminal("127.0.0.1"))).rejects.toThrow(/terminal_host/);
+		await expect(validateProxyHostFields(access(false), terminal("169.254.169.254"))).rejects.toThrow(
+			/terminal_host/,
+		);
+		await expect(validateProxyHostFields(access(false), terminal("localhost"))).rejects.toThrow(/terminal_host/);
+		dnsState.lookup.mockImplementation(async (name) => [
+			{ address: name === "private.example.test" ? "10.0.0.5" : "93.184.216.34", family: 4 },
+		]);
+		await expect(validateProxyHostFields(access(false), terminal("private.example.test"))).rejects.toThrow(
+			/terminal_host/,
+		);
+		await expect(validateProxyHostFields(access(false), terminal("ssh.example.test"))).resolves.toBeUndefined();
+		await expect(validateProxyHostFields(access(true), terminal("127.0.0.1"))).resolves.toBeUndefined();
+		await expect(validateProxyHostFields(access(true), terminal("nextcloud"))).resolves.toBeUndefined();
+	});
+
+	it("revalidates terminal_host when a later update only changes the SSH target", async () => {
+		dnsState.lookup.mockImplementation(async (name) => [
+			{ address: name === "private.example.test" ? "10.0.0.5" : "93.184.216.34", family: 4 },
+		]);
+		await expect(
+			validateProxyHostFields(
+				access(false),
+				{ terminal_host: "private.example.test" },
+				{
+					forward_scheme: "terminal",
+					forward_host: "ssh.example.test",
+					terminal_host: "ssh.example.test",
+					ssl_forced: true,
+					certificate_id: 4,
+				},
+			),
+		).rejects.toThrow(/terminal_host/);
+	});
+
 	it("validates redirection and stream fields", async () => {
 		await expect(
 			validateRedirectionHostFields(access(false), { forward_domain_name: "example.com" }),
