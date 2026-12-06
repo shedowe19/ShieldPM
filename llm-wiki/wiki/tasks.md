@@ -81,6 +81,13 @@
 
 ## Done
 
+- [x] **T-038 Integrationsbeleg SEC-05 + SEC-04.** Done 2026-12-06. Beleg:
+      Branch `fix/security-hardening2-integration` (Merge von
+      `99d2236f` und `a63d2af0` auf `e7c631cc`); Konflikte in
+      `host-input.js`-Kombination und Wiki additiv aufgelöst. Fokussierte
+      Kombination 122 Tests, volle Backend-Suite 3094/58, Backend- und
+      Frontend-Typecheck, `EventFormatter` 101 Tests, Wiki-Check PASS.
+      Nicht gepusht/gemergt.
 - [x] **T-036 Terminal-SSH-Host-Key-Pinning (SEC-05).** Done 2026-12-06. Beleg:
       Branch `fix/security-terminal-hostkey` (gestapelt auf
       `fix/security-hotfix-integration`); TOFU-Pin in

@@ -5,6 +5,13 @@ Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
 ## 2026-12-06
 
+- Security-Hardening 2, Integrationsbeleg (lokal, nicht gepusht): Der Branch
+  `fix/security-hardening2-integration` vereinigt SEC-05 und SEC-04. Die
+  kombinierte Validierung in `host-input.js` und die additiven Wiki-/Schema-
+  Tests sind konfliktfrei zusammengeführt; die volle Backend-Suite und die
+  Frontend-/Wiki-Prüfungen sind grün.
+  ([Log](./log.md), [Sicherheit](./security/overview.md))
+
 - Security-Hardening 2, SEC-05 (lokal, nicht gepusht): Terminal-Ziele laufen
   durch die Private-/DNS-Grenze mit Admin-Ausnahme und werden beim Connect
   erneut geprüft. SSH-Host-Keys werden per TOFU als SHA-256 gepinnt; ein

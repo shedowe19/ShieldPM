@@ -2,6 +2,37 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] security | SEC-05 + SEC-04 integriert und kombiniert geprüft
+
+- Command: Nacharbeit Paket 3, Integrationsbranch
+  `fix/security-hardening2-integration` direkt von
+  `fix/security-hotfix-integration` @ `e7c631cc`; Merge von
+  `fix/security-terminal-hostkey` (`99d2236f`) und `fix/security-ai-schema`
+  (`a63d2af0`) mit `--no-ff`.
+- Type: security
+- Areas affected: kombinierte Host-Validierung, Terminal-Host-Key-Pinning,
+  AI-/Rate-Limit-Vertrag, Wiki und öffentliche Doku.
+- Files changed: `backend/lib/host-input.js` (Terminal-Ziel-Validierung und
+  `adv_limit_req_unit` automatisch zusammengeführt und geprüft),
+  `backend/test/schema/fourth-published-contracts.spec.js` (beide
+  Vertragstests additiv behalten), Wiki-Seiten `changelog`,
+  `current-project-state`, `decisions/README`, `index`, `log`,
+  `security/overview`, `tasks` (additiv).
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), [Index](./index.md),
+  [ADR-Index](./decisions/README.md), [Projektzustand](./current-project-state.md).
+- New wiki pages: keine.
+- New TODOs: keine.
+- New bugs: keine bestätigten.
+- New decisions: keine neuen; beide ADRs bleiben `accepted`.
+- Open questions: keine neuen.
+- Next steps: Review des Integrationsbranches; Merge nach `develop` erst nach
+  dem Security-Integrationsbranch.
+- Verification: fokussierte Kombination 122 Tests grün; volle Backend-Suite
+  3094 passed / 58 skipped (3152 Tests, 319 Dateien passed, 11 skipped) mit
+  `--maxWorkers=4`; Backend- und Frontend-Typecheck sauber;
+  `EventFormatter.test.tsx` 101 passed; Wiki-Check PASS.
+
 ## [2026-12-06] security | SEC-05: Terminal-SSH-Host-Key-Pinning und Ziel-Policy
 
 - Command: Umsetzungsauftrag Paket 3, Branch
