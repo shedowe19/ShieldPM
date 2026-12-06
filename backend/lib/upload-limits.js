@@ -21,11 +21,26 @@ export const AVATAR_UPLOAD_LIMITS = Object.freeze({
 	fieldSize: 16 * 1024,
 });
 
-/** Count every uploaded file, including a repeated field. */
-export const uploadedFileCount = (files) =>
-	Object.values(files || {}).reduce((count, file) => count + (Array.isArray(file) ? file.length : 1), 0);
+/**
+ * Count every uploaded file, including a repeated field.
+ * @param {unknown} files
+ * @returns {number}
+ */
+export const uploadedFileCount = (files) => {
+	let total = 0;
+	for (const file of Object.values(/** @type {Record<string, unknown>} */ (files || {}))) {
+		total += Array.isArray(file) ? file.length : 1;
+	}
+	return total;
+};
 
-/** Reject a request that exceeded the form's file cardinality. */
+/**
+ * Reject a request that exceeded the form's file cardinality.
+ * @param {unknown} files
+ * @param {number} maximum
+ * @param {string} label
+ * @returns {void}
+ */
 export const assertUploadedFileCount = (files, maximum, label) => {
 	if (uploadedFileCount(files) > maximum) {
 		throw new errs.ValidationError(`${label} accepts at most ${maximum} file${maximum === 1 ? "" : "s"}`);

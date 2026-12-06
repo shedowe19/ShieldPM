@@ -1,5 +1,9 @@
 export const retiredHostMetadataFields = ["wasm_filters", "wasmFilters", "wasm_status", "wasmStatus"];
 
+/**
+ * @param {unknown} value
+ * @returns {unknown}
+ */
 const decode = (value) => {
 	let result = value;
 	for (let depth = 0; depth < 2 && typeof result === "string"; depth++) {
@@ -9,7 +13,11 @@ const decode = (value) => {
 	return result;
 };
 
-/** Legacy imports may serialize metadata twice; unknown root shapes must never become public hosts. */
+/**
+ * Legacy imports may serialize metadata twice; unknown root shapes must never become public hosts.
+ * @param {unknown} value
+ * @returns {Record<string, unknown>}
+ */
 export const readRetiredHostMetadata = (value) => {
 	if (value === undefined || value === null) return {};
 	let result;
@@ -20,9 +28,13 @@ export const readRetiredHostMetadata = (value) => {
 	}
 	if (!result || typeof result !== "object" || Array.isArray(result))
 		throw new TypeError("Host metadata requires review before removed request filters can be migrated");
-	return result;
+	return /** @type {Record<string, unknown>} */ (result);
 };
 
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
 const activeBindings = (value) => {
 	if (value === undefined || value === null) return false;
 	let filters;
@@ -38,22 +50,34 @@ const activeBindings = (value) => {
 			typeof filter !== "object" ||
 			Array.isArray(filter) ||
 			!Object.hasOwn(filter, "enabled") ||
-			Boolean(filter.enabled),
+			Boolean(/** @type {Record<string, unknown>} */ (filter).enabled),
 	);
 };
 
-/** Ambiguous binding shapes remain disabled until an administrator reviews the removed policy. */
+/**
+ * Ambiguous binding shapes remain disabled until an administrator reviews the removed policy.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
 export const hasActiveRetiredHostBindings = (value) => {
 	const meta = readRetiredHostMetadata(value);
 	return [meta.wasm_filters, meta.wasmFilters].some(activeBindings);
 };
 
-/** Removing an active request policy must never silently expose its former upstream. */
+/**
+ * Removing an active request policy must never silently expose its former upstream.
+ * @template {object} T
+ * @param {T} host
+ * @returns {T}
+ */
 export const retireHostRuntime = (host) => {
-	const active = hasActiveRetiredHostBindings(host.meta);
-	const previous = readRetiredHostMetadata(host.meta);
+	const source = /** @type {Record<string, unknown>} */ (host);
+	const active = hasActiveRetiredHostBindings(source.meta);
+	const previous = readRetiredHostMetadata(source.meta);
 	const meta = Object.fromEntries(
 		Object.entries(previous).filter(([name]) => !retiredHostMetadataFields.includes(name)),
 	);
-	return active ? { ...host, enabled: 0, meta: { ...meta, nginx_online: false } } : { ...host, meta };
+	return /** @type {T} */ (
+		active ? { ...source, enabled: 0, meta: { ...meta, nginx_online: false } } : { ...source, meta }
+	);
 };

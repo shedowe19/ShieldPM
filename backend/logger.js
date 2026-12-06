@@ -31,9 +31,17 @@ const SECRET_NAME_PATTERN =
 
 const NON_SECRET_NAME_PATTERN = /^(?:has_|is_|.*_configured$)/i;
 
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 const toSnakeCase = (value) => value.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
 
-/** True for field names whose value must never be logged. */
+/**
+ * True for field names whose value must never be logged.
+ * @param {unknown} name
+ * @returns {boolean}
+ */
 export const isSecretFieldName = (name) => {
 	if (typeof name !== "string" || !name) return false;
 	if (NON_SECRET_NAME_PATTERN.test(name)) return false;
@@ -59,6 +67,8 @@ const PRIVATE_KEY_HEADERS = PRIVATE_KEY_LABELS.map((label) => `-----BEGIN ${labe
  * many `-----BEGIN` markers without an end marker. This scanner advances a
  * cursor, so every byte is visited once. An unterminated block redacts the
  * remaining text instead of leaving it in the log.
+ * @param {string} text
+ * @returns {string}
  */
 const redactPrivateKeys = (text) => {
 	let cursor = 0;
@@ -91,7 +101,11 @@ const PROVIDER_KEY =
 const KEYS_JSON_VALUE = /("?(?:encryptionKey|privateKey|private_key|key)"?\s*[:=]\s*")([^"]*)(")/g;
 const LONG_HEX_SECRET = /\b[a-f0-9]{64}\b/gi;
 
-/** Redacts credentials that appear inside an arbitrary string. */
+/**
+ * Redacts credentials that appear inside an arbitrary string.
+ * @param {unknown} value
+ * @returns {unknown}
+ */
 export const redactText = (value) => {
 	if (typeof value !== "string") return value;
 	return redactPrivateKeys(value)
@@ -102,7 +116,17 @@ export const redactText = (value) => {
 		.replace(LONG_HEX_SECRET, REDACTED);
 };
 
+/**
+ * @typedef {Error & { code?: unknown, status?: unknown }} RedactableError
+ * @typedef {Record<string, unknown>} RedactedObject
+ */
+
+/**
+ * @param {RedactableError} error
+ * @returns {RedactedObject}
+ */
 const redactError = (error) => {
+	/** @type {RedactedObject} */
 	const result = {
 		name: error.name,
 		message: redactText(error.message),
@@ -113,6 +137,12 @@ const redactError = (error) => {
 	return result;
 };
 
+/**
+ * @param {unknown} value
+ * @param {number} depth
+ * @param {WeakSet<object>} seen
+ * @returns {unknown}
+ */
 const redactValue = (value, depth, seen) => {
 	if (value === null || value === undefined) return value;
 	if (typeof value === "string") return redactText(value);
@@ -127,7 +157,7 @@ const redactValue = (value, depth, seen) => {
 		if (depth > MAX_DEPTH) return "[Object]";
 		seen.add(value);
 		try {
-			if (value instanceof Error) return redactError(value);
+			if (value instanceof Error) return redactError(/** @type {RedactableError} */ (value));
 			if (Array.isArray(value)) return value.map((entry) => redactValue(entry, depth + 1, seen));
 			return Object.fromEntries(
 				Object.entries(value).map(([key, entry]) => [
@@ -157,9 +187,17 @@ export const redact = (value) => {
 	}
 };
 
-/** Redacts every argument of a logger call. */
+/**
+ * Redacts every argument of a logger call.
+ * @param {unknown[]} args
+ * @returns {unknown[]}
+ */
 export const redactArgs = (args) => args.map((arg) => redact(arg));
 
+/**
+ * @param {string} scope
+ * @returns {import("signale").Signale}
+ */
 const createLogger = (scope) => {
 	const instance = new signale.Signale({ scope, ...opts });
 	// Only logger methods are wrapped; configuration/state access still works.
@@ -168,7 +206,9 @@ const createLogger = (scope) => {
 			const value = Reflect.get(target, property, target);
 			if (typeof value !== "function") return value;
 			if (!Object.hasOwn(target, property)) return value.bind(target);
-			return (...args) => value.apply(target, redactArgs(args));
+			/** @type {(...args: unknown[]) => unknown} */
+			const wrapped = (...args) => value.apply(target, redactArgs(args));
+			return wrapped;
 		},
 	});
 };
@@ -188,6 +228,10 @@ const oidc = createLogger("OIDC");
 const analytics = createLogger("Analytics");
 const internal = createLogger("Internal ");
 
+/**
+ * @param {import("signale").Signale} logger
+ * @param {...unknown} args
+ */
 const debug = (logger, ...args) => {
 	logger.debug(...redactArgs(args));
 };

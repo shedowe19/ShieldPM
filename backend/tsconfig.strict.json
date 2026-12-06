@@ -1,0 +1,22 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "strict": true,
+        "types": ["node"]
+    },
+    "include": [],
+    "files": [
+        "types/vendor-modules.d.ts",
+        "lib/encryption.js",
+        "lib/encrypted-json.js",
+        "lib/host-input.js",
+        "lib/host-traffic-policy.js",
+        "lib/terminal-host-key.js",
+        "lib/upload-limits.js",
+        "lib/config.js",
+        "lib/error.js",
+        "lib/host-response.js",
+        "lib/retired-host-metadata.js",
+        "logger.js"
+    ]
+}

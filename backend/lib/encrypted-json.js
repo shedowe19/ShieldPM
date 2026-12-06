@@ -70,20 +70,33 @@ export const JSON_SECRET_COLUMNS = [
 
 const HEX_PATTERN = /^[a-f0-9]+$/i;
 
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
 const isPlainObject = (value) =>
 	Boolean(value) && typeof value === "object" && !Array.isArray(value) && !Buffer.isBuffer(value);
 
+/**
+ * @param {unknown} value
+ * @returns {Record<string, unknown> | null}
+ */
 const asObject = (value) => {
 	if (isPlainObject(value)) return value;
 	if (typeof value !== "string") return null;
 	try {
-		const parsed = JSON.parse(value);
+		const parsed = /** @type {unknown} */ (JSON.parse(value));
 		return isPlainObject(parsed) ? parsed : null;
 	} catch {
 		return null;
 	}
 };
 
+/**
+ * @param {unknown} object
+ * @param {string[]} segments
+ * @returns {unknown}
+ */
 const getAtPath = (object, segments) => {
 	let current = object;
 	for (const segment of segments) {
@@ -93,7 +106,13 @@ const getAtPath = (object, segments) => {
 	return current;
 };
 
-/** Clone only the objects along the path so the caller's value is never mutated. */
+/**
+ * Clone only the objects along the path so the caller's value is never mutated.
+ * @param {Record<string, unknown>} object
+ * @param {string[]} segments
+ * @param {unknown} value
+ * @returns {Record<string, unknown>}
+ */
 const setAtPath = (object, segments, value) => {
 	let current = { ...object };
 	const root = current;
@@ -114,6 +133,8 @@ const setAtPath = (object, segments, value) => {
 /**
  * A malformed or truncated envelope must not be mistaken for a plaintext
  * secret. Legacy plaintext tokens/URLs/PEM data do not match this shape.
+ * @param {string} value
+ * @returns {boolean}
  */
 const looksLikeCiphertext = (value) => {
 	if (value.startsWith("v2:")) return true;
@@ -130,6 +151,12 @@ const looksLikeCiphertext = (value) => {
 /** Exposed for the backfill command's fail-closed check. */
 export const looksLikeEncryptedValue = looksLikeCiphertext;
 
+/**
+ * @param {string} label
+ * @param {string} field
+ * @param {unknown} cause
+ * @returns {Error & { code: string }}
+ */
 const decryptionFailure = (label, field, cause) => {
 	const error = new errs.InternalError(
 		`Stored secret ${label}.${field} cannot be decrypted; check the ShieldPM encryption key configuration`,
@@ -138,8 +165,19 @@ const decryptionFailure = (label, field, cause) => {
 	return Object.assign(error, { code: "SECRET_DECRYPTION_FAILED" });
 };
 
+/**
+ * @param {string} label
+ * @param {string} field
+ * @returns {Error & { code: string }}
+ */
 const invalidCiphertext = (label, field) => decryptionFailure(label, field, new Error("Invalid encrypted text format"));
 
+/**
+ * @param {unknown} value
+ * @param {string} field
+ * @param {string} label
+ * @returns {unknown}
+ */
 const encryptValue = (value, field, label) => {
 	if (typeof value !== "string" || value === "" || value === JSON_SECRET_MASK) return value;
 	if (isEncrypted(value)) {
@@ -158,6 +196,12 @@ const encryptValue = (value, field, label) => {
 	return encrypt(value);
 };
 
+/**
+ * @param {unknown} value
+ * @param {string} field
+ * @param {string} label
+ * @returns {unknown}
+ */
 const decryptValue = (value, field, label) => {
 	if (typeof value !== "string" || value === "" || value === JSON_SECRET_MASK) return value;
 	if (isEncrypted(value)) {
@@ -171,6 +215,12 @@ const decryptValue = (value, field, label) => {
 	return value;
 };
 
+/**
+ * @param {unknown} value
+ * @param {string[]} fields
+ * @param {(value: unknown, field: string) => unknown} transform
+ * @returns {unknown}
+ */
 const transformFields = (value, fields, transform) => {
 	const source = asObject(value);
 	if (!source || !Array.isArray(fields) || fields.length === 0) return value;

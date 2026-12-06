@@ -14,6 +14,52 @@ import { redactRepositoryUrl } from "./host-response.js";
  * service before a row is written.
  */
 
+/** @typedef {import("./types.js").Access} Access */
+
+/**
+ * @typedef {Object} UpstreamOptions
+ * @property {boolean} [allowPrivate]
+ * @property {string} [label]
+ */
+
+/**
+ * @typedef {Object} UpstreamResolution
+ * @property {string} host
+ * @property {string[] | null} addresses
+ */
+
+/**
+ * @typedef {Object} LocationInput
+ * @property {unknown} [path]
+ * @property {unknown} [forward_query]
+ * @property {unknown} [forward_host]
+ * @property {unknown} [forward_scheme]
+ * @property {unknown} [advanced_config]
+ */
+
+/**
+ * @typedef {Object} HostInput
+ * @property {unknown} [advanced_config]
+ * @property {unknown} [bandwidth_limit]
+ * @property {unknown} [adv_limit_req_unit]
+ * @property {unknown} [maintenance_start]
+ * @property {unknown} [maintenance_end]
+ * @property {unknown} [git_repo_url]
+ * @property {unknown} [forward_query]
+ * @property {unknown} [index_file]
+ * @property {string} [forward_path]
+ * @property {{ path?: unknown, forward_query?: unknown, forward_host?: unknown, forward_scheme?: unknown, advanced_config?: unknown }[]} [locations]
+ * @property {string} [forward_scheme]
+ * @property {string} [forward_host]
+ * @property {unknown} [certificate_id]
+ * @property {unknown} [ssl_forced]
+ * @property {string} [terminal_host]
+ * @property {unknown} [terminal_port]
+ * @property {string} [forward_domain_name]
+ * @property {string} [forwarding_host]
+ * @property {string | number} [forwarding_port]
+ */
+
 const CONTROL_OR_SPACE = /[\p{Cc}\s]/u;
 const NGINX_META = /[;{}"'`\\#]/u;
 const LUA_META = /[;$]/u;
@@ -42,20 +88,39 @@ const PRIVATE_RANGES = new Set([
 	"unspecified",
 ]);
 
+/**
+ * @param {string} message
+ * @returns {never}
+ */
 const fail = (message) => {
 	throw new errs.ValidationError(message);
 };
 
+/**
+ * @param {unknown} value
+ * @param {string} label
+ * @param {number} [maxLength]
+ * @returns {string}
+ */
 const requireString = (value, label, maxLength = 2048) => {
-	if (typeof value !== "string" || value.length > maxLength) {
+	if (typeof value !== "string") {
 		fail(`${label} must be a string of at most ${maxLength} characters`);
 	}
-	if (CONTROL_OR_SPACE.test(value)) {
+	const text = /** @type {string} */ (value);
+	if (text.length > maxLength) {
+		fail(`${label} must be a string of at most ${maxLength} characters`);
+	}
+	if (CONTROL_OR_SPACE.test(text)) {
 		fail(`${label} must not contain whitespace or control characters`);
 	}
-	return value;
+	return text;
 };
 
+/**
+ * @param {Access | undefined | null} access
+ * @param {string} label
+ * @returns {Promise<void>}
+ */
 const requireAdmin = async (access, label) => {
 	// Internal callers and legacy tests do not always expose a full Access
 	// instance. Production access objects always provide isAdmin().
@@ -64,34 +129,55 @@ const requireAdmin = async (access, label) => {
 	}
 };
 
-/** Strip a single trailing dot so `example.com.` is treated like `example.com`. */
+/**
+ * Strip a single trailing dot so `example.com.` is treated like `example.com`.
+ * @param {string} value
+ * @returns {string}
+ */
 const trimHostname = (value) => (value.endsWith(".") ? value.slice(0, -1) : value);
 
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 const ipRange = (value) => {
 	const parsed = ipaddr.parse(value);
-	if (parsed.kind() === "ipv6" && /** @type {any} */ (parsed).isIPv4MappedAddress()) {
-		return /** @type {any} */ (parsed).toIPv4Address().range();
+	if (parsed.kind() === "ipv6") {
+		const ipv6 = /** @type {import("ipaddr.js").IPv6} */ (parsed);
+		if (ipv6.isIPv4MappedAddress()) return ipv6.toIPv4Address().range();
 	}
 	return parsed.range();
 };
 
+/**
+ * @param {string} value
+ * @returns {boolean}
+ */
 const isPrivateAddress = (value) => PRIVATE_RANGES.has(ipRange(value));
 
-/** Reject shorthand/octal/hex IPv4 forms that getaddrinfo still resolves. */
+/**
+ * Reject shorthand/octal/hex IPv4 forms that getaddrinfo still resolves.
+ * @param {string} value
+ * @returns {boolean}
+ */
 const isAmbiguousIpv4Literal = (value) =>
 	NUMERIC_IPV4_LABEL.test(value) || value.split(".").every((part) => NUMERIC_IPV4_LABEL.test(part));
 
+/**
+ * @param {string} host
+ * @param {string} label
+ * @returns {Promise<string[]>}
+ */
 const assertPublicResolution = async (host, label) => {
-	let addresses;
+	/** @type {import("node:dns").LookupAddress[]} */
+	let addresses = [];
 	try {
-		addresses = await lookupDns(
-			host,
-			/** @type {any} */ ({
-				all: true,
-				verbatim: true,
-				signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
-			}),
-		);
+		const options = /** @type {import("node:dns").LookupAllOptions & { signal?: AbortSignal }} */ ({
+			all: true,
+			verbatim: true,
+			signal: AbortSignal.timeout(DNS_TIMEOUT_MS),
+		});
+		addresses = await lookupDns(host, options);
 	} catch {
 		fail(`${label} could not be resolved to a public address`);
 	}
@@ -108,6 +194,10 @@ const assertPublicResolution = async (host, label) => {
 	return publicAddresses;
 };
 
+/**
+ * @param {string} value
+ * @returns {boolean}
+ */
 const isInternalName = (value) => {
 	const host = value.toLowerCase();
 	return (
@@ -124,19 +214,22 @@ const isInternalName = (value) => {
  * Validate an upstream host. `allowPrivate` is true only for administrators:
  * delegated users may only point at public upstreams, never at loopback,
  * link-local/metadata, private networks, or the manager's own sockets.
+ * @param {unknown} value
+ * @param {UpstreamOptions} [options]
+ * @returns {Promise<UpstreamResolution>}
  */
 export const resolveUpstreamHost = async (value, { allowPrivate = false, label = "forward_host" } = {}) => {
-	requireString(value, label, 253);
-	if (value.startsWith("unix:")) {
+	const hostValue = requireString(value, label, 253);
+	if (hostValue.startsWith("unix:")) {
 		if (!allowPrivate) {
 			fail(`${label} must not use a unix socket for delegated users`);
 		}
-		if (!/^unix:\/[A-Za-z0-9._/-]+:$/u.test(value) || value.includes("..")) {
+		if (!/^unix:\/[A-Za-z0-9._/-]+:$/u.test(hostValue) || hostValue.includes("..")) {
 			fail(`${label} contains an invalid unix socket path`);
 		}
-		return { host: value, addresses: null };
+		return { host: hostValue, addresses: null };
 	}
-	let bare = value;
+	let bare = hostValue;
 	if (bare.startsWith("[") && bare.endsWith("]")) {
 		bare = bare.slice(1, -1);
 		if (net.isIP(bare) !== 6) fail(`${label} must contain a valid IPv6 address inside brackets`);
@@ -174,19 +267,29 @@ export const resolveUpstreamHost = async (value, { allowPrivate = false, label =
 	return { host: lower, addresses: null };
 };
 
-/** Validate an upstream host and return the validated public addresses when delegated. */
+/**
+ * Validate an upstream host and return the validated public addresses when delegated.
+ * @param {unknown} value
+ * @param {UpstreamOptions} [options]
+ * @returns {Promise<string>}
+ */
 export const validateUpstreamHost = async (value, options = {}) => (await resolveUpstreamHost(value, options)).host;
 
-/** Validate a filesystem root used by `forward_scheme: "path"`. */
+/**
+ * Validate a filesystem root used by `forward_scheme: "path"`.
+ * @param {unknown} value
+ * @param {{ allowPrivate?: boolean }} [options]
+ * @returns {string}
+ */
 export const validateWebRoot = (value, { allowPrivate = false } = {}) => {
-	requireString(value, "forward_host", 4096);
-	if (!value.startsWith("/")) fail("forward_host must be an absolute path in path mode");
-	if (value.split("/").includes("..")) fail("forward_host must not contain '..' segments");
-	if (NGINX_META.test(value) || LUA_META.test(value)) {
+	const root = requireString(value, "forward_host", 4096);
+	if (!root.startsWith("/")) fail("forward_host must be an absolute path in path mode");
+	if (root.split("/").includes("..")) fail("forward_host must not contain '..' segments");
+	if (NGINX_META.test(root) || LUA_META.test(root)) {
 		fail("forward_host contains characters that are not allowed in an Nginx root");
 	}
-	const normalized = path.posix.normalize(value);
-	if (normalized !== value && normalized !== `${value}/`) {
+	const normalized = path.posix.normalize(root);
+	if (normalized !== root && normalized !== `${root}/`) {
 		fail("forward_host must be a normalized absolute path");
 	}
 	if (!allowPrivate) {
@@ -198,83 +301,117 @@ export const validateWebRoot = (value, { allowPrivate = false } = {}) => {
 	return normalized;
 };
 
-/** Validate a literal Nginx location path (no regex or modifier). */
+/**
+ * Validate a literal Nginx location path (no regex or modifier).
+ * @param {unknown} value
+ * @returns {string}
+ */
 export const validateLocationPath = (value) => {
-	requireString(value, "location path", 1024);
-	if (!LOCATION_PATH.test(value)) {
+	const location = requireString(value, "location path", 1024);
+	if (!LOCATION_PATH.test(location)) {
 		fail("location path must be a literal path beginning with '/' without regex or Nginx syntax");
 	}
-	if (value.split("/").includes("..")) fail("location path must not contain '..' segments");
-	return value;
+	if (location.split("/").includes("..")) fail("location path must not contain '..' segments");
+	return location;
 };
 
-/** Validate a query string appended via `set $args`. */
+/**
+ * Validate a query string appended via `set $args`.
+ * @param {unknown} value
+ * @returns {string | null | undefined}
+ */
 export const validateForwardQuery = (value) => {
-	if (value === null || value === undefined || value === "") return value;
-	requireString(value, "forward_query", 4096);
-	if (LUA_META.test(value) || !QUERY_VALUE.test(value)) {
+	if (value === null || value === undefined || value === "") return /** @type {string | null | undefined} */ (value);
+	const query = requireString(value, "forward_query", 4096);
+	if (LUA_META.test(query) || !QUERY_VALUE.test(query)) {
 		fail("forward_query contains characters that are not allowed in an Nginx query string");
 	}
-	return value;
+	return query;
 };
 
-/** Validate the `index` directive value. */
+/**
+ * Validate the `index` directive value.
+ * @param {unknown} value
+ * @returns {string | null | undefined}
+ */
 export const validateIndexFile = (value) => {
-	if (value === null || value === undefined || value === "") return value;
-	requireString(value, "index_file", 255);
-	if (LUA_META.test(value) || !INDEX_FILE.test(value)) {
+	if (value === null || value === undefined || value === "") return /** @type {string | null | undefined} */ (value);
+	const index = requireString(value, "index_file", 255);
+	if (LUA_META.test(index) || !INDEX_FILE.test(index)) {
 		fail("index_file must be a relative file path without '..' or Nginx syntax");
 	}
-	return value;
+	return index;
 };
 
-/** Validate a bandwidth value accepted by the Lua limiter. */
+/**
+ * Validate a bandwidth value accepted by the Lua limiter.
+ * @param {unknown} value
+ * @returns {string | null | undefined}
+ */
 export const validateBandwidthLimit = (value) => {
-	if (value === null || value === undefined || value === "") return value;
-	if (typeof value !== "string" || !BANDWIDTH_LIMIT.test(value)) {
+	if (value === null || value === undefined || value === "") return /** @type {string | null | undefined} */ (value);
+	if (typeof value !== "string") {
 		fail("bandwidth_limit must be a number followed by an optional k or m suffix");
 	}
-	return value;
+	const bandwidth = /** @type {string} */ (value);
+	if (!BANDWIDTH_LIMIT.test(bandwidth)) {
+		fail("bandwidth_limit must be a number followed by an optional k or m suffix");
+	}
+	return bandwidth;
 };
 
 /**
  * Repository URLs are locators, not credential stores. Embedded userinfo or
  * query tokens would otherwise be persisted and later leak through git-status,
  * audit metadata or support bundles. Tokens belong in `git_credentials`.
+ * @param {unknown} value
+ * @returns {string | null | undefined}
  */
 export const validateGitRepositoryUrl = (value) => {
-	if (value === null || value === undefined || value === "") return value;
-	requireString(value, "git_repo_url", 2048);
-	if (redactRepositoryUrl(value) !== value) {
+	if (value === null || value === undefined || value === "") return /** @type {string | null | undefined} */ (value);
+	const repository = requireString(value, "git_repo_url", 2048);
+	if (redactRepositoryUrl(repository) !== repository) {
 		fail("git_repo_url must not contain embedded credentials; store the token in git_credentials");
 	}
-	return value;
+	return repository;
 };
 
-/** The persisted rate-limit unit is interpolated into a Lua literal. */
+/**
+ * The persisted rate-limit unit is interpolated into a Lua literal.
+ * @param {unknown} value
+ * @returns {"s" | "m" | null | undefined}
+ */
 export const validateAdvLimitReqUnit = (value) => {
-	if (value === null || value === undefined) return value;
+	if (value === null || value === undefined) return /** @type {null | undefined} */ (value);
 	if (value !== "s" && value !== "m") {
 		fail("adv_limit_req_unit must be 's', 'm' or null");
 	}
-	return value;
+	return /** @type {"s" | "m"} */ (value);
 };
 
 /**
  * Maintenance timestamps are rendered inside an Nginx directive and an HTML
  * attribute. Accept only the two formats the UI and model already produce, so
  * quotes, semicolons, line breaks and Nginx variables can never reach a template.
+ * @param {unknown} value
+ * @param {string} label
+ * @returns {string | null}
  */
 export const validateMaintenanceDate = (value, label) => {
 	if (value === null || value === undefined || value === "") return null;
-	if (typeof value !== "string" || value.length > 64) {
+	if (typeof value !== "string") {
 		fail(`${label} must be a datetime string of at most 64 characters`);
 	}
-	const match = MAINTENANCE_DATETIME.exec(value);
+	const text = /** @type {string} */ (value);
+	if (text.length > 64) {
+		fail(`${label} must be a datetime string of at most 64 characters`);
+	}
+	const match = MAINTENANCE_DATETIME.exec(text);
 	if (!match) {
 		fail(`${label} must be an ISO-8601 or SQL datetime`);
 	}
-	const { year, month, day, hour, minute, second } = /** @type {any} */ (match.groups);
+	const groups = /** @type {Record<string, string>} */ (match?.groups);
+	const { year, month, day, hour, minute, second } = groups;
 	const parts = [year, month, day, hour, minute, second].map(Number);
 	const [y, m, d, h, mi, s] = parts;
 	if (m < 1 || m > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) {
@@ -291,32 +428,43 @@ export const validateMaintenanceDate = (value, label) => {
 	) {
 		fail(`${label} must be a valid calendar datetime`);
 	}
-	const offset = value.match(/([+-])(\d{2}):(\d{2})$/u);
+	const offset = text.match(/([+-])(\d{2}):(\d{2})$/u);
 	if (
 		offset &&
 		(Number(offset[2]) > 14 || Number(offset[3]) > 59 || (Number(offset[2]) === 14 && Number(offset[3]) !== 0))
 	) {
 		fail(`${label} must contain a valid timezone offset`);
 	}
-	return value;
+	return text;
 };
 
-/** Advanced Nginx configuration is an administrator-only expert feature. */
+/**
+ * Advanced Nginx configuration is an administrator-only expert feature.
+ * @param {Access | undefined | null} access
+ * @param {unknown} value
+ * @param {string} [label]
+ * @returns {Promise<unknown>}
+ */
 export const validateAdvancedConfig = async (access, value, label = "advanced_config") => {
 	if (value === null || value === undefined || value === "") return value;
 	if (typeof value !== "string") fail(`${label} must be a string`);
-	if (value.length > 64 * 1024) fail(`${label} is too large`);
+	const config = /** @type {string} */ (value);
+	if (config.length > 64 * 1024) fail(`${label} is too large`);
 	await requireAdmin(access, label);
-	return value;
+	return config;
 };
 
 /**
  * Validate proxy-host fields before any write. Only fields present in `data`
  * are validated, except for cross-field checks that need the merged result.
+ * @param {Access | undefined | null} access
+ * @param {HostInput} [data]
+ * @param {HostInput} [existing]
+ * @returns {Promise<void>}
  */
 export const validateProxyHostFields = async (access, data = {}, existing = {}) => {
 	const allowPrivate = typeof access?.isAdmin !== "function" || (await access.isAdmin());
-	const merged = /** @type {any} */ ({ ...existing, ...data });
+	const merged = /** @type {HostInput} */ ({ ...existing, ...data });
 
 	if (Object.hasOwn(data, "advanced_config")) {
 		await validateAdvancedConfig(access, data.advanced_config);
@@ -368,7 +516,7 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 	if (!touchesRouting) return;
 
 	const scheme = merged.forward_scheme;
-	const host = merged.forward_host;
+	const host = /** @type {string} */ (merged.forward_host);
 	if (!scheme || host === undefined || host === null || host === "") return;
 
 	if (scheme === "path") {
@@ -379,8 +527,9 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 		await validateUpstreamHost(host, { allowPrivate });
 	} else if (scheme === "terminal") {
 		await validateUpstreamHost(host, { allowPrivate });
-		if (merged.terminal_host !== undefined && merged.terminal_host !== null && merged.terminal_host !== "") {
-			await validateUpstreamHost(merged.terminal_host, { allowPrivate, label: "terminal_host" });
+		const terminalHost = /** @type {string} */ (merged.terminal_host);
+		if (terminalHost !== undefined && terminalHost !== null && terminalHost !== "") {
+			await validateUpstreamHost(terminalHost, { allowPrivate, label: "terminal_host" });
 		}
 		if (!merged.ssl_forced || (!merged.certificate_id && merged.certificate_id !== "new")) {
 			fail("terminal hosts must use TLS (ssl_forced) with a certificate");
@@ -388,7 +537,12 @@ export const validateProxyHostFields = async (access, data = {}, existing = {}) 
 	}
 };
 
-/** Validate redirection-host fields before a write. */
+/**
+ * Validate redirection-host fields before a write.
+ * @param {Access | undefined | null} access
+ * @param {HostInput} [data]
+ * @returns {Promise<void>}
+ */
 export const validateRedirectionHostFields = async (access, data = {}) => {
 	if (Object.hasOwn(data, "advanced_config")) await validateAdvancedConfig(access, data.advanced_config);
 	if (data.forward_domain_name !== undefined) {
@@ -403,12 +557,22 @@ export const validateRedirectionHostFields = async (access, data = {}) => {
 	}
 };
 
-/** Validate dead-host fields before a write. */
+/**
+ * Validate dead-host fields before a write.
+ * @param {Access | undefined | null} access
+ * @param {HostInput} [data]
+ * @returns {Promise<void>}
+ */
 export const validateDeadHostFields = async (access, data = {}) => {
 	if (Object.hasOwn(data, "advanced_config")) await validateAdvancedConfig(access, data.advanced_config);
 };
 
-/** Validate stream-host fields before a write. */
+/**
+ * Validate stream-host fields before a write.
+ * @param {Access | undefined | null} access
+ * @param {HostInput} [data]
+ * @returns {Promise<void>}
+ */
 export const validateStreamHostFields = async (access, data = {}) => {
 	const allowPrivate = typeof access?.isAdmin !== "function" || (await access.isAdmin());
 	if (data.forwarding_host !== undefined) {

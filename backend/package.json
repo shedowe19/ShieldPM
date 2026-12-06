@@ -84,6 +84,8 @@
   "scripts": {
     "dev": "node index-dev.js",
     "lint": "biome check --error-on-warnings .",
-    "test": "vitest"
+    "test": "vitest",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "typecheck:strict": "node node_modules/typescript/bin/tsc -p tsconfig.strict.json"
   }
 }

@@ -75,6 +75,10 @@ jobs:
         working-directory: backend
         run: node node_modules/typescript/bin/tsc --noEmit
 
+      - name: Check strict backend security subset
+        working-directory: backend
+        run: node node_modules/typescript/bin/tsc -p tsconfig.strict.json
+
       - name: Run backend tests
         run: cd /tmp && npx --yes --package yarn@1.22.22 yarn --cwd "$GITHUB_WORKSPACE/backend" test --run --coverage
 

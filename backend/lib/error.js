@@ -1,4 +1,8 @@
 class PermissionError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message || "Permission Denied");
 		this.name = "PermissionError";
@@ -10,6 +14,10 @@ class PermissionError extends Error {
 }
 
 class ItemNotFoundError extends Error {
+	/**
+	 * @param {string | number | null | undefined} [id]
+	 * @param {unknown} [previous]
+	 */
 	constructor(id, previous) {
 		super(id ? `Not Found - ${id}` : "Not Found");
 		this.name = "ItemNotFoundError";
@@ -21,6 +29,11 @@ class ItemNotFoundError extends Error {
 }
 
 class AuthError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {string | null} [messageI18n]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, messageI18n, previous) {
 		super(message);
 		this.name = "AuthError";
@@ -33,6 +46,10 @@ class AuthError extends Error {
 }
 
 class InternalError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "InternalError";
@@ -44,6 +61,10 @@ class InternalError extends Error {
 }
 
 class InternalValidationError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "InternalValidationError";
@@ -55,6 +76,10 @@ class InternalValidationError extends Error {
 }
 
 class ConfigurationError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "ConfigurationError";
@@ -66,6 +91,10 @@ class ConfigurationError extends Error {
 }
 
 class CacheError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "CacheError";
@@ -77,6 +106,10 @@ class CacheError extends Error {
 }
 
 class ValidationError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "ValidationError";
@@ -88,6 +121,10 @@ class ValidationError extends Error {
 }
 
 class AssertionFailedError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message);
 		this.name = "AssertionFailedError";
@@ -99,6 +136,10 @@ class AssertionFailedError extends Error {
 }
 
 class UnauthorizedError extends Error {
+	/**
+	 * @param {string} [message]
+	 * @param {unknown} [previous]
+	 */
 	constructor(message, previous) {
 		super(message || "Unauthorized");
 		this.name = "UnauthorizedError";
@@ -110,6 +151,11 @@ class UnauthorizedError extends Error {
 }
 
 class CommandError extends Error {
+	/**
+	 * @param {string} stdErr
+	 * @param {number | string | null} [code]
+	 * @param {unknown} [previous]
+	 */
 	constructor(stdErr, code, previous) {
 		super(stdErr);
 		this.name = "CommandError";
