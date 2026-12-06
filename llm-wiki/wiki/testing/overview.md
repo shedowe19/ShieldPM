@@ -63,6 +63,25 @@ Quellen: `README.md:112-123`, `frontend/package.json:19-26`, `GEMINI.md:136-148`
 - Die Dashboard-Seite selbst liegt bei 100 % Lines; die Widget-Tests decken
   Laden, Fehler, Leerzustand, Löschen und Abbrechen ab.
 
+## CI-Parallelität und Timeouts
+
+`backend/vitest.config.js` setzt `hookTimeout: 30_000`, `testTimeout: 15_000`
+und `maxWorkers: 4`. Der Quality-Job ruft weiterhin
+`yarn test --run --coverage` ohne zusätzliches CLI-Flag auf; die Begrenzung
+gilt damit auf jedem Runner und lokal identisch. Die drei PGlite-Hooks, die
+unter Last zuerst die alten 10-Sekunden-Grenzen rissen
+(`access-list-activation`, `host-revisions`, `sixth-nginx-current-state`),
+tragen zusätzlich ein explizites 30-Sekunden-Limit. Coverage-Schwellen,
+Skip-Listen und Testauswahl bleiben unverändert.
+
+Der exakte CI-Befehl lief am 2026-12-06 auf dem Stabilitätsbranch dreimal
+hintereinander mit jeweils 3.010 bestandenen und 58 übersprungenen Tests grün;
+die Wandzeiten betrugen 56,5 s, 56,1 s und 57,1 s. Zusätzlich lief derselbe
+Befehl dreimal unter `taskset -c 0-3` (vier vCPU) mit 57,7 s, 57,9 s und
+57,6 s ebenfalls grün. Das simuliert die Runner-Größe, ersetzt aber keinen
+echten GitHub-Lauf. Die Integrationssuite prüft den kombinierten Stand
+separat.
+
 ## Biome als Vollgate
 
 Beide Pakete laufen mit `biome check --error-on-warnings .`; es gibt keinen

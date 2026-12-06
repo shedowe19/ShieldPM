@@ -24,6 +24,12 @@
       Produktions-JSON ist kompakt und die 15-Minuten-Simulation erzeugt keinen
       429. Belege: `api-rate-limit.spec.js`, `app-json-spaces.spec.js`,
       `useAnalyticsLiveMetrics.test.ts`, `useAnalyticsData.test.ts`.
+- [ ] **T-037 CI-Teststabilität reviewen.** Abnahme: der Branch
+      `fix/ci-test-stability` ist reviewt; `hookTimeout`, `testTimeout` und die
+      Vier-Worker-Grenze sind gesetzt, der exakte CI-Befehl lief dreimal grün
+      und weder Coverage-Schwellen noch Skips wurden geändert. Belege:
+      `backend/vitest.config.js`, die drei PGlite-Hook-Timeouts und der
+      Dreifachlauf.
 - [ ] **T-020 Sicherheits-Härtung.** Abnahme: CSP ohne Inline-Skripte, SRI für
       Terminal-CDN, Docker-Socket im Demo-Compose, Entwickler-Adminpasswort,
       Chat-Token-Exposition, Cloudflared-Decrypt und Login-Drosselung sind

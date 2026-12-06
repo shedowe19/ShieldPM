@@ -61,6 +61,12 @@ Der Job `quality` prüft zusätzlich das interne Wiki mit
 `node llm-wiki/tools/wiki-check.mjs` (Links, Index, Struktur, Redaktion und
 Secret-Muster). Der Schritt braucht keine installierten Abhängigkeiten.
 
+Der Backend-Testschritt ruft `yarn test --run --coverage` unverändert auf.
+`backend/vitest.config.js` begrenzt die Datei-Parallelität auf vier Worker und
+setzt 30 Sekunden Hook- sowie 15 Sekunden Test-Timeout, damit PGlite-Starts und
+Migrationen unter CI-Last nicht an den alten 10-/5-Sekunden-Grenzen scheitern.
+Coverage-Schwellen und Skip-Listen bleiben unverändert.
+
 Der Docker-Workflow baut bei Änderungen an `backend/**`, `frontend/**`,
 `rootfs/**`, `Dockerfile`, `.version` und weiteren Pfaden
 (`.github/workflows/docker.yml:7-24,29-46`).

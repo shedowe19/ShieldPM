@@ -205,6 +205,20 @@ begrenzen deshalb ihre Vorbereitung auf den tatsächlichen Prüfgegenstand:
 Die regulären Testzeitlimits und die Produktionsimplementierungen bleiben unverändert. Die übrigen Relay-Tests
 prüfen weiterhin das Anlegen und dauerhafte Schreiben von Upload-Sitzungen.
 
+### PGlite-Hooks und Backend-Parallelität
+
+Die Backend-Suite startet PGlite in-process und führt je Testdatei echte Migrationen aus. Ohne explizite Grenzen
+galten Vitests Defaults von 10 Sekunden für Hooks und 5 Sekunden für Tests; unter der Datei-Parallelität des
+Quality-Jobs rissen `access-list-activation`, `host-revisions` und `sixth-nginx-current-state` diese Grenzen.
+`backend/vitest.config.js` setzt deshalb `hookTimeout: 30_000`, `testTimeout: 15_000` und `maxWorkers: 4`.
+Die drei genannten PGlite-`beforeAll`-Hooks tragen zusätzlich ein explizites 30-Sekunden-Limit. Der
+CI-Befehl `yarn test --run --coverage` bleibt unverändert; die Konfiguration begrenzt die Parallelität auch
+auf größeren Entwicklungsrechnern. Coverage-Schwellen, Skip-Listen und Testauswahl wurden nicht angepasst.
+
+Abnahme ist der dreimalige Lauf desselben Befehls: 3/3 grün am 2026-12-06, jeweils 3.010 bestandene und
+58 übersprungene Tests. Höhere Grenzen sind ausdrücklich kein Retry-Ersatz; wiederholte Überschreitungen
+erfordern eine Ursachenanalyse.
+
 ## Sicherheitsnachprüfung vom 27. Oktober 2026
 
 Die [Paketnachprüfung](../architektur/externe-abhaengigkeiten.md#sicherheitsnachprüfung-vom-27-oktober-2026)

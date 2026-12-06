@@ -91,6 +91,7 @@ zuerst in `wiki/reference/` geändert und hier nur zusammengefasst.
 - [2026-12-06 AI- und Rate-Limit-Vertrag](./decisions/2026-12-06-ai-rate-limit-contract.md) — `adv_limit_req_unit` als Enum über API, AI, GitOps und Lua-Template
 - [2026-12-06 Private-Upstream-Grenze](./decisions/2026-12-06-private-upstream-grenze.md) — Render-Pinning, Startup-Repin und Admin-Ausnahme für delegierte Ziele
 - [2026-12-06 API-Limiter und Polling](./decisions/2026-12-06-api-limiter-polling.md) — getrennte Read-/Write-Budgets, 5-s/30-s-Takt, kompaktes Produktions-JSON
+- [2026-12-06 CI-Teststabilität](./decisions/2026-12-06-ci-test-stability.md) — 30-/15-Sekunden-Timeouts, vier Worker, keine Maskierung
 - [2026-11-04 Wiki-Struktur](./decisions/2026-11-04-wiki-struktur.md) — warum es drei Doku-Ebenen gibt
 - [2026-10-27 Entfernung der Wasm-Laufzeit](./decisions/2026-10-27-entfernung-der-wasm-laufzeit.md) — Ausbau und Migration
 

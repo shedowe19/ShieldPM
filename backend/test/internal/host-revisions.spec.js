@@ -109,7 +109,7 @@ describe.each(["sqlite", "postgres"])("host revisions with %s", (engine) => {
 			t.boolean("is_deleted");
 			t.string("provider");
 		});
-	});
+	}, 30_000);
 	beforeEach(async () => {
 		directory = await fs.mkdtemp(path.join(os.tmpdir(), "shieldpm-revisions-"));
 		vi.stubEnv("DATA_PATH", directory);
