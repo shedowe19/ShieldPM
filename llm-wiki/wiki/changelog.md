@@ -3,6 +3,16 @@
 Ergebnisse für Menschen, neueste zuerst. Die Arbeit selbst steht im [Log](./log.md).
 Dieses Changelog betrifft das Wiki, nicht Produkt-Releases.
 
+## 2026-12-06
+
+- Security-Hotfix A (lokal, nicht gepusht): Maintenance-Datetimes werden strikt
+  validiert und in Nginx/HTML als Zeichenreferenzen ausgegeben; Upstream-Pools
+  prüfen Ziele, Host-Header und SNI mit dem Zugriffskontext und sperren
+  Status-/Monitor-Probes für Delegierte; Zertifikats- und Avatar-Uploads sind
+  über Datei-, Feld- und Part-Limits begrenzt, `/certificates/validate` prüft
+  `certificates:create` vor dem Parsen.
+  ([Sicherheit](./security/overview.md), [Log](./log.md))
+
 ## 2026-11-23
 
 - Certbot-Erneuerungen erhalten ein 60-Minuten-Zeitbudget: Certbot pollt

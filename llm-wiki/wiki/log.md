@@ -2,6 +2,35 @@
 
 Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Feldern.
 
+## [2026-12-06] security | Security-Hotfix A für SEC-01, SEC-03 und SEC-07
+
+- Command: Umsetzungsauftrag „Security-Hotfix-Paket, Branch A“ auf Basis
+  `develop` @ `9c781a92`.
+- Type: security
+- Areas affected: Proxy-Host-Maintenance, Nginx-/HTML-Templateausgabe,
+  Upstream-Pools, Pool-Status, manueller Monitor-Check, Zertifikats- und
+  Avatar-Multipart-Uploads, API-Berechtigungen, GitOps-/Revisionsvalidierung.
+- Files changed: `backend/lib/host-input.js`, `backend/lib/utils.js`,
+  `backend/lib/host-traffic-policy.js`, `backend/lib/trusted-host-policies.js`,
+  `backend/lib/upload-limits.js`, `backend/internal/proxy-host*.js`,
+  `backend/internal/host-traffic-policy.js`, `backend/internal/gitops.js`,
+  `backend/internal/host-revisions.js`, `backend/routes/nginx/certificates.js`,
+  `backend/routes/users.js`, Templates und Schema.
+- Wiki pages updated: [Sicherheit](./security/overview.md),
+  [Proxy-Host](./reference/module/proxy-host.md),
+  [Upstream-Pools](./reference/module/upstream-pools.md),
+  [Zertifikate](./reference/module/zertifikate.md),
+  [Aufgaben](./tasks.md), [Changelog](./changelog.md), diese Seite.
+- New TODOs: T-035 (Review, Merge, Deployment).
+- New bugs: keine neuen; SEC-01/03/07 aus dem unabhängigen Audit behoben.
+- New decisions: Maintenance akzeptiert nur SQL-/ISO-Datetime; Multipart
+  erlaubt einen Parser-Slot über dem Business-Limit, damit die Route eine
+  Überschreitung ablehnen kann.
+- Verification: fokussierte Tests grün; Backend-Suite
+  `yarn test --run --maxWorkers=4` mit 3.049 bestandenen und 58 übersprungenen
+  Tests; `nginx -t` im temporären `nginx:alpine`-Container für das gerenderte
+  Maintenance-`sub_filter` mit Audit-Payload erfolgreich. Nicht gepusht.
+
 ## [2026-11-23] fix | Certbot-Erneuerung überlebt die ACME-Poll-Deadline
 
 - Command: "check das mal bitte" zum Certbot-Fehler auf der nativen Installation.
@@ -107,7 +136,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
 - Files changed: `lib/security-events.js`, `internal/security-detection.js`,
   `models/security_incident.js`, Migration `security_detection`, Audit-Aufrufe
   in `routes/{tokens,oidc,2fa,incidents}.js`, `internal/{auth-session-service,
-  certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
+certificate,chat,docker,git-deploy,gitops,terminal,user,incidents}.js`,
   `routes/nginx/{certificates,cloudflared,wireguard}.js`.
 - Wiki pages updated: [Sicherheit](./security/overview.md),
   [Audit-Log](./reference/verwaltung/audit-log.md), [Aufgaben](./tasks.md),
@@ -127,6 +156,7 @@ Append-only, neueste zuerst. Ein Eintrag pro relevanter Aktion, mit allen Felder
   `node validate-schema.js` "Schema is valid". Bestehende plattformbedingte
   Windows-Fehler in `csrf-session-transitions` (Duo-Cookie) und vier
   GitOps-Pfadtests sind unveraendert und nicht durch diesen Branch verursacht.
+
 ## [2026-11-23] security | T-030 umgesetzt: Signatur, SBOM, Rotation, Step-up
 
 - Command: "Hast du alle Fehler behoben? habe ja alle gesagt".
