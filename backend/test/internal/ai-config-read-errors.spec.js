@@ -12,7 +12,7 @@ vi.mock("../../internal/ai/tools.js", () => ({ getToolDefinitions: vi.fn() }));
 vi.mock("../../internal/audit-log.js", () => ({ default: { add: vi.fn() } }));
 vi.mock("../../internal/nginx.js", () => ({ default: {} }));
 vi.mock("../../logger.js", () => ({
-	global: {},
+	global: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 	migrate: { info: vi.fn() },
 	isSecretFieldName: (name) => /(key|secret|token|password)/i.test(name),
 }));
@@ -20,6 +20,7 @@ vi.mock("../../logger.js", () => ({
 import ai from "../../internal/ai.js";
 import { decrypt, encrypt } from "../../lib/encryption.js";
 import errs from "../../lib/error.js";
+import { global as logger } from "../../logger.js";
 import { up as createSettingsTable } from "../../migrations/20190227065017_settings.js";
 import Setting from "../../models/setting.js";
 
@@ -68,6 +69,9 @@ describe("AI configuration read errors preserve saved settings", () => {
 			model: savedConfig.model,
 		});
 		expect(serialized).not.toContain(savedConfig.api_key);
+		for (const method of [logger.info, logger.warn, logger.error, logger.debug]) {
+			expect(JSON.stringify(method.mock.calls)).not.toContain(savedConfig.api_key);
+		}
 	});
 
 	it("propagates a database read failure and returns the preserved saved configuration after recovery", async () => {
