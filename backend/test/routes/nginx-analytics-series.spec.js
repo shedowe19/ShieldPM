@@ -34,7 +34,14 @@ vi.mock("../../models/analytic_count.js", () => ({
 
 import "../../routes/nginx/analytics.js";
 
+// Fix the clock four minutes past a five-minute boundary. The 24-hour window
+// then starts one minute before an aligned bucket and ends exactly on the last
+// seeded minute, so the fixture always fills 288 buckets regardless of wall time.
+const FIXED_NOW = new Date("2026-12-06T12:04:00.000Z");
+
 beforeAll(async () => {
+	vi.useFakeTimers({ toFake: ["Date"] });
+	vi.setSystemTime(FIXED_NOW);
 	mocks.database = knex({ client: "better-sqlite3", connection: { filename: ":memory:" }, useNullAsDefault: true });
 	await mocks.database.schema.createTable("analytic_count", (table) => {
 		table.increments("id");
@@ -50,7 +57,7 @@ beforeAll(async () => {
 	// Start one minute inside the route's 24-hour window, aligned to a
 	// five-minute boundary, so all 1,440 rows fall inside the request.
 	const fiveMinutes = 5 * 60_000;
-	const first = Math.ceil((Date.now() - 24 * 60 * 60_000 + 60_000) / fiveMinutes) * fiveMinutes;
+	const first = Math.ceil((FIXED_NOW.getTime() - 24 * 60 * 60_000 + 60_000) / fiveMinutes) * fiveMinutes;
 	const rows = Array.from({ length: 1440 }, (_, minute) => ({
 		bytes_sent: 100,
 		proxy_host_id: 7,
@@ -63,6 +70,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
 	await mocks.database.destroy();
+	vi.useRealTimers();
 });
 
 describe("per-host analytics series range", () => {
@@ -79,7 +87,9 @@ describe("per-host analytics series range", () => {
 		expect(mocks.assertHostAccess).toHaveBeenCalledWith(response.locals.access, 7);
 		const points = response.json.mock.calls[0][0];
 		expect(points).toHaveLength(288);
-		expect(points[0]).toMatchObject({ count: 5, timestamp: expect.any(String) });
+		expect(points[0]).toMatchObject({ bytes: 500, count: 5, timestamp: expect.any(String) });
+		expect(points.reduce((total, point) => total + point.count, 0)).toBe(1440);
+		expect(points.reduce((total, point) => total + point.bytes, 0)).toBe(144000);
 		expect(response.status).not.toHaveBeenCalled();
 	});
 });
